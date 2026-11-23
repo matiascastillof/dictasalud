@@ -7,6 +7,8 @@ import type { ContextoPrivado } from '../hooks/useAreaPrivada'
 import { cerrarSesion } from '../services/auth'
 import { obtenerPerfil, type Perfil } from '../services/profesionales'
 import { PROFESIONES } from '../data/especialidades'
+import type { Lugar } from './LugarTrabajo'
+import { guardarLugar, leerLugar, nombreLugar } from '../utils/lugar'
 
 const SECCIONES = [
   {
@@ -29,6 +31,16 @@ const SECCIONES = [
       </>
     ),
   },
+  {
+    ruta: 'lugar',
+    texto: 'Lugar de trabajo',
+    icono: (
+      <>
+        <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" />
+        <circle cx="12" cy="9" r="2.5" />
+      </>
+    ),
+  },
 ]
 
 /** Si el enlace del correo de confirmación falló, Supabase lo indica en la URL. */
@@ -48,6 +60,12 @@ export default function AreaPrivada() {
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [errorPerfil, setErrorPerfil] = useState(false)
   const [intento, setIntento] = useState(0)
+  const [lugar, setLugar] = useState<Lugar | null>(null)
+
+  function elegirLugar(nuevo: Lugar | null) {
+    setLugar(nuevo)
+    if (perfil) guardarLugar(perfil.id, nuevo)
+  }
 
   useEffect(() => {
     if (cargando) return
@@ -61,7 +79,10 @@ export default function AreaPrivada() {
         if (!activo) return
         // Entró con Google pero no ha completado su ficha.
         if (!p) navigate('/registro', { replace: true })
-        else setPerfil(p)
+        else {
+          setLugar(leerLugar(p.id))
+          setPerfil(p)
+        }
       })
       .catch(() => {
         // Error de red o de la base de datos: no se asume que falte la ficha.
@@ -141,7 +162,16 @@ export default function AreaPrivada() {
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {s.icono}
                 </svg>
-                {s.texto}
+                {s.ruta === 'lugar' ? (
+                  <span className="privada-enlace-texto">
+                    {s.texto}
+                    <small className={lugar ? undefined : 'pendiente'}>
+                      {lugar ? nombreLugar(lugar) : 'Sin elegir'}
+                    </small>
+                  </span>
+                ) : (
+                  s.texto
+                )}
               </NavLink>
             ))}
           </nav>
@@ -159,7 +189,7 @@ export default function AreaPrivada() {
         </aside>
 
         <main className="privada-contenido">
-          <Outlet context={{ usuario, perfil } satisfies ContextoPrivado} />
+          <Outlet context={{ usuario, perfil, lugar, elegirLugar } satisfies ContextoPrivado} />
         </main>
       </div>
     </div>

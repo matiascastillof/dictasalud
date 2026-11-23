@@ -14,6 +14,7 @@ const Perfil = lazy(() => import('./page/Perfil.tsx'))
 const Transcribir = lazy(() => import('./page/Transcribir.tsx'))
 const Historial = lazy(() => import('./page/Historial.tsx'))
 const Consulta = lazy(() => import('./page/Consulta.tsx'))
+const Lugar = lazy(() => import('./page/Lugar.tsx'))
 
 /** Lleva la antigua /perfil (enlaces de correos ya enviados) a /app/perfil. */
 function RedirigirPerfil() {
@@ -41,6 +42,7 @@ function App() {
             <Route path="consulta" element={<Consulta />} />
             <Route path="historial" element={<Historial />} />
             <Route path="perfil" element={<Perfil />} />
+            <Route path="lugar" element={<Lugar />} />
           </Route>
           <Route path="/perfil" element={<RedirigirPerfil />} />
 

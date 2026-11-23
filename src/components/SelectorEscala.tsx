@@ -1,206 +1,136 @@
 import { useState } from 'react'
-import { AREAS, ESCALAS, formatearTotal } from '../data/escalas'
-import type { TablaInforme } from '../utils/informe'
+import { AREAS, ESCALAS, type Escala } from '../data/escalas'
 
-type Extra = { id: string; nombre: string; valor: string }
+/** Quita tildes y mayúsculas para buscar "glasgow" o "barthel" sin importar cómo se escriba. */
+const normalizar = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
 
-const nuevoId = () => crypto.randomUUID()
+function rango(escala: Escala, puntos: number[]) {
+  const min = Math.min(...puntos)
+  const max = Math.max(...puntos)
+  const signo = (n: number) => (escala.conSigno && n > 0 ? `+${n}` : String(n))
+  return min === max ? signo(min) : `${signo(min)} a ${signo(max)}`
+}
 
-export default function SelectorEscala({ alAgregar }: { alAgregar: (tabla: TablaInforme) => void }) {
+/** Rango del puntaje total: suma de los mínimos y de los máximos de cada ítem. */
+function rangoTotal(escala: Escala) {
+  const suma = (f: (p: number[]) => number) =>
+    escala.items.reduce((s, item) => s + f(item.opciones.map((o) => o.puntos)), 0)
+  return rango(escala, [suma((p) => Math.min(...p)), suma((p) => Math.max(...p))])
+}
+
+/** Catálogo de escalas: buscar, ver una vista previa y agregarla al informe. */
+export default function SelectorEscala({ alAgregar }: { alAgregar: (escalaId: string) => void }) {
   const [area, setArea] = useState('')
-  const [escalaId, setEscalaId] = useState('')
-  // Índice de la opción elegida en cada ítem.
-  const [respuestas, setRespuestas] = useState<Record<string, number>>({})
-  const [extras, setExtras] = useState<Extra[]>([])
-  const [nuevoNombre, setNuevoNombre] = useState('')
-  const [nuevoValor, setNuevoValor] = useState('')
-  const [agregada, setAgregada] = useState<string | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [abiertaId, setAbiertaId] = useState<string | null>(null)
 
-  const disponibles = area ? ESCALAS.filter((e) => e.area === area) : ESCALAS
-  const escala = ESCALAS.find((e) => e.id === escalaId)
-
-  function elegirEscala(id: string) {
-    setEscalaId(id)
-    setRespuestas({})
-    setExtras([])
-    setAgregada(null)
-  }
-
-  if (!escala) {
-    return (
-      <div className="escala">
-        <div className="lugar-filtros">
-          <label className="campo">
-            <span className="campo-etiqueta">Área</span>
-            <select value={area} onChange={(e) => setArea(e.target.value)}>
-              <option value="">Todas las áreas</option>
-              {AREAS.map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </select>
-          </label>
-          <label className="campo">
-            <span className="campo-etiqueta">Escala</span>
-            <select value="" onChange={(e) => elegirEscala(e.target.value)}>
-              <option value="" disabled>
-                Selecciona una escala
-              </option>
-              {disponibles.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        {agregada && (
-          <p className="escala-agregada" role="status">
-            ✓ Tabla “{agregada}” agregada al informe.
-          </p>
-        )}
-      </div>
-    )
-  }
-
-  const puntos = Object.fromEntries(
-    escala.items.flatMap((item) =>
-      respuestas[item.id] === undefined ? [] : [[item.id, item.opciones[respuestas[item.id]].puntos]],
-    ),
+  const termino = normalizar(busqueda.trim())
+  const disponibles = ESCALAS.filter(
+    (e) =>
+      (!area || e.area === area) &&
+      (!termino || normalizar(`${e.nombre} ${e.descripcion} ${e.area}`).includes(termino)),
   )
-  const completos = Object.keys(puntos).length
-  const listo = completos === escala.items.length
-  const total = Object.values(puntos).reduce((a, b) => a + b, 0)
-  const resultado = listo ? escala.interpretar(total, puntos) : null
-
-  function agregarExtra() {
-    if (!nuevoNombre.trim() || !nuevoValor.trim()) return
-    setExtras((x) => [...x, { id: nuevoId(), nombre: nuevoNombre.trim(), valor: nuevoValor.trim() }])
-    setNuevoNombre('')
-    setNuevoValor('')
-  }
-
-  function agregarTabla() {
-    if (!escala || !resultado) return
-    alAgregar({
-      id: nuevoId(),
-      titulo: escala.nombre,
-      filas: [
-        ...escala.items.map((item) => {
-          const opcion = item.opciones[respuestas[item.id]]
-          return { parametro: item.nombre, valor: opcion.texto, puntos: opcion.puntos }
-        }),
-        ...extras.map((x) => ({ parametro: x.nombre, valor: x.valor, puntos: null })),
-      ],
-      total: formatearTotal(escala, total),
-      interpretacion: resultado.texto,
-      nivel: resultado.nivel,
-    })
-    setAgregada(escala.nombre)
-    setEscalaId('')
-    setRespuestas({})
-    setExtras([])
-  }
 
   return (
     <div className="escala">
-      <div className="escala-cabecera">
-        <div>
-          <strong>{escala.nombre}</strong>
-          <span>{escala.descripcion}</span>
-        </div>
-        <button type="button" className="editar" onClick={() => elegirEscala('')}>
-          Cambiar
-        </button>
+      <div className="escala-filtros">
+        <label className="sr-only" htmlFor="escala-buscar">
+          Buscar escala
+        </label>
+        <input
+          id="escala-buscar"
+          type="search"
+          placeholder="Buscar escala (ej: Glasgow)"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+        <label className="sr-only" htmlFor="escala-area">
+          Área
+        </label>
+        <select id="escala-area" value={area} onChange={(e) => setArea(e.target.value)}>
+          <option value="">Todas las áreas</option>
+          {AREAS.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
       </div>
 
-      <ol className="escala-items">
-        {escala.items.map((item) => (
-          <li key={item.id}>
-            <label className="campo">
-              <span className="campo-etiqueta">{item.nombre}</span>
-              <select
-                value={respuestas[item.id] ?? ''}
-                onChange={(e) => setRespuestas((r) => ({ ...r, [item.id]: Number(e.target.value) }))}
-              >
-                <option value="" disabled>
-                  Selecciona…
-                </option>
-                {item.opciones.map((o, i) => (
-                  <option key={i} value={i}>
-                    {o.texto} ({escala.conSigno && o.puntos > 0 ? `+${o.puntos}` : o.puntos})
-                  </option>
-                ))}
-              </select>
-            </label>
-          </li>
-        ))}
-      </ol>
+      {disponibles.length === 0 ? (
+        <p className="escala-vacia">No hay escalas que coincidan con la búsqueda.</p>
+      ) : (
+        <ul className="escala-catalogo">
+          {disponibles.map((e) => {
+            const abierta = abiertaId === e.id
+            return (
+              <li key={e.id} className={abierta ? 'abierta' : undefined}>
+                <button
+                  type="button"
+                  className="escala-opcion"
+                  aria-expanded={abierta}
+                  onClick={() => setAbiertaId(abierta ? null : e.id)}
+                >
+                  <span className="escala-opcion-texto">
+                    <strong>{e.nombre}</strong>
+                    <span>
+                      {e.area} · {e.items.length} {e.items.length === 1 ? 'parámetro' : 'parámetros'}
+                    </span>
+                  </span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
 
-      {extras.length > 0 && (
-        <ul className="escala-extras">
-          {extras.map((x) => (
-            <li key={x.id}>
-              <span>
-                <strong>{x.nombre}:</strong> {x.valor}
-              </span>
-              <button
-                type="button"
-                className="escala-quitar"
-                aria-label={`Quitar ${x.nombre}`}
-                onClick={() => setExtras((lista) => lista.filter((y) => y.id !== x.id))}
-              >
-                ×
-              </button>
-            </li>
-          ))}
+                {abierta && (
+                  <div className="escala-preview">
+                    <p>{e.descripcion}</p>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Parámetro</th>
+                          <th>Puntos</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {e.items.slice(0, 6).map((item) => (
+                          <tr key={item.id}>
+                            <td>{item.nombre}</td>
+                            <td>{rango(e, item.opciones.map((o) => o.puntos))}</td>
+                          </tr>
+                        ))}
+                        {e.items.length > 6 && (
+                          <tr className="escala-preview-mas">
+                            <td colSpan={2}>+ {e.items.length - 6} parámetros más</td>
+                          </tr>
+                        )}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <th>Total</th>
+                          <th>{rangoTotal(e)}</th>
+                        </tr>
+                      </tfoot>
+                    </table>
+                    <button
+                      type="button"
+                      className="boton-registro escala-agregar"
+                      onClick={() => {
+                        alAgregar(e.id)
+                        setAbiertaId(null)
+                      }}
+                    >
+                      Agregar al informe →
+                    </button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
-
-      <fieldset className="escala-nuevo">
-        <legend>Agregar parámetro</legend>
-        <input
-          placeholder="Parámetro (ej: Pupilas)"
-          value={nuevoNombre}
-          onChange={(e) => setNuevoNombre(e.target.value)}
-        />
-        <input
-          placeholder="Valor (ej: Isocóricas reactivas)"
-          value={nuevoValor}
-          onChange={(e) => setNuevoValor(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              agregarExtra()
-            }
-          }}
-        />
-        <button
-          type="button"
-          className="boton-volver"
-          onClick={agregarExtra}
-          disabled={!nuevoNombre.trim() || !nuevoValor.trim()}
-        >
-          + Agregar
-        </button>
-        <p>Los parámetros agregados se incluyen en la tabla, pero no suman al puntaje de la escala.</p>
-      </fieldset>
-
-      <div className={`escala-resultado ${resultado ? `nivel-${resultado.nivel}` : ''}`} aria-live="polite">
-        {resultado ? (
-          <>
-            <strong>{formatearTotal(escala, total)}</strong>
-            <span>{resultado.texto}</span>
-          </>
-        ) : (
-          <span>
-            Completa los parámetros ({completos} de {escala.items.length})
-          </span>
-        )}
-      </div>
-
-      <button type="button" className="boton-registro escala-agregar" onClick={agregarTabla} disabled={!listo}>
-        Agregar tabla
-      </button>
     </div>
   )
 }

@@ -401,3 +401,36 @@ a.transcribir-opcion {
   color: inherit;
   text-decoration: none;
 }
+
+/* Enlace con detalle (lugar de trabajo elegido) */
+.privada-enlace-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.privada-enlace-texto small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--suave);
+}
+
+.privada-enlace-texto small.pendiente {
+  color: #b7791f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .privada-enlace-texto small.pendiente {
+    color: #f0b44c;
+  }
+}
+
+@media (max-width: 860px) {
+  .privada-enlace-texto small {
+    display: none;
+  }
+}

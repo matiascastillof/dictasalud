@@ -2,9 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../css/Consulta.css'
 import { useAreaPrivada } from '../hooks/useAreaPrivada'
-import LugarTrabajo, { type Lugar } from '../components/LugarTrabajo'
+import { nombreLugar } from '../utils/lugar'
 import SelectorEscala from '../components/SelectorEscala'
-import { informeEnHtml, informeEnTexto, type TablaInforme } from '../utils/informe'
+import TablaEscalaInforme from '../components/TablaEscala'
+import {
+  informeEnHtml,
+  informeEnTexto,
+  tablaParaInforme,
+  type TablaEscala,
+  type TablaInforme,
+} from '../utils/informe'
 
 type Estado = 'inactivo' | 'grabando' | 'pausado' | 'terminado'
 
@@ -25,44 +32,6 @@ type ConstructorVoz = new () => ReconocimientoVoz
 const ventana = window as unknown as { SpeechRecognition?: ConstructorVoz; webkitSpeechRecognition?: ConstructorVoz }
 const Reconocimiento = ventana.SpeechRecognition ?? ventana.webkitSpeechRecognition
 
-// Una clave por usuario, para no compartir el lugar entre cuentas del mismo navegador.
-const claveLugar = (idUsuario: string) => `dictamed-lugar-trabajo:${idUsuario}`
-
-const CATEGORIAS_CENTRO = ['aps', 'urgencia', 'hospital', 'privado', 'especialidad', 'otro']
-
-const esTexto = (v: unknown): v is string => typeof v === 'string'
-
-/** Comprueba que lo guardado en localStorage tenga la forma de un Lugar. */
-function esLugar(v: unknown): v is Lugar {
-  if (typeof v !== 'object' || v === null) return false
-  const l = v as Record<string, unknown>
-  if (!esTexto(l.region)) return false
-  if (l.tipo === 'particular') return esTexto(l.nombre)
-  if (l.tipo !== 'centro' || typeof l.centro !== 'object' || l.centro === null) return false
-  const c = l.centro as Record<string, unknown>
-  return (
-    esTexto(c.id) &&
-    esTexto(c.nombre) &&
-    esTexto(c.comuna) &&
-    esTexto(c.tipo) &&
-    esTexto(c.categoria) &&
-    CATEGORIAS_CENTRO.includes(c.categoria) &&
-    (c.sistema === 'publico' || c.sistema === 'privado') &&
-    (c.direccion === undefined || esTexto(c.direccion))
-  )
-}
-
-function leerLugar(idUsuario: string): Lugar | null {
-  try {
-    const guardado = localStorage.getItem(claveLugar(idUsuario))
-    if (!guardado) return null
-    const dato: unknown = JSON.parse(guardado)
-    return esLugar(dato) ? dato : null
-  } catch {
-    return null
-  }
-}
-
 function duracion(segundos: number) {
   const m = Math.floor(segundos / 60)
   const s = segundos % 60
@@ -79,12 +48,12 @@ function agregarFrase(texto: string, frase: string) {
 }
 
 export default function Consulta() {
-  const { perfil } = useAreaPrivada()
-  const [lugar, setLugar] = useState<Lugar | null>(() => leerLugar(perfil.id))
+  const { lugar } = useAreaPrivada()
   const [estado, setEstado] = useState<Estado>('inactivo')
   const [segundos, setSegundos] = useState(0)
   const [texto, setTexto] = useState('')
-  const [tablas, setTablas] = useState<TablaInforme[]>([])
+  const [tablas, setTablas] = useState<TablaEscala[]>([])
+  const [ultimaTabla, setUltimaTabla] = useState<string | null>(null)
   const [parcial, setParcial] = useState('')
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -126,16 +95,6 @@ export default function Consulta() {
     const id = window.setTimeout(() => setCopiado(false), 2000)
     return () => window.clearTimeout(id)
   }, [copiado])
-
-  function elegirLugar(nuevo: Lugar | null) {
-    setLugar(nuevo)
-    try {
-      if (nuevo) localStorage.setItem(claveLugar(perfil.id), JSON.stringify(nuevo))
-      else localStorage.removeItem(claveLugar(perfil.id))
-    } catch {
-      // Sin almacenamiento disponible: solo no se recuerda para la próxima vez.
-    }
-  }
 
   function escuchar() {
     if (!Reconocimiento) return
@@ -231,15 +190,22 @@ export default function Consulta() {
     cambiarEstado('inactivo')
   }
 
+  function agregarTabla(escalaId: string) {
+    const id = crypto.randomUUID()
+    setTablas((lista) => [...lista, { id, escalaId, respuestas: {}, extras: [] }])
+    setUltimaTabla(id)
+  }
+
   async function copiar() {
-    const plano = informeEnTexto(texto, tablas)
+    const tablasInforme = tablas.map(tablaParaInforme).filter((t): t is TablaInforme => t !== null)
+    const plano = informeEnTexto(texto, tablasInforme)
     try {
       // Con formato (las tablas se pegan como tablas en Word o fichas clínicas) y en texto plano.
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
         await navigator.clipboard.write([
           new ClipboardItem({
             'text/plain': new Blob([plano], { type: 'text/plain' }),
-            'text/html': new Blob([informeEnHtml(texto, tablas)], { type: 'text/html' }),
+            'text/html': new Blob([informeEnHtml(texto, tablasInforme)], { type: 'text/html' }),
           }),
         ])
       } else {
@@ -260,7 +226,16 @@ export default function Consulta() {
         <Link to="../transcribir" className="consulta-volver">
           ← Nueva transcripción
         </Link>
-        <h1>Grabar consulta</h1>
+        <div className="consulta-titulo">
+          <h1>Grabar consulta</h1>
+          <Link to="../lugar" className="consulta-lugar" title="Cambiar lugar de trabajo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            {lugar ? nombreLugar(lugar) : 'Elegir lugar de trabajo'}
+          </Link>
+        </div>
       </header>
 
       {error && (
@@ -271,37 +246,40 @@ export default function Consulta() {
 
       <div className="consulta-grid">
         <div className="consulta-columna">
-          <section className="registro-tarjeta consulta-grabadora">
-            <h2 className="perfil-subtitulo">Grabación</h2>
-            <button
-              type="button"
-              className={`transcribir-microfono ${estado === 'grabando' ? 'grabando' : ''}`}
-              onClick={estado === 'grabando' ? pausar : estado === 'pausado' ? reanudar : iniciar}
-              aria-label={
-                estado === 'grabando' ? 'Pausar' : estado === 'pausado' ? 'Reanudar' : 'Empezar a grabar'
-              }
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {estado === 'grabando' ? (
-                  <path d="M9 6v12M15 6v12" />
-                ) : (
-                  <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
-                )}
-              </svg>
-            </button>
-            <p className="transcribir-tiempo" aria-live="polite">
-              {duracion(segundos)}
-            </p>
-            <p className="consulta-estado">
-              {
-                {
-                  inactivo: 'Presiona el micrófono para comenzar',
-                  grabando: 'Grabando… presiona para pausar',
-                  pausado: 'En pausa — presiona para continuar',
-                  terminado: 'Grabación finalizada',
-                }[estado]
-              }
-            </p>
+          <section className="registro-tarjeta consulta-grabadora" aria-label="Grabación">
+            <div className="grabadora-fila">
+              <button
+                type="button"
+                className={`transcribir-microfono ${estado === 'grabando' ? 'grabando' : ''}`}
+                onClick={estado === 'grabando' ? pausar : estado === 'pausado' ? reanudar : iniciar}
+                aria-label={
+                  estado === 'grabando' ? 'Pausar' : estado === 'pausado' ? 'Reanudar' : 'Empezar a grabar'
+                }
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {estado === 'grabando' ? (
+                    <path d="M9 6v12M15 6v12" />
+                  ) : (
+                    <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
+                  )}
+                </svg>
+              </button>
+              <div className="grabadora-info">
+                <p className="transcribir-tiempo" aria-live="polite">
+                  {duracion(segundos)}
+                </p>
+                <p className="consulta-estado">
+                  {
+                    {
+                      inactivo: 'Presiona el micrófono para comenzar',
+                      grabando: 'Grabando… presiona para pausar',
+                      pausado: 'En pausa — presiona para continuar',
+                      terminado: 'Grabación finalizada',
+                    }[estado]
+                  }
+                </p>
+              </div>
+            </div>
 
             {activo && (
               <button type="button" className="boton-registro consulta-finalizar" onClick={finalizar}>
@@ -325,17 +303,7 @@ export default function Consulta() {
 
           <section className="registro-tarjeta">
             <h2 className="perfil-subtitulo">Escalas clínicas</h2>
-            <SelectorEscala alAgregar={(t) => setTablas((lista) => [...lista, t])} />
-          </section>
-
-          <section className="registro-tarjeta">
-            <h2 className="perfil-subtitulo">Lugar de trabajo</h2>
-            <LugarTrabajo
-              regionInicial={perfil.region}
-              comunaInicial={perfil.comuna}
-              valor={lugar}
-              alCambiar={elegirLugar}
-            />
+            <SelectorEscala alAgregar={agregarTabla} />
           </section>
         </div>
 
@@ -362,65 +330,49 @@ export default function Consulta() {
             </button>
           </div>
 
-          <label className="sr-only" htmlFor="transcripcion">
-            Transcripción editable
-          </label>
-          <textarea
-            id="transcripcion"
-            className="consulta-texto"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder={
-              Reconocimiento
-                ? 'Aquí aparecerá la transcripción mientras grabas. Puedes editar el texto en cualquier momento.'
-                : 'Escribe aquí la nota de la consulta.'
-            }
-          />
-          {parcial && (
-            <p className="consulta-parcial" aria-live="polite">
-              {parcial}
-            </p>
-          )}
+          <div className={`consulta-cuerpo ${tablas.length === 0 ? 'sin-tablas' : ''}`}>
+            <label className="sr-only" htmlFor="transcripcion">
+              Transcripción editable
+            </label>
+            <textarea
+              id="transcripcion"
+              className="consulta-texto"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder={
+                Reconocimiento
+                  ? 'Aquí aparecerá la transcripción mientras grabas. Puedes editar el texto en cualquier momento.'
+                  : 'Escribe aquí la nota de la consulta.'
+              }
+            />
+            {parcial && (
+              <p className="consulta-parcial" aria-live="polite">
+                {parcial}
+              </p>
+            )}
 
-          {tablas.map((t) => (
-            <div key={t.id} className="informe-tabla">
-              <div className="informe-tabla-titulo">
-                <strong>{t.titulo}</strong>
-                <button
-                  type="button"
-                  className="escala-quitar"
-                  aria-label={`Quitar tabla ${t.titulo}`}
-                  onClick={() => setTablas((lista) => lista.filter((x) => x.id !== t.id))}
-                >
-                  ×
-                </button>
+            {tablas.length > 0 ? (
+              <div className="informe-tablas">
+                <h3 className="informe-tablas-titulo">
+                  Escalas clínicas <span>{tablas.length}</span>
+                </h3>
+                {tablas.map((t) => (
+                  <TablaEscalaInforme
+                    key={t.id}
+                    tabla={t}
+                    nueva={t.id === ultimaTabla}
+                    alCambiar={(nueva) => setTablas((lista) => lista.map((x) => (x.id === t.id ? nueva : x)))}
+                    alQuitar={() => setTablas((lista) => lista.filter((x) => x.id !== t.id))}
+                  />
+                ))}
               </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Parámetro</th>
-                    <th>Respuesta</th>
-                    <th>Puntos</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {t.filas.map((f, i) => (
-                    <tr key={i}>
-                      <td>{f.parametro}</td>
-                      <td>{f.valor}</td>
-                      <td>{f.puntos ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className={`nivel-${t.nivel}`}>
-                    <th colSpan={2}>{t.interpretacion}</th>
-                    <th>{t.total}</th>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          ))}
+            ) : (
+              <p className="consulta-pista">
+                Elige una escala clínica en el panel izquierdo: se agregará aquí como tabla y podrás responderla
+                directamente.
+              </p>
+            )}
+          </div>
         </section>
       </div>
     </div>
