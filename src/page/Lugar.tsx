@@ -1,6 +1,9 @@
 import '../css/Consulta.css'
 import { useAreaPrivada } from '../hooks/useAreaPrivada'
-import LugarTrabajo from '../components/LugarTrabajo'
+import LugarTrabajo, { type Lugar as LugarElegido } from '../components/LugarTrabajo'
+import LogoLugar from '../components/LogoLugar'
+
+const claveLugar = (l: LugarElegido) => (l.tipo === 'centro' ? l.centro.id : `${l.region}:${l.nombre}`)
 
 export default function Lugar() {
   const { perfil, lugar, elegirLugar } = useAreaPrivada()
@@ -20,6 +23,8 @@ export default function Lugar() {
           alCambiar={elegirLugar}
         />
       </section>
+
+      {lugar && <LogoLugar key={claveLugar(lugar)} idUsuario={perfil.id} lugar={lugar} />}
     </div>
   )
 }

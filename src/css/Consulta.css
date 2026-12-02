@@ -89,6 +89,19 @@
   width: 100%;
 }
 
+/* "Nueva consulta" y "Finalizar consulta", lado a lado */
+.grabadora-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 380px) {
+  .grabadora-acciones {
+    grid-template-columns: 1fr;
+  }
+}
+
 .consulta-aviso {
   margin: 0;
   font-size: 13px;
@@ -896,4 +909,462 @@
 /* Página Lugar de trabajo */
 .lugar-pagina {
   max-width: 720px;
+}
+
+/* Botón "Finalizar informe", al final del informe */
+.consulta-finalizar-informe {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+}
+
+.consulta-finalizar-informe .boton-registro {
+  flex: none;
+  gap: 8px;
+  padding: 12px 22px;
+}
+
+.consulta-finalizar-informe .boton-registro:disabled {
+  cursor: not-allowed;
+}
+
+.consulta-finalizar-informe svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.consulta-finalizar-informe span {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+/* Diálogo para finalizar el informe */
+.finalizar {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+
+.finalizar::backdrop {
+  background: rgba(13, 38, 35, 0.45);
+}
+
+.finalizar form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 34px);
+}
+
+.finalizar-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.finalizar-cabecera h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--titulo);
+}
+
+.finalizar-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 22px;
+  overflow-y: auto;
+}
+
+.finalizar-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finalizar-resumen li {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.finalizar-resumen li.ok {
+  background: var(--primario-tenue);
+  color: var(--primario);
+}
+
+.finalizar-resumen li.falta {
+  background: color-mix(in srgb, #d98e04 14%, transparent);
+  color: #9a6500;
+}
+
+.finalizar-resumen li.cargando {
+  background: color-mix(in srgb, var(--borde) 50%, transparent);
+  color: var(--suave);
+}
+
+.finalizar-resumen a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.finalizar-grupo {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.finalizar-grupo legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+.finalizar-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.finalizar-ancho {
+  grid-column: 1 / -1;
+}
+
+.registro .finalizar input[type='text'],
+.registro .finalizar input[type='date'],
+.registro .finalizar select,
+.finalizar textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--borde-fuerte);
+  background: var(--superficie);
+  color: var(--titulo);
+  font: inherit;
+  font-size: 15px;
+}
+
+.finalizar textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.finalizar input[type='date']:focus,
+.finalizar textarea:focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 4px var(--primario-tenue);
+}
+
+.finalizar-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--borde);
+}
+
+.finalizar-acciones .boton-registro,
+.finalizar-acciones .boton-volver {
+  flex: none;
+  padding: 11px 20px;
+}
+
+.finalizar-acciones .boton-volver:first-child {
+  margin-right: auto;
+}
+
+.finalizar-acciones button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (max-width: 560px) {
+  .finalizar-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .finalizar-acciones .boton-registro,
+  .finalizar-acciones .boton-volver {
+    flex: 1;
+  }
+}
+
+/* Encabezado de los informes: logo del lugar de trabajo */
+.logo-lugar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.logo-lugar .perfil-subtitulo,
+.logo-lugar .firma-bajada {
+  margin: 0;
+}
+
+/* Miniatura del encabezado, siempre sobre blanco como el papel impreso. */
+.logo-lugar-papel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  border-bottom: 3px solid #0e7c6b;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(13, 38, 35, 0.08), 0 8px 24px -12px rgba(13, 38, 35, 0.35);
+}
+
+.logo-lugar-imagen {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 64px;
+  max-width: 132px;
+  height: 64px;
+}
+
+.logo-lugar-imagen img {
+  display: block;
+  max-width: 132px;
+  max-height: 64px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-lugar-cargando {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #eef3f2 0%, #f8fbfa 50%, #eef3f2 100%);
+  background-size: 200% 100%;
+  animation: logo-cargando 1.2s ease-in-out infinite;
+}
+
+@keyframes logo-cargando {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.logo-lugar-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.logo-lugar-texto strong {
+  color: #0d2623;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.logo-lugar-texto span {
+  color: #55625f;
+  font-size: 13px;
+}
+
+.logo-lugar-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.logo-lugar-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primario-tenue);
+  color: var(--primario);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.logo-lugar-etiqueta::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.logo-lugar-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-lugar-subir {
+  cursor: pointer;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .logo-lugar-papel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-lugar-cargando {
+    animation: none;
+  }
+}
+
+/* Paciente de la consulta (arriba de la grabadora) */
+.consulta-paciente {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.consulta-paciente-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.consulta-paciente-cabecera .perfil-subtitulo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.consulta-paciente-detalle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.consulta-paciente-datos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.consulta-paciente-datos > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--primario-tenue);
+  font-size: 14px;
+}
+
+.consulta-paciente-datos dt {
+  font-weight: 700;
+  color: var(--suave);
+}
+
+.consulta-paciente-datos dd {
+  margin: 0;
+  color: var(--titulo);
+  overflow-wrap: anywhere;
+}
+
+/* Alergias registradas: resaltadas para que no pasen desapercibidas */
+.consulta-paciente-datos > div.alerta {
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+}
+
+.consulta-paciente-datos > div.alerta dt,
+.consulta-paciente-datos > div.alerta dd {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.consulta-paciente-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.consulta-paciente-vacio p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.consulta-paciente-vacio .boton-registro {
+  width: 100%;
+  padding: 11px 20px;
+}
+
+/* Diálogo de datos del paciente */
+.paciente-bajada {
+  margin: 0;
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.paciente-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.paciente-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primario);
+}
+
+.finalizar input[type='text']:disabled {
+  opacity: 0.55;
+}
+
+.registro .finalizar input[type='text']:focus,
+.registro .finalizar select:focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 4px var(--primario-tenue);
+}
+
+.finalizar-enlace {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }

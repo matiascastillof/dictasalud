@@ -63,7 +63,7 @@ export function tablaParaInforme(tabla: TablaEscala): TablaInforme | null {
   }
 }
 
-const escapar = (t: string) =>
+export const escapar = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** Informe en texto plano: para pegar en cualquier sistema. */

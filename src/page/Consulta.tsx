@@ -5,6 +5,12 @@ import { useAreaPrivada } from '../hooks/useAreaPrivada'
 import { nombreLugar } from '../utils/lugar'
 import SelectorEscala from '../components/SelectorEscala'
 import TablaEscalaInforme from '../components/TablaEscala'
+import FinalizarInforme from '../components/FinalizarInforme'
+import DatosPaciente from '../components/DatosPaciente'
+import { useRecursosInforme } from '../hooks/useRecursosInforme'
+import { armarInforme, descargarWord, type FichaPaciente } from '../utils/documento'
+import { formatearRut } from '../utils/rut'
+import { SIN_ALERGIAS } from '../data/motivos'
 import {
   informeEnHtml,
   informeEnTexto,
@@ -48,7 +54,15 @@ function agregarFrase(texto: string, frase: string) {
 }
 
 export default function Consulta() {
-  const { lugar } = useAreaPrivada()
+  const { perfil, lugar } = useAreaPrivada()
+  const recursos = useRecursosInforme(perfil, lugar)
+  const [finalizando, setFinalizando] = useState(false)
+  // Datos del paciente: se piden al empezar cada consulta.
+  const [ficha, setFicha] = useState<FichaPaciente | null>(null)
+  const [pidiendoPaciente, setPidiendoPaciente] = useState(true)
+  const [descargando, setDescargando] = useState(false)
+  // Cambia con cada consulta nueva, para empezar el informe final desde cero.
+  const [idConsulta, setIdConsulta] = useState(0)
   const [estado, setEstado] = useState<Estado>('inactivo')
   const [segundos, setSegundos] = useState(0)
   const [texto, setTexto] = useState('')
@@ -62,6 +76,8 @@ export default function Consulta() {
   const grabadora = useRef<MediaRecorder | null>(null)
   const reconocimiento = useRef<ReconocimientoVoz | null>(null)
   const estadoRef = useRef<Estado>('inactivo')
+  // Frase que el navegador aún no confirma. Al detenerse se agrega al texto para no perderla.
+  const parcialRef = useRef('')
 
   function cambiarEstado(nuevo: Estado) {
     estadoRef.current = nuevo
@@ -109,16 +125,27 @@ export default function Consulta() {
         if (r.isFinal) setTexto((t) => agregarFrase(t, r[0].transcript))
         else enCurso += r[0].transcript
       }
+      parcialRef.current = enCurso
       setParcial(enCurso)
     }
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         setError('El navegador no permitió la transcripción en vivo. El audio se sigue grabando.')
+      } else if (e.error === 'network') {
+        setError(
+          'La transcripción en vivo necesita conexión a internet y Chrome o Edge (en Brave u otros navegadores no funciona). El audio se sigue grabando.',
+        )
+      } else if (e.error === 'audio-capture') {
+        setError('No se detecta el micrófono para transcribir. Revisa que esté conectado.')
       }
     }
-    // El navegador corta el reconocimiento tras unos segundos de silencio: lo reanuda.
     rec.onend = () => {
+      // Si el navegador no alcanzó a confirmar la última frase, se agrega igual.
+      const pendiente = parcialRef.current
+      parcialRef.current = ''
+      if (pendiente.trim()) setTexto((t) => agregarFrase(t, pendiente))
       setParcial('')
+      // El navegador corta el reconocimiento tras unos segundos de silencio: lo reanuda.
       if (estadoRef.current === 'grabando') {
         try {
           rec.start()
@@ -133,6 +160,10 @@ export default function Consulta() {
 
   async function iniciar() {
     setError(null)
+    if (!ficha) {
+      setPidiendoPaciente(true)
+      return
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       setError('Tu navegador no permite grabar audio. Prueba con Chrome o Edge actualizados.')
       return
@@ -184,10 +215,50 @@ export default function Consulta() {
   function nuevaConsulta() {
     setTexto('')
     setTablas([])
+    parcialRef.current = ''
     setParcial('')
     setAudioUrl(null)
     setSegundos(0)
+    setError(null)
+    setFicha(null)
+    setPidiendoPaciente(true)
+    setIdConsulta((n) => n + 1)
     cambiarEstado('inactivo')
+  }
+
+  function abrirFinalizar() {
+    // Si aún se está grabando, termina la grabación antes de armar el informe.
+    if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado') finalizar()
+    if (!ficha) setPidiendoPaciente(true)
+    else setFinalizando(true)
+  }
+
+  /** Termina la consulta y descarga el informe en Word. */
+  async function finalizarConsulta() {
+    if (!ficha) {
+      setPidiendoPaciente(true)
+      return
+    }
+    setError(null)
+    setDescargando(true)
+    try {
+      await descargarWord(
+        armarInforme({
+          perfil,
+          lugar,
+          logo: recursos.logoLugar?.imagen ?? null,
+          firma: recursos.firma ?? null,
+          ficha,
+          texto,
+          tablas,
+        }),
+      )
+    } catch (err) {
+      console.error('Informe:', err)
+      setError('No pudimos generar el Word. Inténtalo nuevamente.')
+    } finally {
+      setDescargando(false)
+    }
   }
 
   function agregarTabla(escalaId: string) {
@@ -246,6 +317,47 @@ export default function Consulta() {
 
       <div className="consulta-grid">
         <div className="consulta-columna">
+          <section className="registro-tarjeta consulta-paciente" aria-label="Paciente">
+            {ficha ? (
+              <>
+                <div className="consulta-paciente-cabecera">
+                  <div>
+                    <h2 className="perfil-subtitulo">{ficha.nombre}</h2>
+                    <p className="consulta-paciente-detalle">
+                      {[
+                        ficha.rut && formatearRut(ficha.rut),
+                        ficha.nacimiento && ficha.nacimiento.split('-').reverse().join('/'),
+                        ficha.sexo,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
+                  <button type="button" className="editar" onClick={() => setPidiendoPaciente(true)}>
+                    Editar
+                  </button>
+                </div>
+                <dl className="consulta-paciente-datos">
+                  <div>
+                    <dt>Motivo</dt>
+                    <dd>{ficha.motivo}</dd>
+                  </div>
+                  <div className={ficha.alergias && ficha.alergias !== SIN_ALERGIAS ? 'alerta' : ''}>
+                    <dt>Alergias</dt>
+                    <dd>{ficha.alergias || 'No registradas'}</dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <div className="consulta-paciente-vacio">
+                <p>Ingresa los datos del paciente para comenzar la consulta.</p>
+                <button type="button" className="boton-registro" onClick={() => setPidiendoPaciente(true)}>
+                  Ingresar datos del paciente
+                </button>
+              </div>
+            )}
+          </section>
+
           <section className="registro-tarjeta consulta-grabadora" aria-label="Grabación">
             <div className="grabadora-fila">
               <button
@@ -283,15 +395,25 @@ export default function Consulta() {
 
             {activo && (
               <button type="button" className="boton-registro consulta-finalizar" onClick={finalizar}>
-                Finalizar consulta
+                Detener grabación
               </button>
             )}
             {estado === 'terminado' && (
               <>
                 {audioUrl && <audio controls src={audioUrl} />}
-                <button type="button" className="boton-volver" onClick={nuevaConsulta}>
-                  Nueva consulta
-                </button>
+                <div className="grabadora-acciones">
+                  <button type="button" className="boton-volver" onClick={nuevaConsulta}>
+                    Nueva consulta
+                  </button>
+                  <button
+                    type="button"
+                    className="boton-registro"
+                    onClick={finalizarConsulta}
+                    disabled={descargando || recursos.cargando}
+                  >
+                    {descargando ? 'Generando Word…' : recursos.cargando ? 'Preparando…' : 'Finalizar consulta'}
+                  </button>
+                </div>
               </>
             )}
             {!Reconocimiento && (
@@ -340,9 +462,11 @@ export default function Consulta() {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               placeholder={
-                Reconocimiento
-                  ? 'Aquí aparecerá la transcripción mientras grabas. Puedes editar el texto en cualquier momento.'
-                  : 'Escribe aquí la nota de la consulta.'
+                !Reconocimiento
+                  ? 'Escribe aquí la nota de la consulta.'
+                  : estado === 'terminado'
+                    ? 'No se alcanzó a transcribir texto de la grabación. Puedes escribir aquí la nota de la consulta.'
+                    : 'Aquí aparecerá la transcripción mientras grabas. Puedes editar el texto en cualquier momento.'
               }
             />
             {parcial && (
@@ -372,9 +496,54 @@ export default function Consulta() {
                 directamente.
               </p>
             )}
+
+            <div className="consulta-finalizar-informe">
+              <button
+                type="button"
+                className="boton-registro"
+                onClick={abrirFinalizar}
+                disabled={!texto.trim() && tablas.length === 0}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 15l2 2 4-4" />
+                </svg>
+                Finalizar informe
+              </button>
+              <span>Genera el informe en PDF o Word con los datos del paciente.</span>
+            </div>
           </div>
         </section>
       </div>
+
+      {pidiendoPaciente && (
+        <DatosPaciente
+          abierto
+          inicial={ficha}
+          alGuardar={(nueva) => {
+            setFicha(nueva)
+            setPidiendoPaciente(false)
+          }}
+          alCerrar={() => setPidiendoPaciente(false)}
+        />
+      )}
+
+      {ficha && (
+        <FinalizarInforme
+          key={idConsulta}
+          abierto={finalizando}
+          alCerrar={() => setFinalizando(false)}
+          alEditarPaciente={() => {
+            setFinalizando(false)
+            setPidiendoPaciente(true)
+          }}
+          perfil={perfil}
+          lugar={lugar}
+          recursos={recursos}
+          ficha={ficha}
+          texto={texto}
+          tablas={tablas}
+        />
+      )}
     </div>
   )
 }

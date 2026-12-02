@@ -25,8 +25,8 @@ function mensajeError(error: { message: string; statusCode?: string }): string {
   return 'No pudimos guardar tu firma. Inténtalo nuevamente.'
 }
 
-/** Devuelve la firma guardada como URL local para mostrarla, o null si no tiene. */
-export async function obtenerFirma(idUsuario: string): Promise<string | null> {
+/** Descarga la imagen de la firma guardada, o null si no tiene. */
+export async function descargarFirma(idUsuario: string): Promise<Blob | null> {
   if (!supabase) return null
   const { data, error } = await supabase.storage.from(BUCKET).download(ruta(idUsuario))
   if (error || !data) {
@@ -34,7 +34,13 @@ export async function obtenerFirma(idUsuario: string): Promise<string | null> {
     if (!/not found/i.test(error?.message ?? '')) console.error('Supabase Storage (firma):', error)
     return null
   }
-  return URL.createObjectURL(data)
+  return data
+}
+
+/** Devuelve la firma guardada como URL local para mostrarla, o null si no tiene. */
+export async function obtenerFirma(idUsuario: string): Promise<string | null> {
+  const data = await descargarFirma(idUsuario)
+  return data && URL.createObjectURL(data)
 }
 
 export async function guardarFirma(idUsuario: string, imagen: Blob): Promise<void> {

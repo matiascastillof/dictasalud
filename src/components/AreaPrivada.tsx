@@ -93,6 +93,15 @@ export default function AreaPrivada() {
     }
   }, [usuario, cargando, invalido, navigate, intento])
 
+  // Si se cambia el lugar en otra pestaña, se actualiza también en esta.
+  const idPerfil = perfil?.id
+  useEffect(() => {
+    if (!idPerfil) return
+    const alCambiarOtraPestana = () => setLugar(leerLugar(idPerfil))
+    window.addEventListener('storage', alCambiarOtraPestana)
+    return () => window.removeEventListener('storage', alCambiarOtraPestana)
+  }, [idPerfil])
+
   if (!cargando && !usuario && invalido) {
     return (
       <div className="registro privada">
