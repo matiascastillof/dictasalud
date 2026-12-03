@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar.tsx'
+import GuardiaSesion from './components/GuardiaSesion.tsx'
 import Inicio from './page/Inicio.tsx'
 import { RECUPERAR_CONTRASENA } from './config.ts'
 
@@ -27,6 +28,7 @@ function App() {
   return (
     <Router>
       <Navbar />
+      <GuardiaSesion />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Inicio />} />

@@ -4,7 +4,7 @@ import type { Lugar } from './LugarTrabajo'
 import type { Perfil } from '../services/profesionales'
 import type { RecursosInforme } from '../hooks/useRecursosInforme'
 import { tablaParaInforme, type TablaEscala, type TablaInforme } from '../utils/informe'
-import { armarInforme, descargarPdf, descargarWord, type FichaPaciente } from '../utils/documento'
+import { armarInforme, descargarPdf, descargarWord, type DatosInforme, type FichaPaciente } from '../utils/documento'
 
 type Props = {
   abierto: boolean
@@ -16,11 +16,15 @@ type Props = {
   ficha: FichaPaciente
   texto: string
   tablas: TablaEscala[]
+  /** Folio de la consulta (el mismo en cada descarga). */
+  folio: string
+  /** Se llama tras descargar, para guardar el informe en el historial del paciente. */
+  alDescargar: (datos: DatosInforme) => void
 }
 
 /** Diagnóstico e indicaciones opcionales, y descarga del informe en PDF o Word. */
 export default function FinalizarInforme(props: Props) {
-  const { abierto, alCerrar, alEditarPaciente, perfil, lugar, recursos, ficha, texto, tablas } = props
+  const { abierto, alCerrar, alEditarPaciente, perfil, lugar, recursos, ficha, texto, tablas, folio, alDescargar } = props
   const { logoLugar, firma, esCirujano } = recursos
   const dialogo = useRef<HTMLDialogElement>(null)
   const [diagnostico, setDiagnostico] = useState('')
@@ -52,10 +56,12 @@ export default function FinalizarInforme(props: Props) {
       tablas,
       diagnostico,
       indicaciones,
+      folio,
     })
     try {
       if (formato === 'pdf') await descargarPdf(datos)
       else await descargarWord(datos)
+      alDescargar(datos)
     } catch (err) {
       console.error('Informe:', err)
       setError('No pudimos generar el informe. Inténtalo nuevamente.')

@@ -8,7 +8,10 @@ import TablaEscalaInforme from '../components/TablaEscala'
 import FinalizarInforme from '../components/FinalizarInforme'
 import DatosPaciente from '../components/DatosPaciente'
 import { useRecursosInforme } from '../hooks/useRecursosInforme'
-import { armarInforme, descargarWord, type FichaPaciente } from '../utils/documento'
+import { armarInforme, descargarWord, nuevoFolio, type DatosInforme, type FichaPaciente } from '../utils/documento'
+import InformesAnteriores from '../components/InformesAnteriores'
+import { usePacienteGuardado } from '../hooks/usePacienteGuardado'
+import { ErrorPacientes, guardarInforme } from '../services/pacientes'
 import { formatearRut } from '../utils/rut'
 import { SIN_ALERGIAS } from '../data/motivos'
 import {
@@ -63,6 +66,10 @@ export default function Consulta() {
   const [descargando, setDescargando] = useState(false)
   // Cambia con cada consulta nueva, para empezar el informe final desde cero.
   const [idConsulta, setIdConsulta] = useState(0)
+  // Folio de la consulta: se mantiene en cada descarga para no duplicar el informe guardado.
+  const [folio, setFolio] = useState(() => nuevoFolio())
+  const [guardado, setGuardado] = useState<'guardando' | 'ok' | null>(null)
+  const { busqueda, recargar } = usePacienteGuardado(ficha?.rut ?? '')
   const [estado, setEstado] = useState<Estado>('inactivo')
   const [segundos, setSegundos] = useState(0)
   const [texto, setTexto] = useState('')
@@ -223,6 +230,8 @@ export default function Consulta() {
     setFicha(null)
     setPidiendoPaciente(true)
     setIdConsulta((n) => n + 1)
+    setFolio(nuevoFolio())
+    setGuardado(null)
     cambiarEstado('inactivo')
   }
 
@@ -233,6 +242,22 @@ export default function Consulta() {
     else setFinalizando(true)
   }
 
+  /**
+   * Guarda el informe en el historial del paciente. Si falla, la descarga ya se hizo:
+   * solo se avisa, sin bloquear al profesional.
+   */
+  async function guardarEnHistorial(datos: DatosInforme) {
+    setGuardado('guardando')
+    try {
+      await guardarInforme(datos)
+      setGuardado('ok')
+      recargar()
+    } catch (err) {
+      setGuardado(null)
+      setError(err instanceof ErrorPacientes ? err.message : 'No pudimos guardar el informe en el historial.')
+    }
+  }
+
   /** Termina la consulta y descarga el informe en Word. */
   async function finalizarConsulta() {
     if (!ficha) {
@@ -241,18 +266,19 @@ export default function Consulta() {
     }
     setError(null)
     setDescargando(true)
+    const datos = armarInforme({
+      perfil,
+      lugar,
+      logo: recursos.logoLugar?.imagen ?? null,
+      firma: recursos.firma ?? null,
+      ficha,
+      texto,
+      tablas,
+      folio,
+    })
     try {
-      await descargarWord(
-        armarInforme({
-          perfil,
-          lugar,
-          logo: recursos.logoLugar?.imagen ?? null,
-          firma: recursos.firma ?? null,
-          ficha,
-          texto,
-          tablas,
-        }),
-      )
+      await descargarWord(datos)
+      void guardarEnHistorial(datos)
     } catch (err) {
       console.error('Informe:', err)
       setError('No pudimos generar el Word. Inténtalo nuevamente.')
@@ -357,6 +383,29 @@ export default function Consulta() {
               </div>
             )}
           </section>
+
+          {ficha && (
+            <section className="registro-tarjeta consulta-anteriores" aria-labelledby="anteriores-titulo">
+              <h2 id="anteriores-titulo" className="perfil-subtitulo">
+                Informes anteriores
+              </h2>
+              {busqueda.estado === 'buscando' || busqueda.estado === 'sin-rut' ? (
+                <p className="anteriores-vacio">Buscando informes del paciente…</p>
+              ) : busqueda.estado === 'error' ? (
+                <p className="anteriores-vacio error">{busqueda.mensaje}</p>
+              ) : (
+                <InformesAnteriores
+                  informes={busqueda.estado === 'encontrado' ? busqueda.paciente.informes : []}
+                  folioActual={folio}
+                />
+              )}
+              {guardado && (
+                <p className="anteriores-guardado" role="status">
+                  {guardado === 'guardando' ? 'Guardando el informe en el historial…' : '✓ Informe de esta consulta guardado en el historial del paciente.'}
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="registro-tarjeta consulta-grabadora" aria-label="Grabación">
             <div className="grabadora-fila">
@@ -542,6 +591,8 @@ export default function Consulta() {
           ficha={ficha}
           texto={texto}
           tablas={tablas}
+          folio={folio}
+          alDescargar={(datos) => void guardarEnHistorial(datos)}
         />
       )}
     </div>

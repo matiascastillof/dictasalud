@@ -1,5 +1,5 @@
 import { useEffect, useState, type SyntheticEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../css/Register.css'
 import '../css/Login.css'
 import { useSesion } from '../hooks/useSesion'
@@ -17,6 +17,13 @@ function errorEnUrl(): string | null {
     : null
 }
 
+/** Explica por qué se cerró la sesión (lo indica GuardiaSesion en la URL). */
+function avisoCierre(motivo: string | null): string | null {
+  if (motivo === 'inactividad') return 'Cerramos tu sesión por inactividad para proteger los datos de tus pacientes. Vuelve a iniciar sesión.'
+  if (motivo === 'cerrada') return 'Tu sesión se cerró en otra pestaña. Vuelve a iniciar sesión.'
+  return null
+}
+
 export default function Login() {
   const navigate = useNavigate()
   const { usuario, cargando } = useSesion()
@@ -26,6 +33,8 @@ export default function Login() {
   const [errores, setErrores] = useState<{ correo?: string; contrasena?: string }>({})
   const [error, setError] = useState<string | null>(errorEnUrl)
   const [enviando, setEnviando] = useState<'correo' | 'google' | null>(null)
+  const [parametros] = useSearchParams()
+  const aviso = avisoCierre(parametros.get('motivo'))
 
   const [sinConfirmar, setSinConfirmar] = useState(false)
   const [reenvio, setReenvio] = useState<'enviando' | 'enviado' | null>(null)
@@ -100,6 +109,12 @@ export default function Login() {
         <div className="registro-tarjeta">
           <h1 className="login-titulo">Inicia sesión</h1>
           <p className="slide-bajada">Accede a tu cuenta de Dictamed para seguir documentando.</p>
+
+          {aviso && !error && (
+            <p className="login-aviso" role="status">
+              {aviso}
+            </p>
+          )}
 
           {error && (
             <div className="registro-alerta login-alerta" role="alert">

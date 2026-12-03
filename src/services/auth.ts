@@ -122,8 +122,28 @@ async function proveedorActivo(proveedor: string): Promise<boolean> {
   }
 }
 
+/** Clave de localStorage que avisa a las demás pestañas que se cerró la sesión. */
+export const AVISO_CIERRE = 'dictamed-cierre-sesion'
+
+/**
+ * Cierra la sesión en todos los dispositivos (revoca los tokens en Supabase), la
+ * borra de este navegador y avisa a las demás pestañas para que también salgan.
+ */
 export async function cerrarSesion(): Promise<void> {
-  await supabase?.auth.signOut()
+  try {
+    const { error } = (await supabase?.auth.signOut({ scope: 'global' })) ?? {}
+    if (error) throw error
+  } catch (err) {
+    // Sin red o token ya vencido: al menos se borra la sesión de este navegador.
+    console.error('Supabase Auth (cerrar sesión):', err)
+    await supabase?.auth.signOut({ scope: 'local' })
+  }
+  try {
+    localStorage.setItem(AVISO_CIERRE, String(Date.now()))
+    localStorage.removeItem(AVISO_CIERRE)
+  } catch {
+    // Sin almacenamiento disponible.
+  }
   // Borra el lugar de trabajo recordado (clave antigua global y claves por usuario).
   try {
     for (const nombre of Object.keys(localStorage)) {

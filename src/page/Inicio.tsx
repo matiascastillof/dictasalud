@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import '../css/Inicio.css'
 
 type Hablante = 'Médico' | 'Paciente'
@@ -217,6 +218,54 @@ const ESPECIALIDADES = [
   'Urgencias',
 ]
 
+type Plan = {
+  nombre: string
+  precio: string
+  descripcion: string
+  beneficios: string[]
+  destacado?: string
+}
+
+const PLANES: Plan[] = [
+  {
+    nombre: '30 minutos',
+    precio: '$4.990 CLP',
+    descripcion: 'Ideal para probar Dictamed o para atenciones puntuales.',
+    beneficios: [
+      'Transcripción en vivo con idioma médico',
+      'Informe en PDF o Word con los datos',
+      'Escalas clínicas integradas',
+      'Firmas digitales para cirujanos y odontologos',
+      'Solo 30 minutos de transcripción'
+    ],
+  },
+  {
+    nombre: '1 hora',
+    precio: '$8.990 CLP',
+    descripcion: 'Para varias consultas, ahorrando un 10% frente a dos planes de 30 minutos.',
+    beneficios: [
+      'Transcripción en vivo con idioma médico',
+      'Informe en PDF o Word con los datos',
+      'Escalas clínicas integradas',
+      'Firmas digitales para cirujanos y odontologos',
+      'Solo 60 minutos de transcripción'
+    ],
+  },
+  {
+    nombre: 'Mensual',
+    precio: '$14.990 CLP',
+    descripcion: 'Para tu práctica diaria: documenta todas tus consultas del mes sin contar minutos.',
+    beneficios: [
+      'Transcripción en vivo con idioma médico',
+      'Informe en PDF o Word con los datos',
+      'Escalas clínicas integradas',
+      'Firmas digitales para cirujanos y odontologos',
+      'Transcripciones ilimitadas'
+    ],
+    destacado: 'Más conveniente',
+  },
+]
+
 const PREGUNTAS = [
   {
     p: '¿Qué tan preciso es con términos médicos?',
@@ -343,6 +392,35 @@ export default function Inicio() {
             <li key={e}>{e}</li>
           ))}
         </ul>
+      </section>
+
+      <section id="planes" className="seccion planes">
+        <p className="sobretitulo">Planes</p>
+        <h2>Elige el plan que se ajusta a tu consulta</h2>
+        <p className="planes-bajada">
+          Paga solo por lo que usas o documenta sin límites todo el mes. Todos los planes incluyen tus datos
+          cifrados y acceso desde cualquier navegador, sin instalar nada.
+        </p>
+        <div className="planes-lista">
+          {PLANES.map((plan) => (
+            <article key={plan.nombre} className={`plan ${plan.destacado ? 'destacado' : ''}`}>
+              {plan.destacado && <span className="plan-etiqueta">{plan.destacado}</span>}
+              <h3>{plan.nombre}</h3>
+              <p className="plan-precio">
+                <strong>{plan.precio}</strong>
+              </p>
+              <p className="plan-descripcion">{plan.descripcion}</p>
+              <ul className="plan-beneficios">
+                {plan.beneficios.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <Link className={`boton ${plan.destacado ? '' : 'boton-secundario'}`} to="/registro">
+                Elegir plan
+              </Link>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section id="preguntas" className="seccion preguntas">

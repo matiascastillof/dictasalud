@@ -10,6 +10,7 @@ const ENLACES: Enlace[] = [
   { texto: 'Inicio', href: '/' },
   { texto: 'Cómo funciona', href: '/#como-funciona' },
   { texto: 'Funciones', href: '/#funciones' },
+  { texto: 'Planes', href: '/#planes' },
   { texto: 'Preguntas', href: '/#preguntas' },
 ]
 

@@ -1,13 +1,13 @@
 .navbar {
-  --nb-fondo: #f6faf9;
+  --nb-fondo: #f4f7fb;
   --nb-superficie: #ffffff;
-  --nb-texto: #3d4f4c;
-  --nb-titulo: #0d2623;
-  --nb-borde: #dde8e6;
-  --nb-primario: #0e7c6b;
-  --nb-primario-hover: #0a6355;
-  --nb-primario-tenue: #e3f3f0;
-  --nb-sombra: 0 16px 40px -12px rgba(13, 38, 35, 0.25);
+  --nb-texto: #34465a;
+  --nb-titulo: #0b2340;
+  --nb-borde: #dbe4ee;
+  --nb-primario: #0a5ea8;
+  --nb-primario-hover: #084a85;
+  --nb-primario-tenue: #e5effa;
+  --nb-sombra: 0 16px 40px -12px rgba(11, 35, 64, 0.25);
 
   position: sticky;
   top: 0;
@@ -16,8 +16,7 @@
   align-items: center;
   gap: 24px;
   padding: 12px max(20px, calc((100% - 1160px) / 2));
-  background: color-mix(in srgb, var(--nb-fondo) 85%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--nb-superficie);
   border-bottom: 1px solid var(--nb-borde);
   font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--nb-texto);
@@ -25,14 +24,14 @@
 
 @media (prefers-color-scheme: dark) {
   .navbar {
-    --nb-fondo: #0c1716;
-    --nb-superficie: #13211f;
-    --nb-texto: #b8c9c6;
-    --nb-titulo: #eef7f5;
-    --nb-borde: #23352f;
-    --nb-primario: #2cb59e;
-    --nb-primario-hover: #3fcab2;
-    --nb-primario-tenue: #15302b;
+    --nb-fondo: #0a1420;
+    --nb-superficie: #111e2d;
+    --nb-texto: #b5c3d3;
+    --nb-titulo: #eaf2fb;
+    --nb-borde: #21324a;
+    --nb-primario: #3b8ddb;
+    --nb-primario-hover: #5ba2e6;
+    --nb-primario-tenue: #13283f;
     --nb-sombra: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
   }
 }

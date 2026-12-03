@@ -1,17 +1,17 @@
 .inicio {
-  --fondo: #f6faf9;
+  --fondo: #f4f7fb;
   --superficie: #ffffff;
-  --texto: #3d4f4c;
-  --titulo: #0d2623;
-  --suave: #6b7d7a;
-  --borde: #dde8e6;
-  --primario: #0e7c6b;
-  --primario-hover: #0a6355;
-  --primario-tenue: #e3f3f0;
-  --acento: #e85d4a;
+  --texto: #34465a;
+  --titulo: #0b2340;
+  --suave: #5f6f82;
+  --borde: #dbe4ee;
+  --primario: #0a5ea8;
+  --primario-hover: #084a85;
+  --primario-tenue: #e5effa;
+  --acento: #d64545;
   --marca-fondo: #fff3c4;
   --marca-texto: #5c4500;
-  --sombra: 0 20px 50px -20px rgba(13, 38, 35, 0.25);
+  --sombra: 0 20px 50px -20px rgba(11, 35, 64, 0.25);
 
   font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: 17px;
@@ -24,15 +24,15 @@
 
 @media (prefers-color-scheme: dark) {
   .inicio {
-    --fondo: #0c1716;
-    --superficie: #13211f;
-    --texto: #b8c9c6;
-    --titulo: #eef7f5;
-    --suave: #7f9591;
-    --borde: #23352f;
-    --primario: #2cb59e;
-    --primario-hover: #3fcab2;
-    --primario-tenue: #15302b;
+    --fondo: #0a1420;
+    --superficie: #111e2d;
+    --texto: #b5c3d3;
+    --titulo: #eaf2fb;
+    --suave: #7b8ca0;
+    --borde: #21324a;
+    --primario: #3b8ddb;
+    --primario-hover: #5ba2e6;
+    --primario-tenue: #13283f;
     --marca-fondo: #3d3310;
     --marca-texto: #ffe08a;
     --sombra: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
@@ -591,7 +591,7 @@
   border-radius: 28px;
   background: var(--primario);
   text-align: center;
-  color: #e6f6f3;
+  color: #e6f0fb;
 }
 
 .cta h2 {
@@ -620,12 +620,12 @@
   border-radius: 999px;
   border: none;
   font: inherit;
-  color: #0d2623;
+  color: #0b2340;
   background: #fff;
 }
 
 .cta .boton {
-  background: #0d2623;
+  background: #0b2340;
 }
 
 .cta .boton:hover {
@@ -676,6 +676,140 @@
     margin-right: 16px;
   }
 }
+
+/* Planes */
+.planes-bajada {
+  max-width: 62ch;
+  margin-top: 14px !important;
+  color: var(--suave);
+}
+
+.planes-lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 40px;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 28px 28px;
+  border-radius: 20px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+}
+
+.plan.destacado {
+  border: 2px solid var(--primario);
+  box-shadow: var(--sombra);
+}
+
+.plan-etiqueta {
+  position: absolute;
+  top: -13px;
+  left: 28px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--primario);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.plan h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.plan-precio {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.plan-precio strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan.destacado .plan-precio strong {
+  color: var(--primario);
+}
+
+.plan-precio span {
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.plan-descripcion {
+  margin: 0;
+  font-size: 15px;
+}
+
+.plan-beneficios {
+  display: grid;
+  gap: 10px;
+  flex: 1;
+  margin: 4px 0 8px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--borde);
+  list-style: none;
+  font-size: 15px;
+}
+
+.plan-beneficios li {
+  position: relative;
+  padding-left: 28px;
+}
+
+.plan-beneficios li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primario-tenue);
+}
+
+.plan-beneficios li::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 7px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--primario);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.plan .boton {
+  width: 100%;
+}
+
+.planes-nota {
+  margin-top: 16px !important;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+@media (max-width: 960px) {
+  .planes-lista {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .inicio *,

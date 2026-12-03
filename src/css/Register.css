@@ -1,23 +1,21 @@
 .registro {
-  --fondo: #f6faf9;
+  --fondo: #f4f7fb;
   --superficie: #ffffff;
-  --texto: #3d4f4c;
-  --titulo: #0d2623;
-  --suave: #6b7d7a;
-  --borde: #dde8e6;
-  --borde-fuerte: #c3d4d1;
-  --primario: #0e7c6b;
-  --primario-hover: #0a6355;
-  --primario-tenue: #e3f3f0;
+  --texto: #34465a;
+  --titulo: #0b2340;
+  --suave: #5f6f82;
+  --borde: #dbe4ee;
+  --borde-fuerte: #c2d0df;
+  --primario: #0a5ea8;
+  --primario-hover: #084a85;
+  --primario-tenue: #e5effa;
   --error: #c4392b;
-  --sombra: 0 24px 60px -24px rgba(13, 38, 35, 0.3);
+  --sombra: 0 24px 60px -24px rgba(11, 35, 64, 0.3);
 
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 15% 0%, var(--primario-tenue), transparent 45%),
-    var(--fondo);
+  background: var(--fondo);
   color: var(--texto);
   font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
@@ -26,16 +24,16 @@
 
 @media (prefers-color-scheme: dark) {
   .registro {
-    --fondo: #0c1716;
-    --superficie: #13211f;
-    --texto: #b8c9c6;
-    --titulo: #eef7f5;
-    --suave: #7f9591;
-    --borde: #23352f;
-    --borde-fuerte: #34504a;
-    --primario: #2cb59e;
-    --primario-hover: #3fcab2;
-    --primario-tenue: #15302b;
+    --fondo: #0a1420;
+    --superficie: #111e2d;
+    --texto: #b5c3d3;
+    --titulo: #eaf2fb;
+    --suave: #7b8ca0;
+    --borde: #21324a;
+    --borde-fuerte: #33496a;
+    --primario: #3b8ddb;
+    --primario-hover: #5ba2e6;
+    --primario-tenue: #13283f;
     --error: #ff7b6b;
     --sombra: 0 24px 60px -24px rgba(0, 0, 0, 0.8);
   }

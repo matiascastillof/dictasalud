@@ -1,0 +1,93 @@
+.guardia-fondo {
+  --gs-superficie: #ffffff;
+  --gs-texto: #34465a;
+  --gs-titulo: #0b2340;
+  --gs-borde: #c2d0df;
+  --gs-primario: #0a5ea8;
+  --gs-primario-hover: #084a85;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 35, 64, 0.55);
+  font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .guardia-fondo {
+    --gs-superficie: #111e2d;
+    --gs-texto: #b5c3d3;
+    --gs-titulo: #eaf2fb;
+    --gs-borde: #33496a;
+    --gs-primario: #3b8ddb;
+    --gs-primario-hover: #5ba2e6;
+    background: rgba(0, 0, 0, 0.7);
+  }
+}
+
+.guardia-aviso {
+  width: min(420px, 100%);
+  padding: 28px;
+  border-radius: 20px;
+  border-top: 4px solid var(--gs-primario);
+  background: var(--gs-superficie);
+  color: var(--gs-texto);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.5);
+}
+
+.guardia-aviso h2 {
+  margin: 0 0 8px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 24px;
+  color: var(--gs-titulo);
+}
+
+.guardia-aviso p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.guardia-aviso strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--gs-titulo);
+}
+
+.guardia-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.guardia-acciones button {
+  padding: 11px 20px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.guardia-salir {
+  border: 1.5px solid var(--gs-borde);
+  background: transparent;
+  color: var(--gs-titulo);
+}
+
+.guardia-salir:hover {
+  border-color: var(--gs-titulo);
+}
+
+.guardia-seguir {
+  border: none;
+  background: var(--gs-primario);
+  color: #fff;
+}
+
+.guardia-seguir:hover {
+  background: var(--gs-primario-hover);
+}

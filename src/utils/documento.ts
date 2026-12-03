@@ -559,11 +559,13 @@ export function armarInforme(c: {
   tablas: TablaEscala[]
   diagnostico?: string
   indicaciones?: string
+  /** Folio de la consulta: el mismo en cada descarga, para no duplicar el informe guardado. */
+  folio?: string
 }): DatosInforme {
   const emitido = new Date()
   const { motivo, ...paciente } = c.ficha
   return {
-    folio: nuevoFolio(emitido),
+    folio: c.folio ?? nuevoFolio(emitido),
     emitido,
     perfil: c.perfil,
     lugar: c.lugar,
