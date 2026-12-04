@@ -38,7 +38,7 @@ export default function Perfil() {
           <span aria-hidden="true">🎉</span>
           <div>
             <strong>{CONFIRMAR_CORREO ? '¡Tu cuenta está confirmada!' : '¡Tu cuenta fue creada con éxito!'}</strong>
-            <p>Gracias por unirte a Dictamed, {perfil.nombre}. Ya puedes comenzar a usar la plataforma.</p>
+            <p>Gracias por unirte a Dictasalud, {perfil.nombre}. Ya puedes comenzar a usar la plataforma.</p>
           </div>
         </div>
       )}

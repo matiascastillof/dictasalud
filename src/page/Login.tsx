@@ -108,7 +108,7 @@ export default function Login() {
       <main className="registro-contenedor login-contenedor">
         <div className="registro-tarjeta">
           <h1 className="login-titulo">Inicia sesión</h1>
-          <p className="slide-bajada">Accede a tu cuenta de Dictamed para seguir documentando.</p>
+          <p className="slide-bajada">Accede a tu cuenta de Dictasalud para seguir documentando.</p>
 
           {aviso && !error && (
             <p className="login-aviso" role="status">

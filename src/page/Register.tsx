@@ -86,7 +86,7 @@ const PASOS: Paso[] = [
   {
     id: 'correo',
     titulo: 'Crea tu acceso',
-    bajada: 'Con este correo y contraseña iniciarás sesión en Dictamed.',
+    bajada: 'Con este correo y contraseña iniciarás sesión en Dictasalud.',
     validar: (d) => ({
       correo: !d.correo.trim()
         ? 'Ingresa tu correo electrónico.'
@@ -648,7 +648,7 @@ export default function Register({
           ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
         </p>
         <p className="registro-legal">
-          Al registrarte aceptas los términos de uso y la política de privacidad de Dictamed.
+          Al registrarte aceptas los términos de uso y la política de privacidad de Dictasalud.
         </p>
       </main>
     </div>

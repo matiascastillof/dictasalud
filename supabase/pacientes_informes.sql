@@ -1,5 +1,5 @@
 -- =====================================================================
--- Dictamed · Pacientes e informes
+-- Dictasalud · Pacientes e informes
 -- Ejecutar una vez en Supabase → SQL Editor → New query → Run.
 -- Es seguro volver a ejecutarlo (usa "if not exists" / "or replace").
 --

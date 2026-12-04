@@ -16,7 +16,7 @@ export type Red = {
 
 /** Redes privadas, mutuales y universidades. El orden importa: gana la primera que coincide. */
 export const REDES: Red[] = [
-  { id: 'achs', nombre: 'ACHS', archivo: 'achs.svg', patron: /\bachs\b|asociaci[oó]n chilena de seguridad/i },
+  { id: 'achs', nombre: 'ACHS', archivo: 'achs.svg', patron: /\bachs\b|asociaci[oó]n chilena de seguridad|hospital del trabajador/i },
   { id: 'mutual', nombre: 'Mutual de Seguridad', archivo: 'mutual.png', patron: /\bmutual\b/i },
   { id: 'ist', nombre: 'IST', archivo: 'ist.png', patron: /\bist\b|instituto de seguridad del trabajo/i },
   { id: 'integramedica', nombre: 'IntegraMédica', archivo: 'integramedica.svg', patron: /integra ?m[eé]dica/i },
@@ -41,6 +41,12 @@ export const REDES: Red[] = [
   { id: 'clinicalascondes', nombre: 'Clínica Las Condes', archivo: 'clinicalascondes.png', patron: /cl[ií]nica las condes/i },
   { id: 'meds', nombre: 'MEDS', archivo: 'meds.png', patron: /\bmeds\b/i },
   { id: 'uandes', nombre: 'Clínica Universidad de los Andes', archivo: 'uandes.jpg', patron: /universidad de los andes/i },
+  { id: 'andessalud', nombre: 'Andes Salud', archivo: 'andessalud.png', patron: /\bandes salud\b/i },
+  { id: 'vidaintegra', nombre: 'Vida Integra', archivo: 'vidaintegra.png', patron: /\bvida ?integra\b/i },
+  { id: 'davita', nombre: 'DaVita', archivo: 'davita.svg', patron: /\bdavita\b/i },
+  { id: 'teleton', nombre: 'Teletón', archivo: 'teleton.svg', patron: /\btelet[oó]n\b/i },
+  // Solo la clínica: el CESFAM y el SAPU de Reñaca Alto son públicos.
+  { id: 'renaca', nombre: 'Clínica Reñaca', archivo: 'renaca.svg', patron: /cl[ií]nica re[ñn]aca/i },
 ]
 
 /** Logo de la red pública: Ministerio de Salud, Gobierno de Chile. */

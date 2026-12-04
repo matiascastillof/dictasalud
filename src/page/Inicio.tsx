@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../css/Inicio.css'
+import { solicitarDemo } from '../services/demo'
 
 type Hablante = 'Médico' | 'Paciente'
 type Linea = { quien: Hablante; texto: string }
@@ -158,7 +159,7 @@ const PASOS = [
   {
     n: '01',
     titulo: 'Graba o importa una nota de voz de la consulta',
-    texto: 'Desde el computador o el celular. Dictamed separa la voz del profesional y la del paciente.',
+    texto: 'Desde el computador o el celular. Dictasalud separa la voz del profesional y la del paciente.',
   },
   {
     n: '02',
@@ -230,7 +231,7 @@ const PLANES: Plan[] = [
   {
     nombre: '30 minutos',
     precio: '$4.990 CLP',
-    descripcion: 'Ideal para probar Dictamed o para atenciones puntuales.',
+    descripcion: 'Ideal para probar Dictasalud o para atenciones puntuales.',
     beneficios: [
       'Transcripción en vivo con idioma médico',
       'Informe en PDF o Word con los datos',
@@ -269,7 +270,7 @@ const PLANES: Plan[] = [
 const PREGUNTAS = [
   {
     p: '¿Qué tan preciso es con términos médicos?',
-    r: 'Dictamed está optimizado para el español clínico: reconoce nombres de fármacos, dosis, unidades y abreviaturas. Siempre puedes corregir la transcripción antes de guardar la nota.',
+    r: 'Dictasalud está optimizado para el español clínico: reconoce nombres de fármacos, dosis, unidades y abreviaturas. Siempre puedes corregir la transcripción antes de guardar la nota.',
   },
   {
     p: '¿Qué pasa con el audio de mis pacientes?',
@@ -281,9 +282,53 @@ const PREGUNTAS = [
   },
   {
     p: '¿Reemplaza mi criterio clínico?',
-    r: 'No. Dictamed documenta lo que se habló; las sugerencias de diagnóstico o código son solo propuestas que el profesional valida.',
+    r: 'No. Dictasalud documenta lo que se habló; las sugerencias de diagnóstico o código son solo propuestas que el profesional valida.',
   },
 ]
+
+function FormularioDemo() {
+  const [correo, setCorreo] = useState('')
+  const [estado, setEstado] = useState<'inactivo' | 'enviando' | 'enviado' | 'error'>('inactivo')
+
+  if (estado === 'enviado') {
+    return <p className="cta-mensaje">¡Gracias! Te contactaremos pronto a {correo}.</p>
+  }
+
+  return (
+    <>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault()
+          setEstado('enviando')
+          try {
+            await solicitarDemo(correo)
+            setEstado('enviado')
+          } catch {
+            setEstado('error')
+          }
+        }}
+      >
+        <input
+          type="email"
+          required
+          placeholder="tu@correo.com"
+          aria-label="Correo electrónico"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+          disabled={estado === 'enviando'}
+        />
+        <button className="boton" type="submit" disabled={estado === 'enviando'}>
+          {estado === 'enviando' ? 'Enviando…' : 'Solicitar demo'}
+        </button>
+      </form>
+      {estado === 'error' && (
+        <p className="cta-mensaje" role="alert">
+          No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos a ventas@dictasalud.com.
+        </p>
+      )}
+    </>
+  )
+}
 
 export default function Inicio() {
   return (
@@ -295,7 +340,7 @@ export default function Inicio() {
           <h1>
             Tú atiendes al paciente.
             <br />
-            <em>Dictamed escribe la ficha.</em>
+            <em>Dictasalud escribe la ficha.</em>
           </h1>
           <p className="bajada">
             Convierte la conversación de tu consulta en una nota clínica estructurada, con terminología
@@ -358,8 +403,8 @@ export default function Inicio() {
               pedimos <s>tropo ninas</s>.”
             </p>
           </div>
-          <div className="caja dictamed">
-            <p className="caja-titulo">Dictamed</p>
+          <div className="caja dictasalud">
+            <p className="caja-titulo">Dictasalud</p>
             <p>
               “Paciente con <mark className="termino">losartán 50 mg</mark>, PA{' '}
               <mark className="termino">145/92 mmHg</mark>, se solicitan{' '}
@@ -436,22 +481,12 @@ export default function Inicio() {
 
       <section id="contacto" className="cta">
         <h2>Recupera el tiempo que hoy pasas escribiendo</h2>
-        <p>Agenda una demostración de 15 minutos y prueba Dictamed con tu propia consulta.</p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            alert('¡Gracias! Te contactaremos pronto.')
-          }}
-        >
-          <input type="email" required placeholder="tu@correo.com" aria-label="Correo electrónico" />
-          <button className="boton" type="submit">
-            Solicitar demo
-          </button>
-        </form>
+        <p>Agenda una demostración de 15 minutos y prueba Dictasalud con tu propia consulta.</p>
+        <FormularioDemo />
       </section>
 
       <footer className="pie">
-        <span>© {ANIO} Dictamed</span>
+        <span>© {ANIO} Dictasalud</span>
         <span>* Cifras referenciales.</span>
       </footer>
     </div>

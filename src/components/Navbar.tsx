@@ -50,7 +50,7 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
           <rect width="32" height="32" rx="9" />
           <path d="M6 16h4l2-5 3 10 3-8 2 3h6" />
         </svg>
-        Dictamed
+        Dictasalud
       </Link>
 
       <nav className={`navbar-enlaces ${menuMovil ? 'abierto' : ''}`} aria-label="Principal">
@@ -107,7 +107,7 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
                 </>
               ) : (
                 <>
-                  <p className="navbar-menu-titulo">Bienvenido a Dictamed</p>
+                  <p className="navbar-menu-titulo">Bienvenido a Dictasalud</p>
                   <Link role="menuitem" className="navbar-menu-principal" to="/login" onClick={() => setMenuUsuario(false)}>
                     Iniciar sesión
                   </Link>
