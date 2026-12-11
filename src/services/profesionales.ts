@@ -1,9 +1,13 @@
-import { supabase } from '../lib/supabase'
+import { autoSignIn, confirmSignUp, resendSignUpCode, signUp } from 'aws-amplify/auth'
+import { authConfigurado } from '../lib/amplify'
+import { leerUsuario } from '../hooks/useSesion'
 import { OTRA } from '../data/especialidades'
 import { capitalizar } from '../utils/texto'
 import type { DatosRegistro } from '../page/Register'
+import { api, ErrorApi } from './api'
+import { nombreError } from './auth'
 
-type CampoError = 'rut' | 'correo' | 'contrasena'
+type CampoError = 'rut' | 'correo' | 'contrasena' | 'codigo'
 
 /** Error con un mensaje listo para mostrar al usuario y el campo afectado, si se conoce. */
 export class ErrorRegistro extends Error {
@@ -25,20 +29,27 @@ export type Perfil = {
   especialidad: string
   region: string
   comuna: string
+  verificado?: boolean
   creado_en?: string
 }
 
+/** Datos de la ficha que se guardan en la base (sin correo ni contraseña). */
+export type Ficha = Pick<Perfil, 'nombre' | 'apellidos' | 'rut' | 'profesion' | 'especialidad' | 'region' | 'comuna'>
+
 export type ResultadoRegistro = {
-  /** true si el usuario debe confirmar su correo antes de entrar. */
+  /** true si el usuario debe ingresar el código enviado a su correo. */
   requiereConfirmacion: boolean
 }
 
-/** A dónde lleva el botón "Confirmar cuenta" del correo. */
-export const urlConfirmacion = () => `${window.location.origin}/app/perfil?bienvenida=1`
+export type ResultadoConfirmacion = {
+  /** true si la cuenta quedó confirmada pero hay que iniciar sesión para terminar. */
+  requiereInicioSesion: boolean
+}
 
 const SIN_CONEXION = 'El registro no está disponible por ahora. Inténtalo más tarde.'
+const DEMASIADOS = new Set(['LimitExceededException', 'TooManyRequestsException', 'TooManyFailedAttemptsException'])
 
-function fichaDesde(datos: DatosRegistro) {
+function fichaDesde(datos: DatosRegistro): Ficha {
   return {
     nombre: datos.nombre,
     apellidos: datos.apellidos,
@@ -50,121 +61,207 @@ function fichaDesde(datos: DatosRegistro) {
   }
 }
 
+/*
+ * La ficha se guarda en la base recién cuando la cuenta está confirmada y con
+ * sesión. Mientras tanto queda en este navegador, para no pedir los datos de nuevo.
+ */
+const CLAVE_FICHA = 'dictamed-ficha-pendiente'
+
+function guardarFichaPendiente(correo: string, ficha: Ficha) {
+  try {
+    localStorage.setItem(CLAVE_FICHA, JSON.stringify({ correo, ficha }))
+  } catch {
+    // Sin almacenamiento: se pedirán los datos al iniciar sesión.
+  }
+}
+
+/** Ficha pendiente del correo indicado, si se llenó el registro en este navegador. */
+export function leerFichaPendiente(correo: string): Ficha | null {
+  try {
+    const guardada = JSON.parse(localStorage.getItem(CLAVE_FICHA) ?? 'null') as { correo: string; ficha: Ficha } | null
+    return guardada && guardada.correo === correo.trim().toLowerCase() ? guardada.ficha : null
+  } catch {
+    return null
+  }
+}
+
+function borrarFichaPendiente() {
+  try {
+    localStorage.removeItem(CLAVE_FICHA)
+  } catch {
+    // Sin almacenamiento disponible.
+  }
+}
+
+/** Guarda la ficha del usuario con sesión en la base de datos. */
+async function crearPerfil(ficha: Ficha): Promise<Perfil> {
+  try {
+    const perfil = await api<Perfil>('/perfil', { method: 'POST', json: ficha })
+    borrarFichaPendiente()
+    return perfil
+  } catch (err) {
+    console.error('API (crear perfil):', err)
+    if (err instanceof ErrorApi) {
+      if (err.codigo === 'rut_duplicado') throw new ErrorRegistro('Ya existe una cuenta registrada con este RUT.', 'rut')
+      if (err.codigo === 'correo_duplicado') throw new ErrorRegistro('Ya existe una ficha con este correo.', 'correo')
+      if (err.codigo === 'perfil_existente') {
+        borrarFichaPendiente()
+        return api<Perfil>('/perfil')
+      }
+      if (err.status === 400) throw new ErrorRegistro(err.message)
+    }
+    throw new ErrorRegistro('No pudimos completar tu registro. Inténtalo nuevamente en unos minutos.')
+  }
+}
+
+/** Revisa si el RUT está libre. Ante un error de red no bloquea el registro. */
+async function rutDisponible(rut: string): Promise<boolean> {
+  try {
+    const { disponible } = await api<{ disponible: boolean }>(`/rut-disponible?rut=${encodeURIComponent(rut)}`, {
+      publica: true,
+    })
+    return disponible
+  } catch (err) {
+    console.error('API (rut disponible):', err)
+    return true
+  }
+}
+
 /**
  * Crea la cuenta y la ficha del profesional.
- * - Registro con correo: los datos viajan con la cuenta y un trigger de la base
- *   crea la ficha. Supabase envía el correo para confirmar la cuenta.
+ * - Registro con correo: crea la cuenta en Cognito, que envía un código al correo.
+ *   La ficha se guarda al confirmar el código (ver confirmarRegistro).
  * - Con sesión iniciada (entró con Google): guarda la ficha directamente.
  */
 export async function registrarProfesional(datos: DatosRegistro): Promise<ResultadoRegistro> {
-  if (!supabase) throw new ErrorRegistro(SIN_CONEXION)
+  if (!authConfigurado) throw new ErrorRegistro(SIN_CONEXION)
 
   const ficha = fichaDesde(datos)
-  const usuario = (await supabase.auth.getSession()).data.session?.user ?? null
-
-  if (usuario) {
-    const { error } = await supabase
-      .from('profesionales')
-      .insert({ id: usuario.id, correo: usuario.email ?? datos.correo, ...ficha })
-    if (error) lanzarErrorFicha(error)
+  if (await leerUsuario()) {
+    await crearPerfil(ficha)
     return { requiereConfirmacion: false }
   }
 
   // Revisa el RUT antes de crear la cuenta, para no dejar cuentas sin ficha.
-  const { data: rutLibre, error: errorRut } = await supabase.rpc('rut_disponible', { p_rut: datos.rut })
-  if (errorRut) console.error('Supabase (rut_disponible):', errorRut)
-  if (rutLibre === false) {
+  if (!(await rutDisponible(ficha.rut))) {
     throw new ErrorRegistro('Ya existe una cuenta registrada con este RUT.', 'rut')
   }
 
-  const { data, error } = await supabase.auth.signUp({
-    email: datos.correo,
-    password: datos.contrasena,
-    options: { data: ficha, emailRedirectTo: urlConfirmacion() },
-  })
+  const correo = datos.correo.trim().toLowerCase()
+  guardarFichaPendiente(correo, ficha)
 
-  if (error) {
-    console.error('Supabase Auth:', error)
-    if (error.code === 'user_already_exists' || error.code === 'email_exists') {
+  try {
+    const { nextStep } = await signUp({
+      username: correo,
+      password: datos.contrasena,
+      options: { userAttributes: { email: correo }, autoSignIn: true },
+    })
+    if (nextStep.signUpStep === 'CONFIRM_SIGN_UP') return { requiereConfirmacion: true }
+    // Cuenta confirmada sin código (configuración sin verificación por correo).
+    await iniciarSesionAutomatica(correo)
+    return { requiereConfirmacion: false }
+  } catch (err) {
+    if (err instanceof ErrorRegistro) throw err
+    const nombre = nombreError(err)
+    console.error('Cognito (registro):', err)
+    if (nombre === 'UsernameExistsException') {
       throw new ErrorRegistro('Ya existe una cuenta con este correo. Inicia sesión.', 'correo')
     }
-    if (error.code === 'weak_password') {
+    if (nombre === 'InvalidPasswordException') {
       throw new ErrorRegistro('La contraseña no cumple los requisitos de seguridad.', 'contrasena')
     }
-    if (error.code === 'email_address_invalid') {
+    if (nombre === 'InvalidParameterException') {
       throw new ErrorRegistro('Este correo no es válido para crear una cuenta.', 'correo')
     }
-    if (error.code === 'over_email_send_rate_limit' || error.status === 429) {
-      throw new ErrorRegistro('Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.')
+    if (nombre === 'CodeDeliveryFailureException') {
+      throw new ErrorRegistro('No pudimos enviar el código a tu correo. Revisa que esté bien escrito.', 'correo')
     }
-    if (error.message.toLowerCase().includes('sending confirmation email')) {
-      // El servidor de correo de Supabase no pudo enviar el correo (límite o destinatario no autorizado).
-      throw new ErrorRegistro(
-        'No pudimos enviar el correo de confirmación. Inténtalo más tarde o usa otro correo.',
-        'correo',
-      )
-    }
-    if (error.message.toLowerCase().includes('database error')) {
-      // El trigger no pudo crear la ficha (por ejemplo, RUT duplicado).
-      throw new ErrorRegistro('No pudimos guardar tus datos. Revisa que tu RUT no esté ya registrado.', 'rut')
+    if (DEMASIADOS.has(nombre)) {
+      throw new ErrorRegistro('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.')
     }
     throw new ErrorRegistro('No pudimos crear tu cuenta. Inténtalo nuevamente en unos minutos.')
   }
-
-  // Con confirmación activa, Supabase no revela si el correo ya existía: lo
-  // indica devolviendo un usuario sin identidades.
-  if (data.user && data.user.identities?.length === 0) {
-    throw new ErrorRegistro('Ya existe una cuenta con este correo. Inicia sesión.', 'correo')
-  }
-
-  return { requiereConfirmacion: !data.session }
 }
 
-/** Reenvía el correo de confirmación de la cuenta. */
-export async function reenviarConfirmacion(correo: string): Promise<void> {
-  if (!supabase) throw new ErrorRegistro(SIN_CONEXION)
-  const { error } = await supabase.auth.resend({
-    type: 'signup',
-    email: correo,
-    options: { emailRedirectTo: urlConfirmacion() },
-  })
-  if (!error) return
-  console.error('Supabase Auth (reenviar):', error)
-  if (error.code === 'over_email_send_rate_limit' || error.status === 429) {
-    throw new ErrorRegistro('Ya enviamos varios correos. Espera unos minutos antes de pedir otro.')
+/** Inicia la sesión que dejó lista el registro y guarda la ficha pendiente. */
+async function iniciarSesionAutomatica(correo: string): Promise<boolean> {
+  try {
+    const { isSignedIn } = await autoSignIn()
+    if (!isSignedIn) return false
+  } catch (err) {
+    // Por ejemplo, si se recargó la página entre el registro y el código.
+    console.error('Cognito (inicio automático):', err)
+    return false
   }
-  throw new ErrorRegistro('No pudimos reenviar el correo. Inténtalo nuevamente en unos minutos.')
+  const ficha = leerFichaPendiente(correo)
+  if (ficha) await crearPerfil(ficha)
+  return true
 }
 
-export async function obtenerPerfil(idUsuario: string): Promise<Perfil | null> {
-  if (!supabase) return null
-  const { data, error } = await supabase
-    .from('profesionales')
-    .select('*')
-    .eq('id', idUsuario)
-    .maybeSingle<Perfil>()
-  if (error) {
-    // Se propaga para distinguir "no pudimos consultar" de "no existe la ficha".
-    console.error('Supabase:', error)
-    throw error
-  }
-  // Muestra bien los nombres aunque se hayan guardado en minúsculas.
-  return data && { ...data, nombre: capitalizar(data.nombre), apellidos: capitalizar(data.apellidos) }
-}
-
-function lanzarErrorFicha(error: { code?: string; message: string; details?: string | null }): never {
-  console.error('Supabase:', error)
-  // 23505 = valor duplicado en una columna única
-  if (error.code === '23505') {
-    const texto = `${error.message} ${error.details ?? ''}`.toLowerCase()
-    if (texto.includes('rut')) {
-      throw new ErrorRegistro('Ya existe una cuenta registrada con este RUT.', 'rut')
+/** Confirma la cuenta con el código del correo y, si se puede, deja la sesión iniciada. */
+export async function confirmarRegistro(correo: string, codigo: string): Promise<ResultadoConfirmacion> {
+  if (!authConfigurado) throw new ErrorRegistro(SIN_CONEXION)
+  const usuario = correo.trim().toLowerCase()
+  try {
+    const { nextStep } = await confirmSignUp({ username: usuario, confirmationCode: codigo.trim() })
+    if (nextStep.signUpStep === 'COMPLETE_AUTO_SIGN_IN' && (await iniciarSesionAutomatica(usuario))) {
+      return { requiereInicioSesion: false }
     }
-    throw new ErrorRegistro('Tu cuenta ya tiene una ficha registrada.')
+    return { requiereInicioSesion: true }
+  } catch (err) {
+    if (err instanceof ErrorRegistro) throw err
+    const nombre = nombreError(err)
+    console.error('Cognito (confirmar):', err)
+    if (nombre === 'CodeMismatchException') {
+      throw new ErrorRegistro('El código no es correcto. Revísalo e inténtalo de nuevo.', 'codigo')
+    }
+    if (nombre === 'ExpiredCodeException') {
+      throw new ErrorRegistro('El código expiró. Pide uno nuevo.', 'codigo')
+    }
+    // La cuenta ya estaba confirmada.
+    if (nombre === 'NotAuthorizedException') return { requiereInicioSesion: true }
+    if (DEMASIADOS.has(nombre)) {
+      throw new ErrorRegistro('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.')
+    }
+    throw new ErrorRegistro('No pudimos confirmar tu cuenta. Inténtalo nuevamente.')
   }
-  // 42501 = bloqueado por las políticas de seguridad (RLS)
-  if (error.code === '42501') {
-    throw new ErrorRegistro('No pudimos completar tu registro. Inténtalo nuevamente en unos minutos.')
+}
+
+/** Reenvía el código para confirmar la cuenta. */
+export async function reenviarConfirmacion(correo: string): Promise<void> {
+  if (!authConfigurado) throw new ErrorRegistro(SIN_CONEXION)
+  try {
+    await resendSignUpCode({ username: correo.trim().toLowerCase() })
+  } catch (err) {
+    console.error('Cognito (reenviar código):', err)
+    if (DEMASIADOS.has(nombreError(err))) {
+      throw new ErrorRegistro('Ya enviamos varios códigos. Espera unos minutos antes de pedir otro.')
+    }
+    throw new ErrorRegistro('No pudimos reenviar el código. Inténtalo nuevamente en unos minutos.')
   }
-  throw new ErrorRegistro('No pudimos completar tu registro. Inténtalo nuevamente en unos minutos.')
+}
+
+/**
+ * Si el usuario llenó el registro en este navegador pero confirmó su cuenta desde
+ * el inicio de sesión, guarda ahora su ficha. Devuelve null si no había ficha pendiente.
+ */
+export async function completarFichaPendiente(correo: string): Promise<Perfil | null> {
+  const ficha = leerFichaPendiente(correo)
+  if (!ficha) return null
+  return normalizar(await crearPerfil(ficha))
+}
+
+/** Muestra bien los nombres aunque se hayan guardado en minúsculas. */
+const normalizar = (p: Perfil): Perfil => ({ ...p, nombre: capitalizar(p.nombre), apellidos: capitalizar(p.apellidos) })
+
+/** Ficha del usuario con sesión, o null si todavía no la crea. Lanza un error si no se pudo consultar. */
+export async function obtenerPerfil(): Promise<Perfil | null> {
+  try {
+    return normalizar(await api<Perfil>('/perfil'))
+  } catch (err) {
+    if (err instanceof ErrorApi && err.status === 404) return null
+    // Se propaga para distinguir "no pudimos consultar" de "no existe la ficha".
+    console.error('API (perfil):', err)
+    throw err
+  }
 }

@@ -1,11 +1,11 @@
-import { supabase } from '../lib/supabase'
+import { api, ErrorApi } from './api'
 import type { DatosInforme, Paciente } from '../utils/documento'
 import type { TablaInforme } from '../utils/informe'
 import { limpiarRut } from '../utils/rut'
 
 /**
- * Pacientes e informes guardados en Supabase (ver supabase/pacientes_informes.sql).
- * Cada profesional solo ve los suyos (RLS) y la base deja máximo 2 informes por paciente.
+ * Pacientes e informes guardados en la base de datos de AWS, a través de la API.
+ * Cada profesional solo ve los suyos y la base deja máximo 2 informes por paciente.
  */
 
 /** Cantidad máxima de informes que se guardan por paciente. */
@@ -40,31 +40,20 @@ export class ErrorPacientes extends Error {
   }
 }
 
-function mensajeError(error: { code?: string; message: string }): string {
-  // 42P01 = la tabla no existe: falta ejecutar el SQL.
-  if (error.code === '42P01' || /relation .* does not exist|could not find the table/i.test(error.message)) {
-    return 'Falta crear las tablas de pacientes en Supabase (supabase/pacientes_informes.sql).'
-  }
-  return 'No pudimos consultar los informes del paciente. Revisa tu conexión.'
+function mensajeError(err: unknown, porDefecto: string): string {
+  if (err instanceof ErrorApi && (err.status === 0 || err.status === 401)) return err.message
+  return porDefecto
 }
 
 /** Busca al paciente por RUT entre los del profesional, con sus informes (más reciente primero). */
 export async function buscarPaciente(rut: string): Promise<PacienteGuardado | null> {
-  if (!supabase) return null
-  const { data, error } = await supabase
-    .from('pacientes')
-    .select(
-      'id, rut, nombre, nacimiento, sexo, alergias, ' +
-        'informes (id, folio, motivo, desarrollo, escalas, diagnostico, indicaciones, lugar, creado_en)',
-    )
-    .eq('rut', limpiarRut(rut))
-    .order('creado_en', { referencedTable: 'informes', ascending: false })
-    .maybeSingle<PacienteGuardado>()
-  if (error) {
-    console.error('Supabase (buscar paciente):', error)
-    throw new ErrorPacientes(mensajeError(error))
+  try {
+    return await api<PacienteGuardado>(`/pacientes/${encodeURIComponent(limpiarRut(rut))}`)
+  } catch (err) {
+    if (err instanceof ErrorApi && err.status === 404) return null
+    console.error('API (buscar paciente):', err)
+    throw new ErrorPacientes(mensajeError(err, 'No pudimos consultar los informes del paciente. Revisa tu conexión.'))
   }
-  return data
 }
 
 /** Datos del paciente tal como se guardan en la tabla. */
@@ -83,37 +72,29 @@ function filaPaciente(p: Paciente) {
  * datos del paciente. Si el paciente ya tenía 2 informes, la base borra el más antiguo.
  */
 export async function guardarInforme(d: DatosInforme): Promise<void> {
-  if (!supabase) throw new ErrorPacientes('Falta configurar la conexión a la base de datos.')
   if (!d.paciente.rut) return
 
-  const { data: paciente, error: errorPaciente } = await supabase
-    .from('pacientes')
-    .upsert(filaPaciente(d.paciente), { onConflict: 'profesional_id,rut' })
-    .select('id')
-    .single<{ id: string }>()
-  if (errorPaciente) {
-    console.error('Supabase (guardar paciente):', errorPaciente)
-    throw new ErrorPacientes(mensajeError(errorPaciente))
-  }
-
   const lugar = !d.lugar ? '' : d.lugar.tipo === 'centro' ? d.lugar.centro.nombre : d.lugar.nombre
-  const { error } = await supabase.from('informes').upsert(
-    {
-      paciente_id: paciente.id,
-      folio: d.folio,
-      motivo: d.motivo,
-      desarrollo: d.desarrollo,
-      escalas: d.escalas,
-      diagnostico: d.diagnostico,
-      indicaciones: d.indicaciones,
-      lugar,
-    },
-    { onConflict: 'profesional_id,folio' },
-  )
-  if (error) {
-    console.error('Supabase (guardar informe):', error)
+  try {
+    await api('/informes', {
+      method: 'POST',
+      json: {
+        paciente: filaPaciente(d.paciente),
+        informe: {
+          folio: d.folio,
+          motivo: d.motivo,
+          desarrollo: d.desarrollo,
+          escalas: d.escalas,
+          diagnostico: d.diagnostico,
+          indicaciones: d.indicaciones,
+          lugar,
+        },
+      },
+    })
+  } catch (err) {
+    console.error('API (guardar informe):', err)
     throw new ErrorPacientes(
-      error.code === '42P01' ? mensajeError(error) : 'El informe se descargó, pero no pudimos guardarlo en el historial.',
+      mensajeError(err, 'El informe se descargó, pero no pudimos guardarlo en el historial.'),
     )
   }
 }

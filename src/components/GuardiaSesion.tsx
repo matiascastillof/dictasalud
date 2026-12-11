@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../css/GuardiaSesion.css'
 import { useSesion } from '../hooks/useSesion'
-import { supabase } from '../lib/supabase'
-import { AVISO_CIERRE, cerrarSesion } from '../services/auth'
+import { AVISO_CIERRE, cerrarSesion, cerrarSesionLocal } from '../services/auth'
 
 /** Minutos sin actividad tras los cuales se cierra la sesión. */
 const INACTIVIDAD_MS = 15 * 60_000
@@ -32,7 +31,7 @@ export default function GuardiaSesion() {
       cerrando.current = true
       setRestante(null)
       if (motivo === 'inactividad') await cerrarSesion()
-      else await supabase?.auth.signOut({ scope: 'local' })
+      else await cerrarSesionLocal()
       navigate(`/login?motivo=${motivo}`, { replace: true })
     },
     [navigate],

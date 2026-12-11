@@ -8,6 +8,7 @@ import { RECUPERAR_CONTRASENA } from './config.ts'
 // Cada página se descarga solo cuando se visita, para que la app cargue más rápido.
 const Register = lazy(() => import('./page/Register.tsx'))
 const Login = lazy(() => import('./page/Login.tsx'))
+const Confirmar = lazy(() => import('./page/Confirmar.tsx'))
 const Recuperar = lazy(() => import('./page/Recuperar.tsx'))
 const Restablecer = lazy(() => import('./page/Restablecer.tsx'))
 const AreaPrivada = lazy(() => import('./components/AreaPrivada.tsx'))
@@ -34,6 +35,7 @@ function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/registro" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/confirmar" element={<Confirmar />} />
           {RECUPERAR_CONTRASENA && <Route path="/recuperar" element={<Recuperar />} />}
           {RECUPERAR_CONTRASENA && <Route path="/restablecer" element={<Restablecer />} />}
 

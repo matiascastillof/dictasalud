@@ -1,4 +1,12 @@
-import { clave, supabase, url } from '../lib/supabase'
+import {
+  confirmResetPassword,
+  resetPassword,
+  signIn,
+  signInWithRedirect,
+  signOut,
+} from 'aws-amplify/auth'
+import { authConfigurado, googleConfigurado } from '../lib/amplify'
+import { api, ErrorApi } from './api'
 
 const SIN_CONEXION = 'El inicio de sesión no está disponible por ahora. Inténtalo más tarde.'
 
@@ -11,132 +19,129 @@ export class ErrorAuth extends Error {
   }
 }
 
+/** Nombre del error que devuelve Cognito (por ejemplo, "NotAuthorizedException"). */
+export const nombreError = (err: unknown) => (err instanceof Error ? err.name : '')
+
+const DEMASIADOS = new Set([
+  'LimitExceededException',
+  'TooManyRequestsException',
+  'TooManyFailedAttemptsException',
+])
+
 export async function iniciarSesion(correo: string, contrasena: string): Promise<void> {
-  if (!supabase) throw new ErrorAuth(SIN_CONEXION)
+  if (!authConfigurado) throw new ErrorAuth(SIN_CONEXION)
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email: correo.trim().toLowerCase(),
-    password: contrasena,
-  })
-  if (!error) return
-
-  console.error('Supabase Auth:', error)
-  switch (error.code) {
-    case 'invalid_credentials':
-      throw new ErrorAuth('Correo o contraseña incorrectos.')
-    case 'email_not_confirmed':
+  try {
+    const { nextStep } = await signIn({ username: correo.trim().toLowerCase(), password: contrasena })
+    if (nextStep.signInStep === 'DONE') return
+    if (nextStep.signInStep === 'CONFIRM_SIGN_UP') {
       throw new ErrorAuth(
-        'Aún no confirmas tu cuenta. Presiona “Confirmar cuenta” en el correo que te enviamos.',
+        'Aún no confirmas tu cuenta. Ingresa el código que te enviamos por correo.',
         'email_not_confirmed',
       )
-    case 'over_request_rate_limit':
-    case 'over_email_send_rate_limit':
+    }
+    console.error('Cognito: paso de inicio de sesión no soportado:', nextStep.signInStep)
+    throw new ErrorAuth('No pudimos iniciar sesión. Inténtalo nuevamente en unos minutos.')
+  } catch (err) {
+    if (err instanceof ErrorAuth) throw err
+    const nombre = nombreError(err)
+    // Ya había una sesión iniciada en este navegador: no es un error.
+    if (nombre === 'UserAlreadyAuthenticatedException') return
+    console.error('Cognito:', err)
+    if (nombre === 'NotAuthorizedException' || nombre === 'UserNotFoundException') {
+      throw new ErrorAuth('Correo o contraseña incorrectos.')
+    }
+    if (nombre === 'UserNotConfirmedException') {
+      throw new ErrorAuth(
+        'Aún no confirmas tu cuenta. Ingresa el código que te enviamos por correo.',
+        'email_not_confirmed',
+      )
+    }
+    if (DEMASIADOS.has(nombre)) {
       throw new ErrorAuth('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.')
-    default:
-      throw new ErrorAuth('No pudimos iniciar sesión. Inténtalo nuevamente en unos minutos.')
+    }
+    throw new ErrorAuth('No pudimos iniciar sesión. Inténtalo nuevamente en unos minutos.')
   }
 }
 
-/** Redirige a Google; al volver, Supabase deja la sesión iniciada en /login. */
+/** Redirige a Google; al volver, Cognito deja la sesión iniciada en /login. */
 export async function iniciarConGoogle(): Promise<void> {
-  if (!supabase) throw new ErrorAuth(SIN_CONEXION)
-
-  // Evita mandar al usuario a una página de error si Google no está activado en Supabase.
-  if (!(await proveedorActivo('google'))) {
-    console.error('Google no está activado en Supabase: Authentication → Sign In / Providers → Google.')
+  if (!googleConfigurado) {
+    console.error('Falta VITE_COGNITO_DOMAIN para entrar con Google.')
     throw new ErrorAuth('El acceso con Google no está disponible por ahora. Usa tu correo y contraseña.')
   }
-
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${window.location.origin}/login` },
-  })
-  if (error) {
-    console.error('Supabase Auth (Google):', error)
-    throw new ErrorAuth(
-      error.code === 'validation_failed'
-        ? 'El acceso con Google no está habilitado todavía.'
-        : 'No pudimos conectar con Google. Inténtalo nuevamente.',
-    )
+  try {
+    await signInWithRedirect({ provider: 'Google' })
+  } catch (err) {
+    if (nombreError(err) === 'UserAlreadyAuthenticatedException') return
+    console.error('Cognito (Google):', err)
+    throw new ErrorAuth('No pudimos conectar con Google. Inténtalo nuevamente.')
   }
 }
 
 /**
- * Envía el correo para restablecer la contraseña. Por seguridad no revela si el
+ * Envía un código para restablecer la contraseña. Por seguridad no revela si el
  * correo tiene cuenta: la pantalla siempre muestra el mismo mensaje.
  */
 export async function enviarRecuperacion(correo: string): Promise<void> {
-  if (!supabase) throw new ErrorAuth(SIN_CONEXION)
-
-  const { error } = await supabase.auth.resetPasswordForEmail(correo.trim().toLowerCase(), {
-    redirectTo: `${window.location.origin}/restablecer`,
-  })
-  if (!error) return
-
-  console.error('Supabase Auth (recuperación):', error)
-  if (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit' || error.status === 429) {
-    throw new ErrorAuth('Ya enviamos varios correos. Espera unos minutos antes de pedir otro.')
-  }
-  throw new ErrorAuth('No pudimos enviar el correo. Inténtalo nuevamente en unos minutos.')
-}
-
-/** Cambia la contraseña del usuario con sesión (la abre el enlace del correo). */
-export async function cambiarContrasena(nueva: string): Promise<void> {
-  if (!supabase) throw new ErrorAuth(SIN_CONEXION)
-
-  const { error } = await supabase.auth.updateUser({ password: nueva })
-  if (!error) {
-    // Cierra las demás sesiones abiertas; si falla, el cambio de contraseña igual fue exitoso.
-    try {
-      const { error: errorOtras } = await supabase.auth.signOut({ scope: 'others' })
-      if (errorOtras) console.error('Supabase Auth (cerrar otras sesiones):', errorOtras)
-    } catch (err) {
-      console.error('Supabase Auth (cerrar otras sesiones):', err)
-    }
-    return
-  }
-
-  console.error('Supabase Auth (cambio de contraseña):', error)
-  switch (error.code) {
-    case 'same_password':
-      throw new ErrorAuth('La nueva contraseña debe ser distinta a la anterior.')
-    case 'weak_password':
-      throw new ErrorAuth('La contraseña es muy débil. Cumple todos los requisitos.')
-    case 'session_not_found':
-    case 'session_expired':
-      throw new ErrorAuth('El enlace expiró. Solicita uno nuevo.')
-    default:
-      throw new ErrorAuth('No pudimos cambiar tu contraseña. Inténtalo nuevamente.')
-  }
-}
-
-/** Consulta la configuración pública de Auth. Ante un fallo de red, asume que sí está activo. */
-async function proveedorActivo(proveedor: string): Promise<boolean> {
+  if (!authConfigurado) throw new ErrorAuth(SIN_CONEXION)
   try {
-    const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: clave ?? '' } })
-    if (!r.ok) return true
-    const ajustes: { external?: Record<string, boolean> } = await r.json()
-    return ajustes.external?.[proveedor] !== false
-  } catch {
-    return true
+    await resetPassword({ username: correo.trim().toLowerCase() })
+  } catch (err) {
+    const nombre = nombreError(err)
+    console.error('Cognito (recuperación):', err)
+    if (DEMASIADOS.has(nombre)) {
+      throw new ErrorAuth('Ya enviamos varios correos. Espera unos minutos antes de pedir otro.')
+    }
+    // Correo sin cuenta o sin confirmar: se responde igual que si existiera.
+    if (nombre === 'UserNotFoundException' || nombre === 'InvalidParameterException') return
+    throw new ErrorAuth('No pudimos enviar el correo. Inténtalo nuevamente en unos minutos.')
+  }
+}
+
+/** Crea la nueva contraseña con el código recibido por correo. */
+export async function confirmarRecuperacion(correo: string, codigo: string, nueva: string): Promise<void> {
+  if (!authConfigurado) throw new ErrorAuth(SIN_CONEXION)
+  try {
+    await confirmResetPassword({
+      username: correo.trim().toLowerCase(),
+      confirmationCode: codigo.trim(),
+      newPassword: nueva,
+    })
+  } catch (err) {
+    const nombre = nombreError(err)
+    console.error('Cognito (nueva contraseña):', err)
+    if (nombre === 'CodeMismatchException') throw new ErrorAuth('El código no es correcto. Revísalo e inténtalo de nuevo.', 'codigo')
+    if (nombre === 'ExpiredCodeException') throw new ErrorAuth('El código expiró. Solicita uno nuevo.', 'codigo')
+    if (nombre === 'InvalidPasswordException') throw new ErrorAuth('La contraseña es muy débil. Cumple todos los requisitos.', 'contrasena')
+    if (DEMASIADOS.has(nombre)) throw new ErrorAuth('Demasiados intentos. Espera unos minutos e inténtalo de nuevo.')
+    throw new ErrorAuth('No pudimos cambiar tu contraseña. Inténtalo nuevamente.')
   }
 }
 
 /** Clave de localStorage que avisa a las demás pestañas que se cerró la sesión. */
 export const AVISO_CIERRE = 'dictamed-cierre-sesion'
 
+/** Borra la sesión solo de este navegador (sin llamar al servidor). */
+export async function cerrarSesionLocal(): Promise<void> {
+  try {
+    await signOut()
+  } catch (err) {
+    console.error('Cognito (cerrar sesión local):', err)
+  }
+}
+
 /**
- * Cierra la sesión en todos los dispositivos (revoca los tokens en Supabase), la
+ * Cierra la sesión en todos los dispositivos (revoca los tokens en Cognito), la
  * borra de este navegador y avisa a las demás pestañas para que también salgan.
  */
 export async function cerrarSesion(): Promise<void> {
   try {
-    const { error } = (await supabase?.auth.signOut({ scope: 'global' })) ?? {}
-    if (error) throw error
+    await signOut({ global: true })
   } catch (err) {
     // Sin red o token ya vencido: al menos se borra la sesión de este navegador.
-    console.error('Supabase Auth (cerrar sesión):', err)
-    await supabase?.auth.signOut({ scope: 'local' })
+    console.error('Cognito (cerrar sesión):', err)
+    await cerrarSesionLocal()
   }
   try {
     localStorage.setItem(AVISO_CIERRE, String(Date.now()))
@@ -156,18 +161,15 @@ export async function cerrarSesion(): Promise<void> {
 
 /**
  * true si el usuario ya completó su ficha de profesional, false si no existe y
- * null si no se pudo comprobar (error de red o de la base de datos).
+ * null si no se pudo comprobar (error de red o del servidor).
  */
-export async function tienePerfil(idUsuario: string): Promise<boolean | null> {
-  if (!supabase) return null
-  const { data, error } = await supabase
-    .from('profesionales')
-    .select('id')
-    .eq('id', idUsuario)
-    .maybeSingle()
-  if (error) {
-    console.error('Supabase:', error)
+export async function tienePerfil(): Promise<boolean | null> {
+  try {
+    await api('/perfil')
+    return true
+  } catch (err) {
+    if (err instanceof ErrorApi && err.status === 404) return false
+    console.error('API (perfil):', err)
     return null
   }
-  return Boolean(data)
 }

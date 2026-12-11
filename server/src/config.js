@@ -1,0 +1,36 @@
+// Configuración de la API, leída de variables de entorno.
+// En el servidor vienen de /etc/dictasalud-api.env (ver deploy/).
+// Ningún valor aquí es secreto: la contraseña de la base se lee de Secrets Manager.
+
+function requerida(nombre) {
+  const valor = process.env[nombre]?.trim();
+  if (!valor) throw new Error(`Falta la variable de entorno ${nombre}`);
+  return valor;
+}
+
+export const config = {
+  port: Number(process.env.PORT ?? 3001),
+  region: process.env.AWS_REGION ?? 'us-east-2',
+
+  cognito: {
+    userPoolId: requerida('COGNITO_USER_POOL_ID'),
+    clientId: requerida('COGNITO_CLIENT_ID'),
+  },
+
+  db: {
+    host: requerida('DB_HOST'),
+    port: Number(process.env.DB_PORT ?? 5432),
+    database: process.env.DB_NAME ?? 'dictasalud',
+    user: process.env.DB_USER ?? 'dictasalud_app',
+    // Nombre o ARN del secreto de Secrets Manager con {"password": "..."}
+    secretId: requerida('DB_SECRET_ID'),
+    // Certificado de AWS para verificar la conexión cifrada con RDS
+    caPath: process.env.DB_CA_PATH ?? '/etc/ssl/rds-global-bundle.pem',
+  },
+
+  // Bucket privado para documentos que deben durar (firmas). No usar el de audios, que se borra a diario.
+  s3Documentos: requerida('S3_BUCKET_DOCUMENTOS'),
+
+  // Cantidad de proxies delante de la API: Cloudflare y Nginx.
+  proxies: Number(process.env.TRUST_PROXY ?? 2),
+};
