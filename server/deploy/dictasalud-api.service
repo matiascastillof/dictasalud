@@ -1,0 +1,22 @@
+# Servicio de systemd: mantiene la API encendida y la reinicia si se cae o si se reinicia el servidor.
+# Copiar a /etc/systemd/system/dictasalud-api.service
+[Unit]
+Description=API de Dictasalud
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/Dictamed/server
+EnvironmentFile=/etc/dictasalud-api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

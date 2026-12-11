@@ -1,0 +1,60 @@
+import express from 'express';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import { exigirSesion } from './auth.js';
+import { manejarErrores, ErrorHttp } from './errores.js';
+import { query } from './db.js';
+import { rutasPerfil, rutasPublicasPerfil } from './rutas/perfil.js';
+import { rutasPacientes } from './rutas/pacientes.js';
+import { rutasFirma } from './rutas/firma.js';
+
+const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.', codigo: 'demasiados' };
+
+/**
+ * Arma la API. Recibe sus dependencias para poder probarla sin AWS:
+ * - verificarToken: valida el token de Cognito y devuelve su contenido.
+ * - s3 y bucketDocumentos: dónde se guardan las firmas.
+ * - proxies: cuántos proxies hay delante (Cloudflare + Nginx), para conocer la IP real.
+ */
+export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2 }) {
+  const app = express();
+  app.set('trust proxy', proxies);
+  app.use(helmet());
+
+  const api = express.Router();
+  api.use(express.json({ limit: '1mb' }));
+
+  api.get('/salud', async (_req, res) => {
+    await query('select 1');
+    res.json({ ok: true });
+  });
+
+  // Rutas públicas, con un límite por IP para evitar abusos.
+  api.use(
+    '/rut-disponible',
+    rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false, message: demasiados }),
+  );
+  api.use(rutasPublicasPerfil());
+
+  // Desde aquí, todo exige sesión de Cognito y tiene un límite por usuario.
+  api.use(exigirSesion(verificarToken));
+  api.use(
+    rateLimit({
+      windowMs: 5 * 60_000,
+      limit: 300,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      keyGenerator: (req) => req.usuario.id,
+      message: demasiados,
+    }),
+  );
+  api.use(rutasPerfil());
+  api.use(rutasPacientes());
+  api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
+
+  api.use((_req, _res, next) => next(new ErrorHttp(404, 'Ruta no encontrada.', 'no_encontrada')));
+
+  app.use('/api', api);
+  app.use(manejarErrores);
+  return app;
+}

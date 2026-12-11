@@ -7,12 +7,13 @@ import { formatearRut, limpiarRut, validarRut } from '../utils/rut'
 import { capitalizar } from '../utils/texto'
 import {
   ErrorRegistro,
-  reenviarConfirmacion,
+  leerFichaPendiente,
   registrarProfesional,
   type ResultadoRegistro,
 } from '../services/profesionales'
 import { useSesion } from '../hooks/useSesion'
 import NuevaContrasena from '../components/NuevaContrasena'
+import ConfirmarCodigo from '../components/ConfirmarCodigo'
 import { validarConfirmacion, validarContrasena } from '../utils/contrasena'
 
 export type DatosRegistro = {
@@ -177,7 +178,6 @@ export default function Register({
 }) {
   const { usuario } = useSesion()
   const navigate = useNavigate()
-  const [reenvio, setReenvio] = useState<{ estado: 'enviando' | 'enviado' | 'error'; mensaje?: string } | null>(null)
   const [datos, setDatos] = useState<DatosRegistro>(VACIO)
   const [pasoId, setPasoId] = useState(PASOS[0].id)
   const [errores, setErrores] = useState<Errores>({})
@@ -196,17 +196,19 @@ export default function Register({
   const actual = pasos[paso]
   const esUltimo = paso === pasos.length - 1
 
-  // Con sesión de Google, completa correo y nombre con los datos de la cuenta (una vez por usuario).
+  // Con sesión iniciada, completa el correo y los datos que ya conocemos (una vez por usuario):
+  // los que llenó antes en este navegador o, si entró con Google, su nombre.
   const [prellenadoPara, setPrellenadoPara] = useState<string | null>(null)
   if (usuario && prellenadoPara !== usuario.id) {
     setPrellenadoPara(usuario.id)
-    const meta = usuario.user_metadata ?? {}
-    const [nombre = '', ...resto] = String(meta.full_name ?? meta.name ?? '').trim().split(/\s+/)
+    const pendiente = leerFichaPendiente(usuario.email)
     setDatos((d) => ({
       ...d,
-      correo: usuario.email ?? d.correo,
-      nombre: d.nombre || String(meta.given_name ?? nombre),
-      apellidos: d.apellidos || String(meta.family_name ?? resto.join(' ')),
+      ...(pendiente ? { ...pendiente, especialidadOtra: '' } : {}),
+      profesion: (pendiente?.profesion as DatosRegistro['profesion'] | undefined) ?? d.profesion,
+      correo: usuario.email || d.correo,
+      nombre: d.nombre || pendiente?.nombre || usuario.nombre || '',
+      apellidos: d.apellidos || pendiente?.apellidos || usuario.apellidos || '',
     }))
   }
 
@@ -299,53 +301,22 @@ export default function Register({
   const especialidadFinal =
     datos.especialidad === OTRA ? datos.especialidadOtra.trim() : datos.especialidad
 
-  async function reenviar() {
-    setReenvio({ estado: 'enviando' })
-    try {
-      await reenviarConfirmacion(datos.correo.trim().toLowerCase())
-      setReenvio({ estado: 'enviado' })
-    } catch (err) {
-      setReenvio({
-        estado: 'error',
-        mensaje: err instanceof ErrorRegistro ? err.message : 'No pudimos reenviar el correo.',
-      })
-    }
-  }
-
   if (listo) {
     return (
       <div className="registro">
         <main className="registro-contenedor">
-          <div className="registro-tarjeta registro-listo">
-            <div className="listo-icono" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M3 7l9 6 9-6M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
-              </svg>
-            </div>
-            <h1>¡Revisa tu correo, {datos.nombre.trim()}!</h1>
-            <p>
-              Te enviamos un correo a <strong>{datos.correo.trim().toLowerCase()}</strong>. Presiona{' '}
-              <strong>“Confirmar cuenta”</strong> para activarla y ver tu perfil.
-            </p>
-            <p className="registro-nota">¿No lo encuentras? Revisa la carpeta de spam o promociones.</p>
-            <button
-              type="button"
-              className="boton-volver"
-              onClick={reenviar}
-              disabled={reenvio?.estado === 'enviando' || reenvio?.estado === 'enviado'}
-            >
-              {reenvio?.estado === 'enviando'
-                ? 'Reenviando…'
-                : reenvio?.estado === 'enviado'
-                  ? 'Correo reenviado ✓'
-                  : 'Reenviar correo'}
-            </button>
-            {reenvio?.estado === 'error' && (
-              <p className="campo-error registro-nota" role="alert">
-                {reenvio.mensaje}
-              </p>
-            )}
-          </div>
+          <ConfirmarCodigo
+            correo={datos.correo.trim().toLowerCase()}
+            titulo={`¡Revisa tu correo, ${datos.nombre.trim()}!`}
+            alConfirmar={({ requiereInicioSesion }) =>
+              navigate(
+                requiereInicioSesion
+                  ? `/login?motivo=confirmada&correo=${encodeURIComponent(datos.correo.trim().toLowerCase())}`
+                  : '/app/perfil?bienvenida=1',
+                { replace: true },
+              )
+            }
+          />
         </main>
       </div>
     )

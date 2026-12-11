@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import '../css/Register.css'
 import '../css/Login.css'
 import { ErrorAuth, enviarRecuperacion } from '../services/auth'
@@ -7,11 +7,11 @@ import { ErrorAuth, enviarRecuperacion } from '../services/auth'
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export default function Recuperar() {
+  const navigate = useNavigate()
   const [correo, setCorreo] = useState('')
   const [errorCampo, setErrorCampo] = useState<string>()
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
-  const [enviado, setEnviado] = useState(false)
 
   async function alEnviar(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -24,7 +24,7 @@ export default function Recuperar() {
     setEnviando(true)
     try {
       await enviarRecuperacion(t)
-      setEnviado(true)
+      navigate(`/restablecer?correo=${encodeURIComponent(t.toLowerCase())}`)
     } catch (e) {
       setError(e instanceof ErrorAuth ? e.message : 'No pudimos conectar con el servidor.')
     } finally {
@@ -36,25 +36,10 @@ export default function Recuperar() {
     <div className="registro">
       <main className="registro-contenedor login-contenedor">
         <div className="registro-tarjeta">
-          {enviado ? (
-            <>
-              <h1 className="login-titulo">Revisa tu correo</h1>
-              <p className="slide-bajada">
-                Si existe una cuenta asociada a <strong>{correo.trim().toLowerCase()}</strong>, te
-                enviamos un enlace para crear una nueva contraseña. Revisa también la carpeta de spam.
-              </p>
-              <Link className="boton-registro login-boton" to="/login">
-                Volver a iniciar sesión
-              </Link>
-              <button type="button" className="login-enlace login-reenviar" onClick={() => setEnviado(false)}>
-                ¿No te llegó? Enviar de nuevo
-              </button>
-            </>
-          ) : (
             <>
               <h1 className="login-titulo">¿Olvidaste tu contraseña?</h1>
               <p className="slide-bajada">
-                Ingresa tu correo y te enviaremos un enlace para crear una nueva.
+                Ingresa tu correo y te enviaremos un código para crear una nueva.
               </p>
 
               {error && (
@@ -86,11 +71,10 @@ export default function Recuperar() {
                   )}
                 </label>
                 <button type="submit" className="boton-registro login-boton" disabled={enviando}>
-                  {enviando ? 'Enviando…' : 'Enviar enlace'}
+                  {enviando ? 'Enviando…' : 'Enviar código'}
                 </button>
               </form>
             </>
-          )}
         </div>
 
         <p className="registro-login">

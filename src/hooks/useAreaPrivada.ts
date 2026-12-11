@@ -1,10 +1,10 @@
 import { useOutletContext } from 'react-router-dom'
-import type { User } from '@supabase/supabase-js'
 import type { Perfil } from '../services/profesionales'
+import type { Usuario } from './useSesion'
 import type { Lugar } from '../components/LugarTrabajo'
 
 export type ContextoPrivado = {
-  usuario: User
+  usuario: Usuario
   perfil: Perfil
   /** Lugar de trabajo actual (se recuerda en este navegador). */
   lugar: Lugar | null

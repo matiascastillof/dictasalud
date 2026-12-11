@@ -1,5 +1,5 @@
-// Reglas de seguridad para contraseñas. Deben coincidir con las configuradas en
-// Supabase (Authentication → Sign In / Providers → Email → Password requirements).
+// Reglas de seguridad para contraseñas. Deben coincidir con la política de contraseñas
+// del grupo de usuarios de Cognito (Métodos de autenticación → Política de contraseñas).
 
 export const LARGO_MINIMO = 8
 

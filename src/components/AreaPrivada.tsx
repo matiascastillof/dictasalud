@@ -5,7 +5,7 @@ import '../css/AreaPrivada.css'
 import { useSesion } from '../hooks/useSesion'
 import type { ContextoPrivado } from '../hooks/useAreaPrivada'
 import { cerrarSesion } from '../services/auth'
-import { obtenerPerfil, type Perfil } from '../services/profesionales'
+import { completarFichaPendiente, obtenerPerfil, type Perfil } from '../services/profesionales'
 import { PROFESIONES } from '../data/especialidades'
 import type { Lugar } from './LugarTrabajo'
 import { guardarLugar, leerLugar, nombreLugar } from '../utils/lugar'
@@ -43,7 +43,7 @@ const SECCIONES = [
   },
 ]
 
-/** Si el enlace del correo de confirmación falló, Supabase lo indica en la URL. */
+/** Si un enlace de inicio de sesión (por ejemplo, el regreso desde Google) falló, viene un error en la URL. */
 function enlaceInvalido() {
   const params = new URLSearchParams(window.location.search + '&' + window.location.hash.slice(1))
   return Boolean(params.get('error') || params.get('error_code'))
@@ -74,15 +74,25 @@ export default function AreaPrivada() {
       return
     }
     let activo = true
-    obtenerPerfil(usuario.id)
-      .then((p) => {
+    obtenerPerfil()
+      .then(async (p) => {
         if (!activo) return
-        // Entró con Google pero no ha completado su ficha.
-        if (!p) navigate('/registro', { replace: true })
-        else {
-          setLugar(leerLugar(p.id))
-          setPerfil(p)
+        if (!p) {
+          // Confirmó su cuenta desde el inicio de sesión: se guarda la ficha que llenó al registrarse.
+          const creado = await completarFichaPendiente(usuario.email).catch(() => null)
+          if (!activo) return
+          if (creado) {
+            setLugar(leerLugar(creado.id))
+            setPerfil(creado)
+            navigate('/app/perfil?bienvenida=1', { replace: true })
+          } else {
+            // Entró con Google o desde otro navegador y no ha completado su ficha.
+            navigate('/registro', { replace: true })
+          }
+          return
         }
+        setLugar(leerLugar(p.id))
+        setPerfil(p)
       })
       .catch(() => {
         // Error de red o de la base de datos: no se asume que falte la ficha.

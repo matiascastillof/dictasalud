@@ -9,7 +9,7 @@ import { ErrorRegistro, reenviarConfirmacion } from '../services/profesionales'
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-/** Si Google o Supabase devuelven un error en la URL al volver, lo muestra. */
+/** Si Google o Cognito devuelven un error en la URL al volver, lo muestra. */
 function errorEnUrl(): string | null {
   const params = new URLSearchParams(window.location.search + '&' + window.location.hash.slice(1))
   return params.get('error_description') || params.get('error')
@@ -21,13 +21,14 @@ function errorEnUrl(): string | null {
 function avisoCierre(motivo: string | null): string | null {
   if (motivo === 'inactividad') return 'Cerramos tu sesión por inactividad para proteger los datos de tus pacientes. Vuelve a iniciar sesión.'
   if (motivo === 'cerrada') return 'Tu sesión se cerró en otra pestaña. Vuelve a iniciar sesión.'
+  if (motivo === 'confirmada') return '¡Tu cuenta quedó confirmada! Inicia sesión para terminar tu registro.'
   return null
 }
 
 export default function Login() {
   const navigate = useNavigate()
   const { usuario, cargando } = useSesion()
-  const [correo, setCorreo] = useState('')
+  const [correo, setCorreo] = useState(() => new URLSearchParams(window.location.search).get('correo') ?? '')
   const [contrasena, setContrasena] = useState('')
   const [verContrasena, setVerContrasena] = useState(false)
   const [errores, setErrores] = useState<{ correo?: string; contrasena?: string }>({})
@@ -37,16 +38,18 @@ export default function Login() {
   const aviso = avisoCierre(parametros.get('motivo'))
 
   const [sinConfirmar, setSinConfirmar] = useState(false)
-  const [reenvio, setReenvio] = useState<'enviando' | 'enviado' | null>(null)
+  const [reenvio, setReenvio] = useState<'enviando' | null>(null)
 
+  /** Envía un código nuevo y lleva a la página para ingresarlo. */
   async function reenviar() {
+    const limpio = correo.trim().toLowerCase()
     setReenvio('enviando')
     try {
-      await reenviarConfirmacion(correo.trim().toLowerCase())
-      setReenvio('enviado')
+      await reenviarConfirmacion(limpio)
+      navigate(`/confirmar?correo=${encodeURIComponent(limpio)}`)
     } catch (err) {
       setReenvio(null)
-      setError(err instanceof ErrorRegistro ? err.message : 'No pudimos reenviar el correo.')
+      setError(err instanceof ErrorRegistro ? err.message : 'No pudimos enviar el código.')
     }
   }
 
@@ -54,7 +57,7 @@ export default function Login() {
   useEffect(() => {
     if (!usuario) return
     let activo = true
-    tienePerfil(usuario.id).then((existe) => {
+    tienePerfil().then((existe) => {
       // Solo va a /registro si se confirmó que no hay ficha; ante un error, /app lo reintenta.
       if (activo) navigate(existe === false ? '/registro' : '/app', { replace: true })
     })
@@ -126,7 +129,7 @@ export default function Login() {
                   onClick={reenviar}
                   disabled={reenvio !== null}
                 >
-                  {reenvio === 'enviando' ? 'Reenviando…' : reenvio === 'enviado' ? 'Reenviado ✓' : 'Reenviar correo'}
+                  {reenvio === 'enviando' ? 'Enviando código…' : 'Confirmar mi cuenta'}
                 </button>
               )}
             </div>

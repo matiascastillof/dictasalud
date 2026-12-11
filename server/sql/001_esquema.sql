@@ -1,18 +1,41 @@
 -- =====================================================================
--- Dictasalud · Pacientes e informes
--- Ejecutar una vez en Supabase → SQL Editor → New query → Run.
--- Es seguro volver a ejecutarlo (usa "if not exists" / "or replace").
+-- Dictasalud · Esquema de la base en Amazon RDS (PostgreSQL)
+-- Ejecutar con el usuario administrador (dictasalud_admin):
+--   psql "host=... dbname=dictasalud user=dictasalud_admin sslmode=require" -f sql/001_esquema.sql
+-- Es seguro volver a ejecutarlo.
 --
--- Reglas:
---   * Cada profesional ve y modifica SOLO sus propios pacientes e informes (RLS).
---   * Un paciente se identifica por su RUT dentro de cada profesional.
---   * Máximo 2 informes por paciente: al guardar un tercero se elimina el más antiguo.
+-- Reemplaza lo que hacía Supabase:
+--   * El id de cada profesional es el "sub" de su cuenta en Cognito.
+--   * En vez de RLS, la API filtra siempre por el profesional con sesión.
+--   * Máximo 2 informes por paciente: al guardar un tercero se borra el más antiguo.
 -- =====================================================================
+
+-- ---------- Profesionales ----------
+create table if not exists public.profesionales (
+  id           uuid primary key,                -- "sub" del usuario en Cognito
+  nombre       text not null,
+  apellidos    text not null,
+  rut          text not null unique,
+  correo       text not null,
+  profesion    text not null,
+  especialidad text not null,
+  region       text not null,
+  comuna       text not null,
+  verificado   boolean not null default false,  -- validado en el RNPI
+  creado_en    timestamptz not null default now()
+);
+
+create unique index if not exists profesionales_correo_idx on public.profesionales (lower(correo));
+
+-- La web también ofrece odontólogo/a: se actualiza la regla de profesiones.
+alter table public.profesionales drop constraint if exists profesionales_profesion_check;
+alter table public.profesionales add constraint profesionales_profesion_check
+  check (profesion in ('medico', 'odontologo', 'enfermero', 'tens'));
 
 -- ---------- Pacientes ----------
 create table if not exists public.pacientes (
   id              uuid primary key default gen_random_uuid(),
-  profesional_id  uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  profesional_id  uuid not null references public.profesionales (id) on delete cascade,
   -- RUT sin puntos ni guion, con dígito verificador: "123456785" o "12345678K".
   rut             text not null check (rut ~ '^[0-9]{7,8}[0-9K]$'),
   nombre          text not null check (length(trim(nombre)) between 1 and 200),
@@ -27,7 +50,7 @@ create table if not exists public.pacientes (
 -- ---------- Informes ----------
 create table if not exists public.informes (
   id              uuid primary key default gen_random_uuid(),
-  profesional_id  uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  profesional_id  uuid not null references public.profesionales (id) on delete cascade,
   paciente_id     uuid not null references public.pacientes (id) on delete cascade,
   folio           text not null,
   motivo          text not null default '',
@@ -43,26 +66,6 @@ create table if not exists public.informes (
 );
 
 create index if not exists informes_paciente_idx on public.informes (paciente_id, creado_en desc);
-
--- ---------- Seguridad (RLS): cada profesional solo ve lo suyo ----------
-alter table public.pacientes enable row level security;
-alter table public.informes  enable row level security;
-
-drop policy if exists "pacientes propios" on public.pacientes;
-create policy "pacientes propios" on public.pacientes
-  for all to authenticated
-  using (profesional_id = auth.uid())
-  with check (profesional_id = auth.uid());
-
-drop policy if exists "informes propios" on public.informes;
-create policy "informes propios" on public.informes
-  for all to authenticated
-  using (profesional_id = auth.uid())
-  with check (
-    profesional_id = auth.uid()
-    -- El paciente también debe ser del mismo profesional.
-    and exists (select 1 from public.pacientes p where p.id = paciente_id and p.profesional_id = auth.uid())
-  );
 
 -- ---------- Fecha de actualización automática ----------
 create or replace function public.marcar_actualizado()
@@ -81,7 +84,6 @@ create trigger informes_actualizado before update on public.informes
   for each row execute function public.marcar_actualizado();
 
 -- ---------- Máximo 2 informes por paciente ----------
--- Después de insertar, deja solo los 2 más recientes del paciente.
 create or replace function public.limitar_informes()
 returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -102,3 +104,16 @@ end $$;
 drop trigger if exists informes_maximo_dos on public.informes;
 create trigger informes_maximo_dos after insert on public.informes
   for each row execute function public.limitar_informes();
+
+-- ---------- Permisos del usuario de la API (dictasalud_app) ----------
+-- Solo lo necesario: no puede borrar tablas ni crear usuarios.
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'dictasalud_app') then
+    grant usage on schema public to dictasalud_app;
+    grant select, insert, update on public.profesionales to dictasalud_app;
+    grant select, insert, update, delete on public.pacientes, public.informes to dictasalud_app;
+  else
+    raise notice 'Falta crear el usuario dictasalud_app (ver server/README.md). Vuelve a ejecutar este archivo después.';
+  end if;
+end $$;
