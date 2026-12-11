@@ -81,15 +81,32 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
           </button>
 
           {menuUsuario && (
-            <div className="navbar-menu" role="menu">
+            <div className={`navbar-menu ${usuario ? 'navbar-menu-con-sesion' : ''}`} role="menu">
               {usuario ? (
                 <>
-                  <p className="navbar-menu-titulo">Sesión iniciada</p>
-                  <p className="navbar-menu-correo">{usuario.email}</p>
+                  <div className="navbar-menu-identidad">
+                    <span className="navbar-menu-avatar" aria-hidden="true">
+                      {usuario.email.charAt(0).toUpperCase() || 'U'}
+                    </span>
+                    <div className="navbar-menu-datos">
+                      <p className="navbar-menu-titulo">Sesión iniciada</p>
+                      <p className="navbar-menu-correo">{usuario.email}</p>
+                    </div>
+                  </div>
                   <Link role="menuitem" className="navbar-menu-principal" to="/app" onClick={() => setMenuUsuario(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="3" y="3" width="8" height="8" rx="1.5" />
+                      <rect x="13" y="3" width="8" height="5" rx="1.5" />
+                      <rect x="13" y="10" width="8" height="11" rx="1.5" />
+                      <rect x="3" y="13" width="8" height="8" rx="1.5" />
+                    </svg>
                     Mi espacio
                   </Link>
                   <Link role="menuitem" className="navbar-menu-secundario" to="/app/perfil" onClick={() => setMenuUsuario(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="12" cy="8" r="3.5" />
+                      <path d="M5 21a7 7 0 0 1 14 0" />
+                    </svg>
                     Mi perfil
                   </Link>
                   <button
@@ -102,6 +119,10 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
                       navigate('/')
                     }}
                   >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M10 17l5-5-5-5M15 12H3" />
+                      <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                    </svg>
                     Cerrar sesión
                   </button>
                 </>

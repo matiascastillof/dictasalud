@@ -636,7 +636,7 @@
 }
 
 .registro-nota {
-  margin: -12px 0 20px !important;
+  margin: 12px 0 20px !important;
   font-size: 14px;
   color: var(--suave);
 }
