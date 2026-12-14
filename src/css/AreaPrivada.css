@@ -300,6 +300,17 @@
   margin-top: 16px;
 }
 
+.transcribir-texto {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  font: inherit;
+  line-height: 1.5;
+  border: 1px solid var(--borde, #d0d7de);
+  border-radius: 8px;
+  resize: vertical;
+}
+
 /* Mis transcripciones */
 .historial-buscar {
   margin: 0;
@@ -339,6 +350,32 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.historial-item-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.historial-item-cabecera span {
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.historial-estado {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.historial-item .transcribir-acciones {
+  margin-top: 12px;
+}
+
+.historial-mas {
+  align-self: center;
 }
 
 /* Móvil: el menú lateral pasa a pestañas arriba */

@@ -1,0 +1,17 @@
+{
+  "Rules": [
+    {
+      "ID": "borrar-audios-1-dia",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "audios/" },
+      "Expiration": { "Days": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    },
+    {
+      "ID": "borrar-resultados-transcribe-1-dia",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "transcripciones/" },
+      "Expiration": { "Days": 1 }
+    }
+  ]
+}

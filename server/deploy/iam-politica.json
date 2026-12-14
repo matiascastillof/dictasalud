@@ -10,8 +10,35 @@
     {
       "Sid": "FirmasEnS3",
       "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
       "Resource": "arn:aws:s3:::dictasalud-documentos-977456087739/firmas/*"
+    },
+    {
+      "Sid": "AudiosTranscripcion",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::dictasalud-audios-977456087739/audios/*",
+        "arn:aws:s3:::dictasalud-audios-977456087739/transcripciones/*"
+      ]
+    },
+    {
+      "Sid": "Transcribe",
+      "Effect": "Allow",
+      "Action": [
+        "transcribe:StartTranscriptionJob",
+        "transcribe:GetTranscriptionJob",
+        "transcribe:DeleteTranscriptionJob"
+      ],
+      "Resource": "*"
     }
   ]
 }

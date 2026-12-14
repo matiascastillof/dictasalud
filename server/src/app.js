@@ -7,6 +7,7 @@ import { query } from './db.js';
 import { rutasPerfil, rutasPublicasPerfil } from './rutas/perfil.js';
 import { rutasPacientes } from './rutas/pacientes.js';
 import { rutasFirma } from './rutas/firma.js';
+import { rutasTranscripciones } from './rutas/transcripciones.js';
 
 const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.', codigo: 'demasiados' };
 
@@ -15,8 +16,9 @@ const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e int
  * - verificarToken: valida el token de Cognito y devuelve su contenido.
  * - s3 y bucketDocumentos: dónde se guardan las firmas.
  * - proxies: cuántos proxies hay delante (Cloudflare + Nginx), para conocer la IP real.
+ * - transcripcion: { s3, transcribe, bucket, firmar?, opciones? } para las transcripciones (opcional).
  */
-export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2 }) {
+export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion }) {
   const app = express();
   app.set('trust proxy', proxies);
   app.use(helmet());
@@ -51,6 +53,7 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2 }) 
   api.use(rutasPerfil());
   api.use(rutasPacientes());
   api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
+  if (transcripcion) api.use(rutasTranscripciones(transcripcion));
 
   api.use((_req, _res, next) => next(new ErrorHttp(404, 'Ruta no encontrada.', 'no_encontrada')));
 

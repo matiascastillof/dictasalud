@@ -1,0 +1,11 @@
+[Unit]
+Description=Dictasalud: expira subidas abandonadas y cierra transcripciones atascadas
+
+[Service]
+Type=oneshot
+User=ec2-user
+WorkingDirectory=/home/ec2-user/Dictamed/server
+EnvironmentFile=/etc/dictasalud-api.env
+ExecStart=/usr/bin/node src/tareas/barrer.js
+NoNewPrivileges=true
+PrivateTmp=true
