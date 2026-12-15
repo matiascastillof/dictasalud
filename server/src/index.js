@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { crearVerificador } from './auth.js';
 import { iniciarDb, cerrarDb } from './db.js';
 import { crearApp } from './app.js';
+import { crearEnviadorCorreo } from './correo.js';
 
 // Las credenciales de AWS vienen del rol de IAM del EC2: no hay claves en el código ni en archivos.
 await iniciarDb();
@@ -18,6 +19,7 @@ const app = crearApp({
   s3,
   bucketDocumentos: config.s3Documentos,
   proxies: config.proxies,
+  enviarCorreo: crearEnviadorCorreo({ region: config.region, remitente: config.correoRemitente }),
   transcripcion: {
     s3: new S3Client({ region: config.region, ...red }),
     transcribe: new TranscribeClient({ region: config.region, ...red }),

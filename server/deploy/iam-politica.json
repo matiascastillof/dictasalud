@@ -31,6 +31,12 @@
       ]
     },
     {
+      "Sid": "AvisosPorCorreo",
+      "Effect": "Allow",
+      "Action": "ses:SendEmail",
+      "Resource": "arn:aws:ses:us-east-2:977456087739:identity/dictasalud.com"
+    },
+    {
       "Sid": "Transcribe",
       "Effect": "Allow",
       "Action": [

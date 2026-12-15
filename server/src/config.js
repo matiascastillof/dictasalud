@@ -31,6 +31,9 @@ export const config = {
   // Bucket privado para documentos que deben durar (firmas). No usar el de audios, que se borra a diario.
   s3Documentos: requerida('S3_BUCKET_DOCUMENTOS'),
 
+  // Remitente de los avisos (identidad verificada en Amazon SES).
+  correoRemitente: process.env.CORREO_REMITENTE ?? 'Dictasalud <no-reply@dictasalud.com>',
+
   // Transcripción con Amazon Transcribe (batch). El bucket de audios borra audios/ y transcripciones/
   // al día siguiente (deploy/s3-lifecycle-audios.json); el texto queda en RDS.
   transcripcion: {

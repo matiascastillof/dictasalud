@@ -4,7 +4,7 @@
 export const SEGUNDOS_PLAN = {
   'horas-5': 5 * 3600,
   'horas-15': 15 * 3600,
-  mensual: null,
+  mensual: 30 * 3600, // se renueva cada mes
 };
 
 /** Plan que se aplica a quien todavía no tiene uno guardado (cuentas creadas antes de elegir plan). */
@@ -31,6 +31,18 @@ export function resumenUso(plan, segundosUsados) {
     segundosIncluidos: incluidos,
     segundosRestantes: incluidos === null ? null : Math.max(0, incluidos - segundosUsados),
   };
+}
+
+/** Cuando quedan estos segundos (o menos) se avisa por correo. */
+export const UMBRAL_AVISO_SEGUNDOS = 120 * 60;
+
+/**
+ * true si con esta transcripción los minutos restantes bajaron del umbral.
+ * Así se avisa una sola vez por paquete (o por mes en el plan mensual).
+ */
+export function cruzoUmbralAviso(antes, despues) {
+  if (antes.segundosRestantes === null || despues.segundosRestantes === null) return false;
+  return antes.segundosRestantes > UMBRAL_AVISO_SEGUNDOS && despues.segundosRestantes <= UMBRAL_AVISO_SEGUNDOS;
 }
 
 /** Segundos que se pueden descontar ahora: nunca más de lo que queda. */

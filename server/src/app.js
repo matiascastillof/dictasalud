@@ -19,7 +19,7 @@ const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e int
  * - proxies: cuántos proxies hay delante (Cloudflare + Nginx), para conocer la IP real.
  * - transcripcion: { s3, transcribe, bucket, firmar?, opciones? } para las transcripciones (opcional).
  */
-export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion }) {
+export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion, enviarCorreo }) {
   const app = express();
   app.set('trust proxy', proxies);
   app.use(helmet());
@@ -54,7 +54,7 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, tr
   api.use(rutasPerfil());
   api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
   api.use(rutasLugares());
-  api.use(rutasUso());
+  api.use(rutasUso({ enviarCorreo }));
   if (transcripcion) api.use(rutasTranscripciones(transcripcion));
 
   api.use((_req, _res, next) => next(new ErrorHttp(404, 'Ruta no encontrada.', 'no_encontrada')));

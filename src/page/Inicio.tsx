@@ -430,7 +430,7 @@ export default function Inicio() {
         <p className="sobretitulo">Planes</p>
         <h2>Elige el plan que se ajusta a tu consulta</h2>
         <p className="planes-bajada">
-          Paga solo por lo que usas o documenta sin límites todo el mes. Todos los planes incluyen conexión
+          Compra un paquete de horas o suscríbete a 30 horas que se renuevan cada mes. Todos los planes incluyen conexión
           cifrada y acceso desde el navegador, sin instalar nada.
         </p>
         <div className="planes-lista">

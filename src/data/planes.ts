@@ -31,7 +31,7 @@ export const PLANES: Plan[] = [
     precio: '$4.990',
     periodo: 'pago único · CLP',
     descripcion: 'Para conocer Dictasalud o para atenciones esporádicas. Te alcanza para unas 10 consultas.',
-    beneficios: ['5 horas de transcripción (≈ 10 consultas)', ...INCLUIDO],
+    beneficios: ['300 minutos de transcripción (≈ 10 consultas)', ...INCLUIDO],
   },
   {
     id: 'horas-15',
@@ -39,15 +39,15 @@ export const PLANES: Plan[] = [
     precio: '$13.990',
     periodo: 'pago único · CLP',
     descripcion: 'Para quienes atienden varias veces por semana: unas 30 consultas, con la hora a menor precio.',
-    beneficios: ['15 horas de transcripción (≈ 30 consultas)', 'Ahorras $980 frente a tres planes de 5 horas', ...INCLUIDO],
+    beneficios: ['900 minutos de transcripción (≈ 30 consultas)', 'Ahorras $980 frente a tres planes de 5 horas', ...INCLUIDO],
     destacado: 'Mejor precio por hora',
   },
   {
     id: 'mensual',
-    nombre: 'Mensual',
+    nombre: '30 horas al mes',
     precio: '$23.990',
     periodo: 'al mes · CLP',
-    descripcion: 'Para tu práctica diaria: documenta todas tus consultas sin mirar el reloj. Conviene desde unas 50 consultas al mes.',
-    beneficios: ['Transcripción sin límite de horas', ...INCLUIDO],
+    descripcion: 'Para tu práctica diaria: 30 horas que se renuevan cada mes, con la hora al menor precio.',
+    beneficios: ['1.800 minutos de transcripción cada mes (≈ 60 consultas)', 'Ahorras $3.990 frente a dos planes de 15 horas', ...INCLUIDO],
   },
 ]
