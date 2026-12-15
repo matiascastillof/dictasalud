@@ -18,6 +18,38 @@ API en Node.js que corre en el EC2, detrás de Nginx en `https://dictasalud.com/
 | `POST /api/lugares` | Sí | Agrega un lugar `{ lugar }` y lo deja como actual (máx. 10) |
 | `PUT /api/lugares/:id/actual` | Sí | Elige en qué lugar está atendiendo |
 | `DELETE /api/lugares/:id` | Sí | Quita un lugar guardado |
+| `POST /api/transcripciones` | Sí | Crea una transcripción y entrega la subida firmada a S3 (audio ≤ 100 MB) |
+| `POST /api/transcripciones/:id/iniciar` | Sí | Verifica el audio subido e inicia Amazon Transcribe (es-US + vocabulario) |
+| `GET /api/transcripciones` | Sí | Lista propia, paginada (`?limite=&cursor=`) |
+| `GET /api/transcripciones/:id` | Sí | Detalle; trae el texto cuando está lista |
+| `DELETE /api/transcripciones/:id` | Sí | Borra la transcripción y sus archivos |
+
+## Transcripción (Amazon Transcribe)
+
+1. La web pide `POST /api/transcripciones` y sube el audio **directo a S3** con la subida firmada (2 min, clave, tipo y tamaño fijos).
+2. `POST /iniciar` revisa que el archivo exista y sea audio de verdad (primeros bytes) e inicia el trabajo.
+3. EventBridge (`dictasalud-transcribe-fin`) → SQS → **Lambda** (`lambda/transcripciones`) guarda el texto en RDS.
+4. `src/tareas/barrer.js` (timer cada 15 min) expira subidas abandonadas y cierra trabajos atascados.
+
+Cuotas por profesional: 60 transcripciones al día (hora de Chile, no se recupera borrando) y 2 en proceso a la vez.
+
+Instalación adicional:
+```bash
+psql "host=... dbname=dictasalud user=dictasalud_admin sslmode=require" -f server/sql/002_transcripciones.sql
+# Agregar a /etc/dictasalud-api.env las variables de transcripción (ver deploy/dictasalud-api.env.example)
+sudo cp deploy/dictasalud-barrer.service deploy/dictasalud-barrer.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now dictasalud-barrer.timer
+aws s3api put-bucket-cors --bucket dictasalud-audios-977456087739 --cors-configuration file://deploy/s3-cors-audios.json
+```
+El rol del EC2 necesita además los permisos de `deploy/iam-politica.json` (audios y Transcribe). La Lambda se despliega según `lambda/transcripciones/README.md`.
+
+## Pruebas
+
+```bash
+npm test                                   # pruebas sin base de datos
+TEST_DATABASE_URL=postgres://postgres@localhost:5432/dictasalud_test npm test   # todas
+```
+La base de pruebas debe existir y tener los roles `dictasalud_app` y `dictasalud_lambda` (con login). Se borra en cada corrida.
 
 ## Instalación en el servidor (una sola vez)
 

@@ -1,15 +1,28 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAreaPrivada } from '../hooks/useAreaPrivada'
+import {
+  ErrorTranscripcion,
+  MAX_AUDIO_MB,
+  esperarTranscripcion,
+  tipoAudio,
+  transcribirArchivo,
+} from '../services/transcripciones'
 
-type Audio = { url: string; nombre: string }
-
-const MAX_MB = 100
+type Audio = { url: string; nombre: string; archivo: File }
+type Fase =
+  | { tipo: 'listo' }
+  | { tipo: 'subiendo'; avance: number }
+  | { tipo: 'procesando' }
+  | { tipo: 'completada'; texto: string }
 
 export default function Transcribir() {
   const { perfil } = useAreaPrivada()
   const [audio, setAudio] = useState<Audio | null>(null)
+  const [fase, setFase] = useState<Fase>({ tipo: 'listo' })
   const [error, setError] = useState<string | null>(null)
+  const [copiado, setCopiado] = useState(false)
+  const cancelar = useRef<AbortController | null>(null)
 
   // Libera la memoria del audio anterior.
   useEffect(() => {
@@ -18,21 +31,64 @@ export default function Transcribir() {
     }
   }, [audio])
 
+  // Al salir de la página deja de consultar el estado.
+  useEffect(() => () => cancelar.current?.abort(), [])
+
+  useEffect(() => {
+    if (!copiado) return
+    const id = window.setTimeout(() => setCopiado(false), 2000)
+    return () => window.clearTimeout(id)
+  }, [copiado])
+
   function alSubir(e: ChangeEvent<HTMLInputElement>) {
     const archivo = e.target.files?.[0]
     e.target.value = ''
     if (!archivo) return
-    if (!archivo.type.startsWith('audio/')) {
-      setError('El archivo debe ser de audio (MP3, WAV, M4A, OGG…).')
+    if (!tipoAudio(archivo)) {
+      setError('Formato no admitido. Usa MP3, M4A, WAV, WEBM, OGG o FLAC.')
       return
     }
-    if (archivo.size > MAX_MB * 1024 * 1024) {
-      setError(`El archivo supera los ${MAX_MB} MB.`)
+    if (archivo.size > MAX_AUDIO_MB * 1024 * 1024) {
+      setError(`El archivo supera los ${MAX_AUDIO_MB} MB.`)
       return
     }
     setError(null)
-    setAudio({ url: URL.createObjectURL(archivo), nombre: archivo.name })
+    setFase({ tipo: 'listo' })
+    setAudio({ url: URL.createObjectURL(archivo), nombre: archivo.name, archivo })
   }
+
+  async function transcribir() {
+    if (!audio) return
+    setError(null)
+    cancelar.current?.abort()
+    const control = new AbortController()
+    cancelar.current = control
+    try {
+      setFase({ tipo: 'subiendo', avance: 0 })
+      const id = await transcribirArchivo(audio.archivo, (avance) => setFase({ tipo: 'subiendo', avance }))
+      setFase({ tipo: 'procesando' })
+      const t = await esperarTranscripcion(id, control.signal)
+      if (t.estado === 'completada') {
+        setFase({ tipo: 'completada', texto: t.texto ?? '' })
+      } else {
+        setFase({ tipo: 'listo' })
+        setError('No pudimos transcribir este audio. Revisa que se escuche bien e inténtalo de nuevo.')
+      }
+    } catch (err) {
+      if (control.signal.aborted) return
+      setFase({ tipo: 'listo' })
+      setError(err instanceof ErrorTranscripcion ? err.message : 'Ocurrió un error inesperado. Inténtalo nuevamente.')
+    }
+  }
+
+  function descartar() {
+    cancelar.current?.abort()
+    setAudio(null)
+    setFase({ tipo: 'listo' })
+    setError(null)
+  }
+
+  const ocupado = fase.tipo === 'subiendo' || fase.tipo === 'procesando'
 
   return (
     <div className="privada-pagina">
@@ -66,26 +122,56 @@ export default function Transcribir() {
               </svg>
             </span>
             <h2>Subir audio</h2>
-            <p>MP3, WAV, M4A u OGG, hasta {MAX_MB} MB.</p>
-            <input type="file" accept="audio/*" className="sr-only" onChange={alSubir} />
+            <p>MP3, M4A, WAV, OGG o WEBM, hasta {MAX_AUDIO_MB} MB.</p>
+            <input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.flac" className="sr-only" onChange={alSubir} />
           </label>
         </div>
       ) : (
         <section className="registro-tarjeta transcribir-listo">
-          <p className="perfil-subtitulo">Archivo listo</p>
+          <p className="perfil-subtitulo">
+            {fase.tipo === 'completada' ? 'Transcripción lista' : 'Archivo listo'}
+          </p>
           <h2>{audio.nombre}</h2>
           <audio controls src={audio.url} />
-          <p className="transcribir-nota">
-            La transcripción de archivos subidos se conectará en una próxima etapa. Mientras tanto, usa
-            “Grabar consulta”.
-          </p>
+
+          {fase.tipo === 'subiendo' && (
+            <p className="transcribir-nota" aria-live="polite">
+              Subiendo audio… {Math.round(fase.avance * 100)}%
+            </p>
+          )}
+          {fase.tipo === 'procesando' && (
+            <p className="transcribir-nota" aria-live="polite">
+              Transcribiendo… Suele tardar menos que la duración del audio. Puedes dejar esta página: el
+              resultado quedará en Mis transcripciones.
+            </p>
+          )}
+          {fase.tipo === 'completada' && (
+            <textarea
+              className="transcribir-texto"
+              readOnly
+              value={fase.texto || 'No se reconoció texto en este audio.'}
+              rows={12}
+              aria-label="Texto transcrito"
+            />
+          )}
+
           <div className="transcribir-acciones">
-            <button type="button" className="boton-volver" onClick={() => setAudio(null)}>
-              Descartar
+            <button type="button" className="boton-volver" onClick={descartar}>
+              {fase.tipo === 'completada' ? 'Nueva transcripción' : 'Descartar'}
             </button>
-            <button type="button" className="boton-registro" disabled>
-              Transcribir (pronto)
-            </button>
+            {fase.tipo === 'completada' ? (
+              <button
+                type="button"
+                className="boton-registro"
+                onClick={() => navigator.clipboard.writeText(fase.texto).then(() => setCopiado(true))}
+              >
+                {copiado ? 'Copiado' : 'Copiar texto'}
+              </button>
+            ) : (
+              <button type="button" className="boton-registro" disabled={ocupado} onClick={transcribir}>
+                {ocupado ? 'Transcribiendo…' : 'Transcribir'}
+              </button>
+            )}
           </div>
         </section>
       )}

@@ -19,6 +19,11 @@ const SECCIONES = [
     icono: <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />,
   },
   {
+    ruta: 'historial',
+    texto: 'Mis transcripciones',
+    icono: <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />,
+  },
+  {
     ruta: 'perfil',
     texto: 'Mi perfil',
     icono: (

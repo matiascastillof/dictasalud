@@ -1,0 +1,13 @@
+{
+  "name": "dictasalud-lambda-transcripciones",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Guarda en RDS el resultado de los trabajos de Amazon Transcribe (EventBridge → SQS → Lambda)",
+  "main": "index.mjs",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/rds-signer": "^3.1190.0",
+    "pg": "^8.13.0"
+  }
+}

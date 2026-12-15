@@ -29,3 +29,6 @@ dist-ssr
 # API
 server/node_modules
 server/.env
+
+# Lambda de transcripciones: certificado que se descarga al empaquetar
+server/lambda/transcripciones/global-bundle.pem

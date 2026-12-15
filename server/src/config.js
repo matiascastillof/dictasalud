@@ -31,6 +31,18 @@ export const config = {
   // Bucket privado para documentos que deben durar (firmas). No usar el de audios, que se borra a diario.
   s3Documentos: requerida('S3_BUCKET_DOCUMENTOS'),
 
+  // Transcripción con Amazon Transcribe (batch). El bucket de audios borra audios/ y transcripciones/
+  // al día siguiente (deploy/s3-lifecycle-audios.json); el texto queda en RDS.
+  transcripcion: {
+    bucketAudios: requerida('S3_BUCKET_AUDIOS'),
+    opciones: {
+      cuotaDiaria: Number(process.env.TRANSCRIPCION_CUOTA_DIARIA ?? 60),
+      cuotaConcurrente: Number(process.env.TRANSCRIPCION_CUOTA_CONCURRENTE ?? 2),
+      idioma: process.env.TRANSCRIBE_IDIOMA ?? 'es-US',
+      vocabulario: process.env.TRANSCRIBE_VOCABULARIO ?? 'dictasalud-medico',
+    },
+  },
+
   // Cantidad de proxies delante de la API: Cloudflare y Nginx.
   proxies: Number(process.env.TRUST_PROXY ?? 2),
 };

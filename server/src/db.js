@@ -26,6 +26,10 @@ export async function iniciarDb() {
     password: await leerPassword(),
     max: 10,
     idleTimeoutMillis: 30_000,
+    // Corta transacciones abiertas sin actividad (por ejemplo, si AWS tarda en responder).
+    idle_in_transaction_session_timeout: 30_000,
+    // No esperar indefinidamente por una conexión libre.
+    connectionTimeoutMillis: 5_000,
     // Conexión cifrada y verificada con el certificado oficial de RDS.
     ssl: { ca: fs.readFileSync(config.db.caPath, 'utf8'), rejectUnauthorized: true },
   });
