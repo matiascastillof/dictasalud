@@ -18,9 +18,11 @@ const emails = fs.readFileSync(arg('usuarios'), 'utf8').split('\n').map((s) => s
 const clave = fs.readFileSync(arg('clave'), 'utf8').trim();
 const escalones = arg('escalones', '10,50,100,250,500,1000').split(',').map(Number);
 const DUR = Number(arg('dur', 180)) * 1000;
-const PAUSA = Number(arg('pausa', 30)) * 1000;
+let PAUSA = Number(arg('pausa', 30)) * 1000;
+const PAUSAS = arg('pausas') ? arg('pausas').split(',').map((s) => Number(s) * 1000) : null;
 const RAMPA = Number(arg('rampa', 60)) * 1000;
 const SALIDA = arg('salida', '.');
+const RUT_DESDE = Number(arg('rut-desde', 0));
 const MAX_ERR = Number(arg('max-err', 0.05));
 const MAX_P95 = Number(arg('max-p95', 3000));
 fs.mkdirSync(SALIDA, { recursive: true });
@@ -30,7 +32,7 @@ const AUDIO_FALSO = new Uint8Array(1024); // ceros: no es MP3, así /iniciar no 
 const UA = 'dictasalud-prueba-carga/1.0';
 
 function rutDe(i) {
-  const cuerpo = String(99000000 + i);
+  const cuerpo = String(99000000 + RUT_DESDE + i);
   let s = 0, f = 2;
   for (let j = cuerpo.length - 1; j >= 0; j--) { s += Number(cuerpo[j]) * f; f = f === 7 ? 2 : f + 1; }
   const r = 11 - (s % 11);
@@ -139,16 +141,17 @@ const resultados = [];
 let lanzados = 0;
 const vivos = [];
 let finGlobal = Infinity;
-for (const meta of escalones) {
+for (const [ix, meta] of escalones.entries()) {
   if (detener) break;
+  if (PAUSAS) PAUSA = PAUSAS[ix];
   if (meta > emails.length) { console.error(`Faltan usuarios: ${emails.length} < ${meta}`); break; }
-  escalonActual = meta;
+  escalonActual = PAUSAS ? `${meta}/${PAUSA / 1000}s` : meta;
   muestras = [];
   const inicio = Date.now();
   const finEscalon = inicio + DUR;
   finGlobal = finEscalon;
   const nuevos = meta - lanzados;
-  console.log(`\n== Escalón ${meta} usuarios (+${nuevos}) ${new Date().toISOString()}`);
+  console.log(`\n== Escalón ${meta} usuarios (+${nuevos}), pausa ${PAUSA / 1000} s ${new Date().toISOString()}`);
   for (let j = 0; j < nuevos; j++) {
     const i = lanzados + j;
     vivos.push(dormir((RAMPA * j) / nuevos).then(() => usuarioVirtual(i, () => finGlobal)));
@@ -163,7 +166,7 @@ for (const meta of escalones) {
     if (ult.length > 50 && e / ult.length > 0.3) { console.log('  Corte: más de 30% de errores.'); detener = true; }
   }
   const segs = (Date.now() - inicio) / 1000;
-  const r = { escalon: meta, inicio: new Date(inicio).toISOString(), fin: new Date().toISOString(), ...resumen(muestras, meta, segs) };
+  const r = { escalon: meta, pausa_s: PAUSA / 1000, inicio: new Date(inicio).toISOString(), fin: new Date().toISOString(), ...resumen(muestras, meta, segs) };
   resultados.push(r);
   fs.writeFileSync(path.join(SALIDA, 'resumen.json'), JSON.stringify(resultados, null, 2));
   console.log(JSON.stringify(r.total));
