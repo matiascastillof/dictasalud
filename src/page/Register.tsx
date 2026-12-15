@@ -14,7 +14,9 @@ import {
 import { useSesion } from '../hooks/useSesion'
 import NuevaContrasena from '../components/NuevaContrasena'
 import ConfirmarCodigo from '../components/ConfirmarCodigo'
+import { iniciarSesion } from '../services/auth'
 import { validarConfirmacion, validarContrasena } from '../utils/contrasena'
+import { PLANES, esPlanId, type PlanId } from '../data/planes'
 
 export type DatosRegistro = {
   nombre: string
@@ -28,6 +30,7 @@ export type DatosRegistro = {
   especialidadOtra: string
   region: string
   comuna: string
+  plan: PlanId | ''
 }
 
 const VACIO: DatosRegistro = {
@@ -42,6 +45,7 @@ const VACIO: DatosRegistro = {
   especialidadOtra: '',
   region: '',
   comuna: '',
+  plan: '',
 }
 
 type Errores = Partial<Record<keyof DatosRegistro, string>>
@@ -126,6 +130,12 @@ const PASOS: Paso[] = [
     }),
   },
   {
+    id: 'plan',
+    titulo: 'Elige tu plan',
+    bajada: 'Escoge cómo quieres usar Dictasalud. Podrás cambiarlo más adelante.',
+    validar: (d) => ({ plan: d.plan ? undefined : 'Selecciona un plan.' }),
+  },
+  {
     id: 'resumen',
     titulo: 'Revisa tus datos',
     bajada: 'Confirma que todo esté correcto antes de crear tu cuenta.',
@@ -178,7 +188,11 @@ export default function Register({
 }) {
   const { usuario } = useSesion()
   const navigate = useNavigate()
-  const [datos, setDatos] = useState<DatosRegistro>(VACIO)
+  // Si llegó desde "Elegir plan" en la página de inicio, el plan ya viene marcado.
+  const [datos, setDatos] = useState<DatosRegistro>(() => {
+    const plan = new URLSearchParams(window.location.search).get('plan')
+    return { ...VACIO, plan: esPlanId(plan) ? plan : '' }
+  })
   const [pasoId, setPasoId] = useState(PASOS[0].id)
   const [errores, setErrores] = useState<Errores>({})
   const [busqueda, setBusqueda] = useState('')
@@ -205,6 +219,7 @@ export default function Register({
     setDatos((d) => ({
       ...d,
       ...(pendiente ? { ...pendiente, especialidadOtra: '' } : {}),
+      plan: d.plan || (esPlanId(pendiente?.plan) ? pendiente.plan : ''),
       profesion: (pendiente?.profesion as DatosRegistro['profesion'] | undefined) ?? d.profesion,
       correo: usuario.email || d.correo,
       nombre: d.nombre || pendiente?.nombre || usuario.nombre || '',
@@ -298,6 +313,7 @@ export default function Register({
   }
 
   const nombreProfesion = PROFESIONES.find((p) => p.id === datos.profesion)?.nombre
+  const planElegido = PLANES.find((pl) => pl.id === datos.plan)
   const especialidadFinal =
     datos.especialidad === OTRA ? datos.especialidadOtra.trim() : datos.especialidad
 
@@ -308,14 +324,20 @@ export default function Register({
           <ConfirmarCodigo
             correo={datos.correo.trim().toLowerCase()}
             titulo={`¡Revisa tu correo, ${datos.nombre.trim()}!`}
-            alConfirmar={({ requiereInicioSesion }) =>
-              navigate(
-                requiereInicioSesion
-                  ? `/login?motivo=confirmada&correo=${encodeURIComponent(datos.correo.trim().toLowerCase())}`
-                  : '/app/perfil?bienvenida=1',
-                { replace: true },
-              )
-            }
+            alConfirmar={async ({ requiereInicioSesion }) => {
+              const correo = datos.correo.trim().toLowerCase()
+              if (requiereInicioSesion) {
+                // El inicio automático no resultó: se entra con la contraseña que acaba de crear,
+                // sin pasar por la pantalla de inicio de sesión.
+                try {
+                  await iniciarSesion(correo, datos.contrasena)
+                } catch {
+                  navigate(`/login?motivo=confirmada&correo=${encodeURIComponent(correo)}`, { replace: true })
+                  return
+                }
+              }
+              navigate('/app/perfil?bienvenida=1', { replace: true })
+            }}
           />
         </main>
       </div>
@@ -330,6 +352,7 @@ export default function Register({
     { etiqueta: 'Profesión', valor: nombreProfesion ?? '', paso: 'profesion' },
     { etiqueta: 'Especialidad', valor: especialidadFinal, paso: 'especialidad' },
     { etiqueta: 'Ubicación', valor: `${datos.comuna}, ${datos.region}`, paso: 'ubicacion' },
+    { etiqueta: 'Plan', valor: planElegido ? `${planElegido.nombre} · ${planElegido.precio}` : '', paso: 'plan' },
   ]
 
   return (
@@ -567,6 +590,39 @@ export default function Register({
                           </select>
                         </Campo>
                       </div>
+                    )}
+
+                    {p.id === 'plan' && (
+                      <fieldset className="opciones">
+                        <legend className="sr-only">Plan</legend>
+                        {PLANES.map((pl) => (
+                          <label key={pl.id} className={`opcion opcion-plan ${datos.plan === pl.id ? 'elegida' : ''}`}>
+                            <input
+                              type="radio"
+                              name="plan"
+                              value={pl.id}
+                              checked={datos.plan === pl.id}
+                              onChange={() => cambiar('plan', pl.id)}
+                            />
+                            <span>
+                              <strong>
+                                {pl.nombre}
+                                {pl.destacado && <em className="plan-insignia">{pl.destacado}</em>}
+                              </strong>
+                              <small>{pl.beneficios[0]}</small>
+                            </span>
+                            <span className="plan-valor">
+                              <strong>{pl.precio}</strong>
+                              <small>{pl.periodo}</small>
+                            </span>
+                          </label>
+                        ))}
+                        {errores.plan && (
+                          <span className="campo-error" role="alert">
+                            {errores.plan}
+                          </span>
+                        )}
+                      </fieldset>
                     )}
 
                     {p.id === 'resumen' && (

@@ -13,19 +13,9 @@
   text-decoration: underline;
 }
 
-/* Columna de herramientas a la izquierda, informe amplio a la derecha. */
-.consulta-grid {
-  display: grid;
-  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.consulta-columna {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
+/* La consulta usa más ancho que las demás páginas del área privada. */
+.privada-layout:has(.consulta) {
+  max-width: 1440px;
 }
 
 .consulta .registro-tarjeta {
@@ -36,28 +26,38 @@
   margin-top: 0;
 }
 
-/* Grabadora compacta: micrófono y cronómetro en una fila. */
-.consulta-grabadora {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Barra de control: grabadora, motivo y acciones. Queda fija arriba al hacer scroll. */
+.consulta-control {
+  position: sticky;
+  top: 76px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 14px 28px;
 }
 
-.grabadora-fila {
+.consulta .consulta-control {
+  padding: 14px 20px;
+  border-radius: 20px;
+}
+
+.control-grabadora {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  min-width: 0;
 }
 
-.grabadora-fila .transcribir-microfono {
+.control-grabadora .transcribir-microfono {
   flex: none;
-  width: 68px;
-  height: 68px;
+  width: 56px;
+  height: 56px;
 }
 
-.grabadora-fila .transcribir-microfono svg {
-  width: 30px;
-  height: 30px;
+.control-grabadora .transcribir-microfono svg {
+  width: 26px;
+  height: 26px;
 }
 
 .grabadora-info {
@@ -68,38 +68,135 @@
 
 .grabadora-info .transcribir-tiempo {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.2;
+  font-size: 24px;
+  line-height: 1.15;
 }
 
 .consulta-estado {
+  margin: 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.control-detener {
+  flex: none;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.control-motivo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.control-motivo .campo {
+  gap: 4px;
+}
+
+.control-motivo .campo-etiqueta {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--suave);
+}
+
+.consulta .control-motivo select,
+.consulta .control-motivo input {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  font-size: 15px;
+}
+
+.control-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-acciones .boton-registro,
+.control-acciones .boton-volver {
+  flex: none;
+  gap: 8px;
+  padding: 11px 20px;
+  white-space: nowrap;
+}
+
+.control-acciones .boton-registro:disabled {
+  cursor: not-allowed;
+}
+
+.control-acciones svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Audio grabado y avisos: ocupan una fila completa de la barra. */
+.control-extra {
+  grid-column: 1 / -1;
+}
+
+/* Contador de minutos del plan */
+.consulta-minutos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.consulta-minutos p {
   margin: 0;
   font-size: 14px;
   color: var(--suave);
 }
 
-.consulta-grabadora .boton-registro,
-.consulta-grabadora .boton-volver {
-  flex: none;
-  width: 100%;
-  padding: 11px 20px;
+.consulta-minutos strong {
+  color: var(--titulo);
+  font-variant-numeric: tabular-nums;
 }
 
-.consulta-grabadora audio {
-  width: 100%;
+.minutos-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primario-tenue);
+  overflow: hidden;
 }
 
-/* "Nueva consulta" y "Finalizar consulta", lado a lado */
-.grabadora-acciones {
+.minutos-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primario);
+  transition: width 0.3s;
+}
+
+audio.control-extra {
+  width: 100%;
+  height: 40px;
+}
+
+/* Informe a la izquierda (ancho) y catálogo de escalas a la derecha. */
+.consulta-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
 }
 
-@media (max-width: 380px) {
-  .grabadora-acciones {
-    grid-template-columns: 1fr;
-  }
+.consulta-escalas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.consulta-escalas .escala-catalogo {
+  max-height: min(560px, calc(100vh - 360px));
+  min-height: 240px;
 }
 
 .consulta-aviso {
@@ -236,41 +333,143 @@
   padding: 11px 18px;
 }
 
-.lugar-elegido {
+/* Lugares de trabajo guardados: se elige uno como actual */
+.lugares-guardados {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lugares-guardados li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 8px;
+  padding-right: 10px;
+  border: 1.5px solid var(--borde);
   border-radius: 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.lugares-guardados li.actual {
+  border-color: var(--primario);
   background: var(--primario-tenue);
 }
 
-.lugar-elegido div {
+.lugar-opcion {
   flex: 1;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.lugar-elegido strong {
+.lugares-guardados li.actual .lugar-opcion {
+  cursor: default;
+}
+
+.lugar-opcion:disabled {
+  cursor: wait;
+}
+
+.lugar-opcion:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.lugar-radio {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--borde-fuerte);
+  border-radius: 50%;
+}
+
+.lugares-guardados li.actual .lugar-radio {
+  border-color: var(--primario);
+  box-shadow: inset 0 0 0 3px var(--primario-tenue), inset 0 0 0 9px var(--primario);
+}
+
+.lugar-opcion-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lugar-opcion-texto strong {
   color: var(--titulo);
 }
 
-.lugar-elegido span {
+.lugar-opcion-texto span {
   font-size: 13px;
   color: var(--suave);
 }
 
+.lugar-actual {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primario);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lugar-quitar {
+  flex: none;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lugar-quitar:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.lugar-agregar {
+  width: 100%;
+}
+
+.lugar-agregar-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.lugar-agregar-cabecera .perfil-subtitulo {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .lugar-opcion {
+    flex-wrap: wrap;
+  }
+}
 
 /* Informe */
 .consulta-transcripcion {
-  position: sticky;
-  top: 96px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: calc(100vh - 116px);
-  min-height: 560px;
 }
 
 .consulta-barra {
@@ -323,16 +522,10 @@
   stroke-linejoin: round;
 }
 
-/* El cuerpo del informe se desplaza; la barra con "Copiar" queda siempre visible. */
 .consulta-cuerpo {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0 -6px;
-  padding: 0 6px 4px;
+  gap: 18px;
 }
 
 .consulta-texto {
@@ -348,10 +541,6 @@
   font: inherit;
   font-size: 16px;
   line-height: 1.7;
-}
-
-.consulta-cuerpo.sin-tablas .consulta-texto {
-  flex: 1;
 }
 
 .consulta-texto:focus {
@@ -377,6 +566,44 @@
   border-radius: 12px;
   font-size: 13px;
   color: var(--suave);
+}
+
+/* Motivo elegido, al inicio del informe */
+.informe-motivo {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--primario-tenue);
+  color: var(--titulo);
+  font-weight: 600;
+}
+
+.informe-motivo span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primario);
+}
+
+/* Transcripción del audio */
+.informe-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.informe-seccion-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primario);
+}
+
+.informe-seccion .consulta-texto {
+  min-height: 240px;
 }
 
 /* Catálogo de escalas */
@@ -773,27 +1000,43 @@
   color: var(--suave);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .consulta-grid {
     grid-template-columns: 1fr;
   }
 
-  .consulta-transcripcion {
-    position: static;
-    max-height: none;
-    min-height: 0;
+  .consulta-control {
+    grid-template-columns: 1fr auto;
   }
 
-  .consulta-cuerpo {
-    overflow: visible;
+  .control-motivo {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
-  .consulta-texto {
-    min-height: 260px;
-  }
-
-  .escala-catalogo {
+  .consulta-escalas .escala-catalogo {
     max-height: 320px;
+  }
+}
+
+@media (max-width: 960px) {
+  .informe-seccion .consulta-texto {
+    min-height: 200px;
+  }
+}
+
+/* En el celular la barra ocuparía media pantalla: deja de quedar fija. */
+@media (max-width: 640px) {
+  .consulta-control {
+    position: static;
+  }
+
+  .control-acciones {
+    grid-column: 1 / -1;
+  }
+
+  .control-acciones .boton-registro {
+    flex: 1;
   }
 }
 
@@ -909,42 +1152,6 @@
 /* Página Lugar de trabajo */
 .lugar-pagina {
   max-width: 720px;
-}
-
-/* Botón "Finalizar informe", al final del informe */
-.consulta-finalizar-informe {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--borde);
-}
-
-.consulta-finalizar-informe .boton-registro {
-  flex: none;
-  gap: 8px;
-  padding: 12px 22px;
-}
-
-.consulta-finalizar-informe .boton-registro:disabled {
-  cursor: not-allowed;
-}
-
-.consulta-finalizar-informe svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.consulta-finalizar-informe span {
-  font-size: 13px;
-  color: var(--suave);
 }
 
 /* Diálogo para finalizar el informe */
@@ -1241,293 +1448,4 @@
   .logo-lugar-cargando {
     animation: none;
   }
-}
-
-/* Paciente de la consulta (arriba de la grabadora) */
-.consulta-paciente {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.consulta-paciente-cabecera {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.consulta-paciente-cabecera .perfil-subtitulo {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.consulta-paciente-detalle {
-  margin: 2px 0 0;
-  font-size: 14px;
-  color: var(--suave);
-}
-
-.consulta-paciente-datos {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.consulta-paciente-datos > div {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--primario-tenue);
-  font-size: 14px;
-}
-
-.consulta-paciente-datos dt {
-  font-weight: 700;
-  color: var(--suave);
-}
-
-.consulta-paciente-datos dd {
-  margin: 0;
-  color: var(--titulo);
-  overflow-wrap: anywhere;
-}
-
-/* Alergias registradas: resaltadas para que no pasen desapercibidas */
-.consulta-paciente-datos > div.alerta {
-  background: color-mix(in srgb, var(--error) 12%, transparent);
-}
-
-.consulta-paciente-datos > div.alerta dt,
-.consulta-paciente-datos > div.alerta dd {
-  color: var(--error);
-  font-weight: 700;
-}
-
-.consulta-paciente-vacio {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.consulta-paciente-vacio p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--suave);
-}
-
-.consulta-paciente-vacio .boton-registro {
-  width: 100%;
-  padding: 11px 20px;
-}
-
-/* Diálogo de datos del paciente */
-.paciente-bajada {
-  margin: 0;
-  font-size: 14px;
-  color: var(--suave);
-}
-
-.paciente-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 14px;
-  color: var(--texto);
-  cursor: pointer;
-}
-
-.paciente-check input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primario);
-}
-
-.finalizar input[type='text']:disabled {
-  opacity: 0.55;
-}
-
-.registro .finalizar input[type='text']:focus,
-.registro .finalizar select:focus {
-  outline: none;
-  border-color: var(--primario);
-  box-shadow: 0 0 0 4px var(--primario-tenue);
-}
-
-.finalizar-enlace {
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-/* Búsqueda del paciente por RUT (diálogo "Nueva consulta") */
-.paciente-busqueda {
-  margin: -4px 0 0;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--borde) 45%, transparent);
-  color: var(--suave);
-  font-size: 14px;
-}
-
-.paciente-busqueda.nuevo {
-  background: var(--primario-tenue);
-  color: var(--titulo);
-}
-
-.paciente-busqueda.encontrado {
-  border-left: 4px solid var(--primario);
-  background: var(--primario-tenue);
-  color: var(--titulo);
-}
-
-.paciente-busqueda.encontrado strong {
-  color: var(--primario);
-}
-
-.paciente-busqueda.error {
-  background: color-mix(in srgb, var(--error) 10%, transparent);
-  color: var(--error);
-}
-
-/* Informes anteriores del paciente (columna izquierda de la consulta) */
-.consulta-anteriores {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.consulta-anteriores .perfil-subtitulo {
-  margin: 0;
-}
-
-.anteriores-vacio {
-  margin: 0;
-  font-size: 14px;
-  color: var(--suave);
-}
-
-.anteriores-vacio.error {
-  color: var(--error);
-}
-
-.anteriores-lista {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.anteriores-lista details {
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  background: var(--superficie);
-}
-
-.anteriores-lista details[open] {
-  border-color: var(--primario);
-}
-
-.anteriores-lista summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px 10px;
-  padding: 10px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  list-style: none;
-}
-
-.anteriores-lista summary::-webkit-details-marker {
-  display: none;
-}
-
-.anteriores-lista summary:focus-visible {
-  outline: 2px solid var(--primario);
-  outline-offset: 2px;
-  border-radius: 12px;
-}
-
-.anteriores-fecha {
-  font-weight: 700;
-  color: var(--primario);
-  font-variant-numeric: tabular-nums;
-}
-
-.anteriores-motivo {
-  color: var(--titulo);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.anteriores-dx {
-  grid-column: 2;
-  color: var(--suave);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.anteriores-detalle {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 4px 14px 14px;
-  border-top: 1px solid var(--borde);
-  font-size: 14px;
-}
-
-.anteriores-detalle > div {
-  padding-top: 8px;
-}
-
-.anteriores-detalle dt {
-  margin-bottom: 2px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--suave);
-}
-
-.anteriores-detalle dd {
-  margin: 0;
-  color: var(--titulo);
-  overflow-wrap: anywhere;
-}
-
-.anteriores-detalle ul {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.anteriores-texto {
-  max-height: 220px;
-  overflow-y: auto;
-  white-space: pre-wrap;
-}
-
-.anteriores-nota {
-  margin: 0;
-  font-size: 13px;
-  color: var(--suave);
-}
-
-.anteriores-guardado {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--primario-tenue);
-  color: var(--primario);
-  font-size: 13px;
-  font-weight: 600;
 }

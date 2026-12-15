@@ -4,21 +4,8 @@ import type { Profesion } from '../data/especialidades'
 import type { Perfil } from '../services/profesionales'
 import { ajustar, type ImagenPng } from './imagen'
 import { escapar, tablaParaInforme, type TablaEscala, type TablaInforme } from './informe'
+import { seccionesConTexto, type SeccionesInforme } from '../data/plantillaInforme'
 import { formatearRut } from './rut'
-
-export type Paciente = {
-  nombre: string
-  rut: string
-  /** Fecha AAAA-MM-DD, o vacío. */
-  nacimiento: string
-  sexo: string
-  alergias: string
-}
-
-/** Lo que se pide al iniciar la consulta. */
-export type FichaPaciente = Paciente & { motivo: string }
-
-export const FICHA_VACIA: FichaPaciente = { nombre: '', rut: '', nacimiento: '', sexo: '', alergias: '', motivo: '' }
 
 export type DatosInforme = {
   folio: string
@@ -28,12 +15,11 @@ export type DatosInforme = {
   logo: ImagenPng | null
   /** Solo para cirujanos con firma guardada. */
   firma: ImagenPng | null
-  paciente: Paciente
   motivo: string
-  desarrollo: string
+  /** Secciones del formato ya numeradas ("1. Antecedentes de ingreso"), solo las que tienen texto. */
+  secciones: { titulo: string; texto: string }[]
   escalas: TablaInforme[]
   diagnostico: string
-  indicaciones: string
 }
 
 const TITULO_PROFESIONAL: Record<Profesion, string> = {
@@ -56,23 +42,6 @@ export function nuevoFolio(fecha = new Date()): string {
 const fecha = (d: Date) => d.toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const hora = (d: Date) => d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
 
-function edad(nacimiento: string, hoy: Date): string {
-  const [a, m, d] = nacimiento.split('-').map(Number)
-  if (!a || !m || !d) return ''
-  let meses = (hoy.getFullYear() - a) * 12 + (hoy.getMonth() + 1 - m)
-  if (hoy.getDate() < d) meses--
-  if (meses < 0) return ''
-  if (meses < 24) return `${meses} ${meses === 1 ? 'mes' : 'meses'}`
-  return `${Math.floor(meses / 12)} años`
-}
-
-function fechaNacimiento(p: Paciente, hoy: Date): string {
-  if (!p.nacimiento) return ''
-  const [a, m, d] = p.nacimiento.split('-')
-  const e = edad(p.nacimiento, hoy)
-  return `${d}/${m}/${a}${e ? ` (${e})` : ''}`
-}
-
 function lineasLugar(lugar: Lugar | null): { nombre: string; detalle: string[] } {
   if (!lugar) return { nombre: 'Consulta profesional', detalle: [] }
   if (lugar.tipo === 'particular') return { nombre: lugar.nombre, detalle: ['Consulta particular', lugar.region] }
@@ -90,32 +59,29 @@ const parrafos = (t: string) =>
     .map((p) => p.trim())
     .filter(Boolean)
 
-/** Filas "etiqueta: valor" de la identificación, sin las vacías. */
-function identificacion(d: DatosInforme): { paciente: [string, string][]; atencion: [string, string][] } {
-  const p = d.paciente
+/** Una línea de una sección: "- texto" es viñeta y "Etiqueta: texto" lleva la etiqueta en negrita. */
+function linea(p: string): { vineta: boolean; etiqueta: string | null; texto: string } {
+  const vineta = /^[-•]\s+/.test(p)
+  const sinVineta = p.replace(/^[-•]\s+/, '')
+  const m = sinVineta.match(/^(\p{L}[^:]{1,45}):\s+(.+)$/u)
+  return m ? { vineta, etiqueta: m[1], texto: m[2] } : { vineta, etiqueta: null, texto: sinVineta }
+}
+
+/** Filas "etiqueta: valor" de los datos de la atención, sin las vacías. */
+function datosAtencion(d: DatosInforme): [string, string][] {
   const lugar = lineasLugar(d.lugar)
-  const quitarVacias = (filas: [string, string][]) => filas.filter(([, v]) => v.trim())
-  return {
-    paciente: quitarVacias([
-      ['Nombre', p.nombre],
-      ['RUT', p.rut ? formatearRut(p.rut) : ''],
-      ['Fecha de nacimiento', fechaNacimiento(p, d.emitido)],
-      ['Sexo', p.sexo],
-      ['Alergias', p.alergias],
-    ]),
-    atencion: quitarVacias([
-      ['Fecha', fecha(d.emitido)],
-      ['Hora', hora(d.emitido)],
-      ['Establecimiento', d.lugar ? lugar.nombre : ''],
-      ['Profesional', `${d.perfil.nombre} ${d.perfil.apellidos}`],
-      ['Especialidad', d.perfil.especialidad],
-    ]),
-  }
+  const filas: [string, string][] = [
+    ['Fecha', fecha(d.emitido)],
+    ['Hora', hora(d.emitido)],
+    ['Establecimiento', d.lugar ? lugar.nombre : ''],
+    ['Profesional', `${d.perfil.nombre} ${d.perfil.apellidos}`],
+    ['Especialidad', d.perfil.especialidad],
+  ]
+  return filas.filter(([, v]) => v.trim())
 }
 
 export function nombreArchivo(d: DatosInforme): string {
-  const paciente = d.paciente.nombre.trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ')
-  return `Informe ${paciente || 'clínico'} ${fechaIso(d.emitido)}`
+  return `Informe clínico ${fechaIso(d.emitido)}`
 }
 
 /* ------------------------------------------------------------------ PDF */
@@ -140,7 +106,9 @@ body { margin: 0; font: 10.5pt/1.5 Arial, Helvetica, sans-serif; color: #1c2a28;
 h1 { margin: 18px 0 14px; text-align: center; font-size: 15pt; letter-spacing: 0.08em; color: #0d2623; }
 h2 { margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #c3d4d1; font-size: 9.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #0e7c6b; break-after: avoid; }
 p { margin: 0 0 6px; text-align: justify; }
-.ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+p.vineta { position: relative; padding-left: 16px; }
+p.vineta::before { content: '•'; position: absolute; left: 4px; }
+.ficha { display: grid; grid-template-columns: 1fr; }
 .ficha table { width: 100%; border-collapse: collapse; }
 .ficha th, .ficha td { padding: 2px 0; text-align: left; vertical-align: top; font-size: 9.5pt; }
 .ficha th { width: 42%; font-weight: 600; color: #55625f; }
@@ -164,12 +132,17 @@ function tablaHtml(filas: [string, string][]): string {
 
 function seccionHtml(titulo: string, texto: string): string {
   const ps = parrafos(texto)
-  return ps.length ? `<h2>${titulo}</h2>${ps.map((p) => `<p>${escapar(p)}</p>`).join('')}` : ''
+  const html = ps.map((p) => {
+    const l = linea(p)
+    const contenido = `${l.etiqueta ? `<strong>${escapar(l.etiqueta)}:</strong> ` : ''}${escapar(l.texto)}`
+    return `<p${l.vineta ? ' class="vineta"' : ''}>${contenido}</p>`
+  })
+  return ps.length ? `<h2>${escapar(titulo)}</h2>${html.join('')}` : ''
 }
 
 export function informeHtmlCompleto(d: DatosInforme): string {
   const lugar = lineasLugar(d.lugar)
-  const ident = identificacion(d)
+  const atencion = datosAtencion(d)
   const logo = d.logo
     ? (() => {
         const t = ajustar(d.logo, 150, 64)
@@ -212,14 +185,12 @@ export function informeHtmlCompleto(d: DatosInforme): string {
 </header>
 <h1>INFORME DE ATENCIÓN</h1>
 <div class="ficha">
-  <section><h2>Identificación del paciente</h2>${tablaHtml(ident.paciente)}</section>
-  <section><h2>Datos de la atención</h2>${tablaHtml(ident.atencion)}</section>
+  <section><h2>Datos de la atención</h2>${tablaHtml(atencion)}</section>
 </div>
 ${seccionHtml('Motivo de consulta', d.motivo)}
-${seccionHtml('Desarrollo de la consulta', d.desarrollo)}
+${d.secciones.map((x) => seccionHtml(x.titulo, x.texto)).join('\n')}
 ${escalas}
 ${seccionHtml('Diagnóstico', d.diagnostico)}
-${seccionHtml('Indicaciones', d.indicaciones)}
 <div class="firma">
   <div class="espacio">${firma}</div>
   <div class="linea">
@@ -315,9 +286,15 @@ export async function descargarWord(d: DatosInforme): Promise<void> {
     return ps.length
       ? [
           titulo(t),
-          ...ps.map(
-            (p) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 100 }, children: [texto(p)] }),
-          ),
+          ...ps.map((p) => {
+            const l = linea(p)
+            return new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { after: 100 },
+              bullet: l.vineta ? { level: 0 } : undefined,
+              children: l.etiqueta ? [texto(`${l.etiqueta}: `, { negrita: true }), texto(l.texto)] : [texto(l.texto)],
+            })
+          }),
         ]
       : []
   }
@@ -342,7 +319,7 @@ export async function descargarWord(d: DatosInforme): Promise<void> {
     })
 
   const lugar = lineasLugar(d.lugar)
-  const ident = identificacion(d)
+  const atencion = datosAtencion(d)
 
   // Encabezado (se repite en cada página): logo, institución y folio.
   const encabezado = new Table({
@@ -524,15 +501,12 @@ export async function descargarWord(d: DatosInforme): Promise<void> {
             spacing: { before: 120, after: 160 },
             children: [texto('INFORME DE ATENCIÓN', { negrita: true, tam: 30, color: OSCURO })],
           }),
-          titulo('Identificación del paciente'),
-          ficha(ident.paciente),
           titulo('Datos de la atención'),
-          ficha(ident.atencion),
+          ficha(atencion),
           ...seccion('Motivo de consulta', d.motivo),
-          ...seccion('Desarrollo de la consulta', d.desarrollo),
+          ...d.secciones.flatMap((x) => seccion(x.titulo, x.texto)),
           ...escalas,
           ...seccion('Diagnóstico', d.diagnostico),
-          ...seccion('Indicaciones', d.indicaciones),
           ...firma,
         ],
       },
@@ -554,16 +528,17 @@ export function armarInforme(c: {
   lugar: Lugar | null
   logo: ImagenPng | null
   firma: ImagenPng | null
-  ficha: FichaPaciente
-  texto: string
+  motivo: string
+  /** Secciones del formato, por id. */
+  secciones: SeccionesInforme
+  /** Transcripción del audio: va en el informe solo si aún no hay secciones llenas. */
+  transcripcion: string
   tablas: TablaEscala[]
   diagnostico?: string
-  indicaciones?: string
   /** Folio de la consulta: el mismo en cada descarga, para no duplicar el informe guardado. */
   folio?: string
 }): DatosInforme {
   const emitido = new Date()
-  const { motivo, ...paciente } = c.ficha
   return {
     folio: c.folio ?? nuevoFolio(emitido),
     emitido,
@@ -571,11 +546,13 @@ export function armarInforme(c: {
     lugar: c.lugar,
     logo: c.logo,
     firma: c.perfil.profesion === 'medico' ? c.firma : null,
-    paciente,
-    motivo,
-    desarrollo: c.texto,
+    motivo: c.motivo,
+    secciones: (() => {
+      const llenas = seccionesConTexto(c.secciones)
+      if (llenas.length) return llenas
+      return c.transcripcion.trim() ? [{ titulo: 'Transcripción', texto: c.transcripcion }] : []
+    })(),
     escalas: c.tablas.map(tablaParaInforme).filter((t): t is TablaInforme => t !== null),
     diagnostico: c.diagnostico ?? '',
-    indicaciones: c.indicaciones ?? '',
   }
 }

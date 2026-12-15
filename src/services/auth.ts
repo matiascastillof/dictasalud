@@ -149,7 +149,7 @@ export async function cerrarSesion(): Promise<void> {
   } catch {
     // Sin almacenamiento disponible.
   }
-  // Borra el lugar de trabajo recordado (clave antigua global y claves por usuario).
+  // Borra el lugar que guardaban en este navegador las versiones anteriores (ahora se guarda en la cuenta).
   try {
     for (const nombre of Object.keys(localStorage)) {
       if (nombre.startsWith('dictamed-lugar-trabajo')) localStorage.removeItem(nombre)

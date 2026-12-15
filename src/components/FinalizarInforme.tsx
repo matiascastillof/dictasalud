@@ -4,31 +4,29 @@ import type { Lugar } from './LugarTrabajo'
 import type { Perfil } from '../services/profesionales'
 import type { RecursosInforme } from '../hooks/useRecursosInforme'
 import { tablaParaInforme, type TablaEscala, type TablaInforme } from '../utils/informe'
-import { armarInforme, descargarPdf, descargarWord, type DatosInforme, type FichaPaciente } from '../utils/documento'
+import type { SeccionesInforme } from '../data/plantillaInforme'
+import { armarInforme, descargarPdf, descargarWord } from '../utils/documento'
 
 type Props = {
   abierto: boolean
   alCerrar: () => void
-  alEditarPaciente: () => void
   perfil: Perfil
   lugar: Lugar | null
   recursos: RecursosInforme
-  ficha: FichaPaciente
-  texto: string
+  motivo: string
+  secciones: SeccionesInforme
+  transcripcion: string
   tablas: TablaEscala[]
   /** Folio de la consulta (el mismo en cada descarga). */
   folio: string
-  /** Se llama tras descargar, para guardar el informe en el historial del paciente. */
-  alDescargar: (datos: DatosInforme) => void
 }
 
-/** Diagnóstico e indicaciones opcionales, y descarga del informe en PDF o Word. */
+/** Diagnóstico opcional y descarga del informe en PDF o Word. */
 export default function FinalizarInforme(props: Props) {
-  const { abierto, alCerrar, alEditarPaciente, perfil, lugar, recursos, ficha, texto, tablas, folio, alDescargar } = props
+  const { abierto, alCerrar, perfil, lugar, recursos, motivo, secciones, transcripcion, tablas, folio } = props
   const { logoLugar, firma, esCirujano } = recursos
   const dialogo = useRef<HTMLDialogElement>(null)
   const [diagnostico, setDiagnostico] = useState('')
-  const [indicaciones, setIndicaciones] = useState('')
   const [generando, setGenerando] = useState<'pdf' | 'word' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -51,17 +49,16 @@ export default function FinalizarInforme(props: Props) {
       lugar,
       logo: logoLugar?.imagen ?? null,
       firma: firma ?? null,
-      ficha,
-      texto,
+      motivo,
+      secciones,
+      transcripcion,
       tablas,
       diagnostico,
-      indicaciones,
       folio,
     })
     try {
       if (formato === 'pdf') await descargarPdf(datos)
       else await descargarWord(datos)
-      alDescargar(datos)
     } catch (err) {
       console.error('Informe:', err)
       setError('No pudimos generar el informe. Inténtalo nuevamente.')
@@ -87,12 +84,7 @@ export default function FinalizarInforme(props: Props) {
 
         <div className="finalizar-cuerpo">
           <ul className="finalizar-resumen">
-            <li className="ok">
-              Paciente: {ficha.nombre}.{' '}
-              <button type="button" className="finalizar-enlace" onClick={alEditarPaciente}>
-                Editar
-              </button>
-            </li>
+            <li className={motivo ? 'ok' : 'falta'}>{motivo ? `Motivo: ${motivo}` : 'Sin motivo de consulta'}</li>
             <li className={lugar ? 'ok' : 'falta'}>
               {lugar ? (
                 <>Lugar: {lugar.tipo === 'centro' ? lugar.centro.nombre : lugar.nombre}</>
@@ -136,15 +128,11 @@ export default function FinalizarInforme(props: Props) {
           </ul>
 
           <fieldset className="finalizar-grupo">
-            <legend>Informe (opcional)</legend>
+            <legend>Diagnóstico (opcional)</legend>
             <div className="finalizar-campos">
               <label className="campo finalizar-ancho">
-                <span className="campo-etiqueta">Diagnóstico</span>
+                <span className="sr-only">Diagnóstico</span>
                 <textarea rows={2} value={diagnostico} onChange={(e) => setDiagnostico(e.target.value)} />
-              </label>
-              <label className="campo finalizar-ancho">
-                <span className="campo-etiqueta">Indicaciones</span>
-                <textarea rows={3} value={indicaciones} onChange={(e) => setIndicaciones(e.target.value)} />
               </label>
             </div>
           </fieldset>

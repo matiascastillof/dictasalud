@@ -6,21 +6,19 @@ import { nombreLugar } from '../utils/lugar'
 import SelectorEscala from '../components/SelectorEscala'
 import TablaEscalaInforme from '../components/TablaEscala'
 import FinalizarInforme from '../components/FinalizarInforme'
-import DatosPaciente from '../components/DatosPaciente'
 import { useRecursosInforme } from '../hooks/useRecursosInforme'
-import { armarInforme, descargarWord, nuevoFolio, type DatosInforme, type FichaPaciente } from '../utils/documento'
-import InformesAnteriores from '../components/InformesAnteriores'
-import { usePacienteGuardado } from '../hooks/usePacienteGuardado'
-import { ErrorPacientes, guardarInforme } from '../services/pacientes'
-import { formatearRut } from '../utils/rut'
-import { SIN_ALERGIAS } from '../data/motivos'
+import { nuevoFolio } from '../utils/documento'
+import { MOTIVOS_CONSULTA } from '../data/motivos'
+import { seccionesVacias, type SeccionesInforme } from '../data/plantillaInforme'
 import {
+  bloquesInforme,
   informeEnHtml,
   informeEnTexto,
   tablaParaInforme,
   type TablaEscala,
   type TablaInforme,
 } from '../utils/informe'
+import { ErrorUso, minutosRestantes, minutosUsados, obtenerUso, registrarUso, type ResumenUso } from '../services/uso'
 
 type Estado = 'inactivo' | 'grabando' | 'pausado' | 'terminado'
 
@@ -60,22 +58,28 @@ export default function Consulta() {
   const { perfil, lugar } = useAreaPrivada()
   const recursos = useRecursosInforme(perfil, lugar)
   const [finalizando, setFinalizando] = useState(false)
-  // Datos del paciente: se piden al empezar cada consulta.
-  const [ficha, setFicha] = useState<FichaPaciente | null>(null)
-  const [pidiendoPaciente, setPidiendoPaciente] = useState(true)
-  const [descargando, setDescargando] = useState(false)
   // Cambia con cada consulta nueva, para empezar el informe final desde cero.
   const [idConsulta, setIdConsulta] = useState(0)
-  // Folio de la consulta: se mantiene en cada descarga para no duplicar el informe guardado.
+  // Folio de la consulta: se mantiene en cada descarga.
   const [folio, setFolio] = useState(() => nuevoFolio())
-  const [guardado, setGuardado] = useState<'guardando' | 'ok' | null>(null)
-  const { busqueda, recargar } = usePacienteGuardado(ficha?.rut ?? '')
   const [estado, setEstado] = useState<Estado>('inactivo')
   const [segundos, setSegundos] = useState(0)
+  // Motivo elegido de la lista; con "Otro" se escribe a mano.
+  const [motivoLista, setMotivoLista] = useState('')
+  const [motivoOtro, setMotivoOtro] = useState('')
+  // Transcripción del audio (editable).
   const [texto, setTexto] = useState('')
+  // Secciones del formato del informe descargable. No se muestran en pantalla:
+  // las llenará el modelo a partir de la transcripción.
+  const [secciones, setSecciones] = useState<SeccionesInforme>(seccionesVacias)
   const [tablas, setTablas] = useState<TablaEscala[]>([])
   const [ultimaTabla, setUltimaTabla] = useState<string | null>(null)
-  const [parcial, setParcial] = useState('')
+  // Texto reconocido que todavía no se muestra: aparece al presionar «Realizar transcripción».
+  const pendienteRef = useRef('')
+  const [hayPendiente, setHayPendiente] = useState(false)
+  const [transcribiendo, setTranscribiendo] = useState(false)
+  // Minutos del plan (null mientras carga o si no se pudo consultar).
+  const [uso, setUso] = useState<ResumenUso | null>(null)
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copiado, setCopiado] = useState(false)
@@ -85,6 +89,27 @@ export default function Consulta() {
   const estadoRef = useRef<Estado>('inactivo')
   // Frase que el navegador aún no confirma. Al detenerse se agrega al texto para no perderla.
   const parcialRef = useRef('')
+  const segundosRef = useRef(0)
+  // Se llama cuando el reconocimiento termina de entregar el texto (al detener).
+  const alTerminarReconocimiento = useRef<(() => void) | null>(null)
+
+  /** Guarda una frase reconocida; se mostrará al realizar la transcripción. */
+  function dictar(frase: string) {
+    pendienteRef.current = agregarFrase(pendienteRef.current, frase)
+    setHayPendiente(true)
+  }
+
+  useEffect(() => {
+    segundosRef.current = segundos
+  }, [segundos])
+
+  useEffect(() => {
+    let activo = true
+    obtenerUso().then((u) => activo && setUso(u))
+    return () => {
+      activo = false
+    }
+  }, [])
 
   function cambiarEstado(nuevo: Estado) {
     estadoRef.current = nuevo
@@ -97,6 +122,15 @@ export default function Consulta() {
     const id = window.setInterval(() => setSegundos((s) => s + 1), 1000)
     return () => window.clearInterval(id)
   }, [estado])
+
+  // Al llegar al límite del plan, la grabación se pausa.
+  const restantes = uso?.segundosRestantes ?? null
+  useEffect(() => {
+    if (estado === 'grabando' && restantes !== null && segundos >= restantes) {
+      pausar()
+      setError('Llegaste al límite de minutos de tu plan. Presiona «Realizar transcripción» para ver el texto.')
+    }
+  }, [estado, segundos, restantes])
 
   // Al salir de la página apaga el micrófono y el reconocimiento.
   useEffect(() => {
@@ -129,11 +163,10 @@ export default function Consulta() {
       let enCurso = ''
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i]
-        if (r.isFinal) setTexto((t) => agregarFrase(t, r[0].transcript))
+        if (r.isFinal) dictar(r[0].transcript)
         else enCurso += r[0].transcript
       }
       parcialRef.current = enCurso
-      setParcial(enCurso)
     }
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -150,8 +183,7 @@ export default function Consulta() {
       // Si el navegador no alcanzó a confirmar la última frase, se agrega igual.
       const pendiente = parcialRef.current
       parcialRef.current = ''
-      if (pendiente.trim()) setTexto((t) => agregarFrase(t, pendiente))
-      setParcial('')
+      if (pendiente.trim()) dictar(pendiente)
       // El navegador corta el reconocimiento tras unos segundos de silencio: lo reanuda.
       if (estadoRef.current === 'grabando') {
         try {
@@ -159,7 +191,10 @@ export default function Consulta() {
         } catch {
           // Ya estaba iniciado.
         }
+        return
       }
+      alTerminarReconocimiento.current?.()
+      alTerminarReconocimiento.current = null
     }
     reconocimiento.current = rec
     rec.start()
@@ -167,8 +202,12 @@ export default function Consulta() {
 
   async function iniciar() {
     setError(null)
-    if (!ficha) {
-      setPidiendoPaciente(true)
+    if (restantes !== null && restantes <= 0) {
+      setError('Se acabaron los minutos de tu plan. Elige un plan con más horas para seguir transcribiendo.')
+      return
+    }
+    if (pendienteRef.current.trim()) {
+      setError('Primero presiona «Realizar transcripción» para no perder la grabación anterior.')
       return
     }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -211,80 +250,75 @@ export default function Consulta() {
     }
   }
 
-  function finalizar() {
+  /** Detiene la grabación y espera a que el navegador entregue la última frase reconocida. */
+  function finalizar(): Promise<void> {
     cambiarEstado('terminado')
-    reconocimiento.current?.stop()
+    const rec = reconocimiento.current
     reconocimiento.current = null
     grabadora.current?.stop()
     grabadora.current = null
+    if (!rec) return Promise.resolve()
+    return new Promise((listo) => {
+      const tope = window.setTimeout(listo, 2000)
+      alTerminarReconocimiento.current = () => {
+        window.clearTimeout(tope)
+        listo()
+      }
+      rec.stop()
+    })
+  }
+
+  /** Muestra el texto reconocido y descuenta la duración de la grabación de los minutos del plan. */
+  async function realizarTranscripcion(): Promise<boolean> {
+    setError(null)
+    setTranscribiendo(true)
+    try {
+      if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado') await finalizar()
+      const nuevo = pendienteRef.current
+      if (!nuevo.trim()) {
+        setError('No se detectó voz en la grabación, así que no se descontaron minutos. Revisa el micrófono e inténtalo de nuevo.')
+        setHayPendiente(false)
+        return false
+      }
+      setUso(await registrarUso(segundosRef.current))
+      setTexto((t) => (t.trim() ? `${t.trimEnd()}\n\n${nuevo}` : nuevo))
+      pendienteRef.current = ''
+      setHayPendiente(false)
+      return true
+    } catch (err) {
+      // El texto queda guardado para reintentar.
+      setError(err instanceof ErrorUso ? err.message : 'No pudimos realizar la transcripción. Inténtalo de nuevo.')
+      if (err instanceof ErrorUso && err.sinMinutos) setUso((u) => (u ? { ...u, segundosRestantes: 0 } : u))
+      return false
+    } finally {
+      setTranscribiendo(false)
+    }
   }
 
   function nuevaConsulta() {
+    setMotivoLista('')
+    setMotivoOtro('')
     setTexto('')
+    setSecciones(seccionesVacias())
     setTablas([])
     parcialRef.current = ''
-    setParcial('')
+    pendienteRef.current = ''
+    setHayPendiente(false)
     setAudioUrl(null)
     setSegundos(0)
     setError(null)
-    setFicha(null)
-    setPidiendoPaciente(true)
     setIdConsulta((n) => n + 1)
     setFolio(nuevoFolio())
-    setGuardado(null)
     cambiarEstado('inactivo')
   }
 
-  function abrirFinalizar() {
-    // Si aún se está grabando, termina la grabación antes de armar el informe.
-    if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado') finalizar()
-    if (!ficha) setPidiendoPaciente(true)
-    else setFinalizando(true)
-  }
-
-  /**
-   * Guarda el informe en el historial del paciente. Si falla, la descarga ya se hizo:
-   * solo se avisa, sin bloquear al profesional.
-   */
-  async function guardarEnHistorial(datos: DatosInforme) {
-    setGuardado('guardando')
-    try {
-      await guardarInforme(datos)
-      setGuardado('ok')
-      recargar()
-    } catch (err) {
-      setGuardado(null)
-      setError(err instanceof ErrorPacientes ? err.message : 'No pudimos guardar el informe en el historial.')
+  async function abrirFinalizar() {
+    // Si queda audio sin transcribir, primero se transcribe para incluirlo en el informe.
+    if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado' || pendienteRef.current.trim()) {
+      const ok = await realizarTranscripcion()
+      if (!ok && !texto.trim()) return
     }
-  }
-
-  /** Termina la consulta y descarga el informe en Word. */
-  async function finalizarConsulta() {
-    if (!ficha) {
-      setPidiendoPaciente(true)
-      return
-    }
-    setError(null)
-    setDescargando(true)
-    const datos = armarInforme({
-      perfil,
-      lugar,
-      logo: recursos.logoLugar?.imagen ?? null,
-      firma: recursos.firma ?? null,
-      ficha,
-      texto,
-      tablas,
-      folio,
-    })
-    try {
-      await descargarWord(datos)
-      void guardarEnHistorial(datos)
-    } catch (err) {
-      console.error('Informe:', err)
-      setError('No pudimos generar el Word. Inténtalo nuevamente.')
-    } finally {
-      setDescargando(false)
-    }
+    setFinalizando(true)
   }
 
   function agregarTabla(escalaId: string) {
@@ -295,14 +329,15 @@ export default function Consulta() {
 
   async function copiar() {
     const tablasInforme = tablas.map(tablaParaInforme).filter((t): t is TablaInforme => t !== null)
-    const plano = informeEnTexto(texto, tablasInforme)
+    const bloques = bloquesInforme(motivo, secciones, texto, tablasInforme)
+    const plano = informeEnTexto(bloques)
     try {
       // Con formato (las tablas se pegan como tablas en Word o fichas clínicas) y en texto plano.
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
         await navigator.clipboard.write([
           new ClipboardItem({
             'text/plain': new Blob([plano], { type: 'text/plain' }),
-            'text/html': new Blob([informeEnHtml(texto, tablasInforme)], { type: 'text/html' }),
+            'text/html': new Blob([informeEnHtml(bloques)], { type: 'text/html' }),
           }),
         ])
       } else {
@@ -314,8 +349,12 @@ export default function Consulta() {
     }
   }
 
+  const motivo = motivoLista === 'Otro' ? motivoOtro.trim() || 'Otro' : motivoLista
   const palabras = texto.trim() ? texto.trim().split(/\s+/).length : 0
+  const hayInforme = Object.values(secciones).some((t) => t.trim())
   const activo = estado === 'grabando' || estado === 'pausado'
+  const porTranscribir = activo || hayPendiente
+  const vacio = !texto.trim() && !hayInforme && tablas.length === 0 && !porTranscribir
 
   return (
     <div className="privada-pagina consulta">
@@ -341,188 +380,179 @@ export default function Consulta() {
         </div>
       )}
 
-      <div className="consulta-grid">
-        <div className="consulta-columna">
-          <section className="registro-tarjeta consulta-paciente" aria-label="Paciente">
-            {ficha ? (
-              <>
-                <div className="consulta-paciente-cabecera">
-                  <div>
-                    <h2 className="perfil-subtitulo">{ficha.nombre}</h2>
-                    <p className="consulta-paciente-detalle">
-                      {[
-                        ficha.rut && formatearRut(ficha.rut),
-                        ficha.nacimiento && ficha.nacimiento.split('-').reverse().join('/'),
-                        ficha.sexo,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                  <button type="button" className="editar" onClick={() => setPidiendoPaciente(true)}>
-                    Editar
-                  </button>
-                </div>
-                <dl className="consulta-paciente-datos">
-                  <div>
-                    <dt>Motivo</dt>
-                    <dd>{ficha.motivo}</dd>
-                  </div>
-                  <div className={ficha.alergias && ficha.alergias !== SIN_ALERGIAS ? 'alerta' : ''}>
-                    <dt>Alergias</dt>
-                    <dd>{ficha.alergias || 'No registradas'}</dd>
-                  </div>
-                </dl>
-              </>
-            ) : (
-              <div className="consulta-paciente-vacio">
-                <p>Ingresa los datos del paciente para comenzar la consulta.</p>
-                <button type="button" className="boton-registro" onClick={() => setPidiendoPaciente(true)}>
-                  Ingresar datos del paciente
-                </button>
-              </div>
-            )}
-          </section>
-
-          {ficha && (
-            <section className="registro-tarjeta consulta-anteriores" aria-labelledby="anteriores-titulo">
-              <h2 id="anteriores-titulo" className="perfil-subtitulo">
-                Informes anteriores
-              </h2>
-              {busqueda.estado === 'buscando' || busqueda.estado === 'sin-rut' ? (
-                <p className="anteriores-vacio">Buscando informes del paciente…</p>
-              ) : busqueda.estado === 'error' ? (
-                <p className="anteriores-vacio error">{busqueda.mensaje}</p>
+      <section className="registro-tarjeta consulta-control" aria-label="Grabación y motivo de consulta">
+        <div className="control-grabadora">
+          <button
+            type="button"
+            className={`transcribir-microfono ${estado === 'grabando' ? 'grabando' : ''}`}
+            onClick={estado === 'grabando' ? pausar : estado === 'pausado' ? reanudar : iniciar}
+            aria-label={estado === 'grabando' ? 'Pausar' : estado === 'pausado' ? 'Reanudar' : 'Empezar a grabar'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {estado === 'grabando' ? (
+                <path d="M9 6v12M15 6v12" />
               ) : (
-                <InformesAnteriores
-                  informes={busqueda.estado === 'encontrado' ? busqueda.paciente.informes : []}
-                  folioActual={folio}
-                />
+                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
               )}
-              {guardado && (
-                <p className="anteriores-guardado" role="status">
-                  {guardado === 'guardando' ? 'Guardando el informe en el historial…' : '✓ Informe de esta consulta guardado en el historial del paciente.'}
-                </p>
-              )}
-            </section>
+            </svg>
+          </button>
+          <div className="grabadora-info">
+            <p className="transcribir-tiempo" aria-live="polite">
+              {duracion(segundos)}
+            </p>
+            <p className="consulta-estado">
+              {
+                {
+                  inactivo: 'Presiona el micrófono para comenzar',
+                  grabando: 'Grabando… presiona para pausar',
+                  pausado: 'En pausa — presiona para continuar',
+                  terminado: 'Grabación finalizada',
+                }[estado]
+              }
+            </p>
+          </div>
+          {activo && (
+            <button type="button" className="boton-volver control-detener" onClick={() => finalizar()}>
+              Detener
+            </button>
           )}
-
-          <section className="registro-tarjeta consulta-grabadora" aria-label="Grabación">
-            <div className="grabadora-fila">
-              <button
-                type="button"
-                className={`transcribir-microfono ${estado === 'grabando' ? 'grabando' : ''}`}
-                onClick={estado === 'grabando' ? pausar : estado === 'pausado' ? reanudar : iniciar}
-                aria-label={
-                  estado === 'grabando' ? 'Pausar' : estado === 'pausado' ? 'Reanudar' : 'Empezar a grabar'
-                }
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {estado === 'grabando' ? (
-                    <path d="M9 6v12M15 6v12" />
-                  ) : (
-                    <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />
-                  )}
-                </svg>
-              </button>
-              <div className="grabadora-info">
-                <p className="transcribir-tiempo" aria-live="polite">
-                  {duracion(segundos)}
-                </p>
-                <p className="consulta-estado">
-                  {
-                    {
-                      inactivo: 'Presiona el micrófono para comenzar',
-                      grabando: 'Grabando… presiona para pausar',
-                      pausado: 'En pausa — presiona para continuar',
-                      terminado: 'Grabación finalizada',
-                    }[estado]
-                  }
-                </p>
-              </div>
-            </div>
-
-            {activo && (
-              <button type="button" className="boton-registro consulta-finalizar" onClick={finalizar}>
-                Detener grabación
-              </button>
-            )}
-            {estado === 'terminado' && (
-              <>
-                {audioUrl && <audio controls src={audioUrl} />}
-                <div className="grabadora-acciones">
-                  <button type="button" className="boton-volver" onClick={nuevaConsulta}>
-                    Nueva consulta
-                  </button>
-                  <button
-                    type="button"
-                    className="boton-registro"
-                    onClick={finalizarConsulta}
-                    disabled={descargando || recursos.cargando}
-                  >
-                    {descargando ? 'Generando Word…' : recursos.cargando ? 'Preparando…' : 'Finalizar consulta'}
-                  </button>
-                </div>
-              </>
-            )}
-            {!Reconocimiento && (
-              <p className="consulta-aviso">
-                Tu navegador no transcribe en vivo. Usa Chrome o Edge, o escribe la nota a mano.
-              </p>
-            )}
-          </section>
-
-          <section className="registro-tarjeta">
-            <h2 className="perfil-subtitulo">Escalas clínicas</h2>
-            <SelectorEscala alAgregar={agregarTabla} />
-          </section>
         </div>
 
-        <section className="registro-tarjeta consulta-transcripcion">
+        <div className="control-motivo">
+          <label className="campo">
+            <span className="campo-etiqueta">Motivo de consulta</span>
+            <select value={motivoLista} onChange={(e) => setMotivoLista(e.target.value)}>
+              <option value="">Selecciona el motivo…</option>
+              {MOTIVOS_CONSULTA.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          {motivoLista === 'Otro' && (
+            <label className="campo">
+              <span className="sr-only">Especifica el motivo</span>
+              <input
+                type="text"
+                value={motivoOtro}
+                onChange={(e) => setMotivoOtro(e.target.value)}
+                placeholder="Especifica el motivo"
+                maxLength={120}
+                autoFocus
+              />
+            </label>
+          )}
+        </div>
+
+        <div className="control-acciones">
+          {estado === 'terminado' && !porTranscribir && (
+            <button type="button" className="boton-volver" onClick={nuevaConsulta}>
+              Nueva consulta
+            </button>
+          )}
+          {porTranscribir && (
+            <button
+              type="button"
+              className="boton-registro"
+              onClick={() => realizarTranscripcion()}
+              disabled={transcribiendo || segundos === 0}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />
+              </svg>
+              {transcribiendo ? 'Transcribiendo…' : 'Realizar transcripción'}
+            </button>
+          )}
+          <button
+            type="button"
+            className={porTranscribir ? 'boton-volver' : 'boton-registro'}
+            onClick={abrirFinalizar}
+            disabled={vacio || transcribiendo}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 15l2 2 4-4" />
+            </svg>
+            Finalizar informe
+          </button>
+        </div>
+
+        {uso && (
+          <div className="consulta-minutos control-extra" aria-live="polite">
+            <p>
+              <strong>{minutosUsados(uso.segundosUsados)} min</strong> usados
+              {uso.periodo === 'mes' ? ' este mes' : ''}
+              {uso.segundosRestantes === null ? (
+                <span> · Sin límite de minutos</span>
+              ) : (
+                <span>
+                  {' '}
+                  · quedan <strong>{minutosRestantes(uso.segundosRestantes)} min</strong> de{' '}
+                  {minutosRestantes(uso.segundosIncluidos ?? 0)}
+                </span>
+              )}
+              {porTranscribir && segundos > 0 && <span> · esta grabación: {duracion(segundos)}</span>}
+            </p>
+            {uso.segundosIncluidos !== null && (
+              <div className="minutos-barra" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${Math.min(100, ((uso.segundosUsados + (porTranscribir ? segundos : 0)) / Math.max(1, uso.segundosIncluidos)) * 100)}%`,
+                  }}
+                />
+              </div>
+            )}
+          </div>
+        )}
+        {estado === 'terminado' && audioUrl && <audio className="control-extra" controls src={audioUrl} />}
+        {!Reconocimiento && (
+          <p className="consulta-aviso control-extra">
+            Tu navegador no transcribe en vivo. Usa Chrome o Edge, o escribe la nota a mano.
+          </p>
+        )}
+      </section>
+
+      <div className="consulta-grid">
+        <section className="registro-tarjeta consulta-transcripcion" aria-labelledby="informe-titulo">
           <div className="consulta-barra">
-            <h2 className="perfil-subtitulo">Informe</h2>
+            <h2 id="informe-titulo" className="perfil-subtitulo">
+              Informe
+            </h2>
             <span className="consulta-palabras">
               {palabras} {palabras === 1 ? 'palabra' : 'palabras'}
             </span>
-            <button
-              type="button"
-              className="consulta-copiar"
-              onClick={copiar}
-              disabled={!texto.trim() && tablas.length === 0}
-            >
+            <button type="button" className="consulta-copiar" onClick={copiar} disabled={vacio}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {copiado ? (
-                  <path d="m5 12 5 5L20 7" />
-                ) : (
-                  <path d="M9 9h10v12H9zM5 15H4V3h12v1" />
-                )}
+                {copiado ? <path d="m5 12 5 5L20 7" /> : <path d="M9 9h10v12H9zM5 15H4V3h12v1" />}
               </svg>
               {copiado ? 'Copiado' : 'Copiar texto'}
             </button>
           </div>
 
-          <div className={`consulta-cuerpo ${tablas.length === 0 ? 'sin-tablas' : ''}`}>
-            <label className="sr-only" htmlFor="transcripcion">
-              Transcripción editable
-            </label>
-            <textarea
-              id="transcripcion"
-              className="consulta-texto"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              placeholder={
-                !Reconocimiento
-                  ? 'Escribe aquí la nota de la consulta.'
-                  : estado === 'terminado'
-                    ? 'No se alcanzó a transcribir texto de la grabación. Puedes escribir aquí la nota de la consulta.'
-                    : 'Aquí aparecerá la transcripción mientras grabas. Puedes editar el texto en cualquier momento.'
-              }
-            />
-            {parcial && (
-              <p className="consulta-parcial" aria-live="polite">
-                {parcial}
+          <div className="consulta-cuerpo">
+            {motivo && (
+              <p className="informe-motivo">
+                <span>Motivo de consulta</span>
+                {motivo}
               </p>
             )}
+
+            <div className="informe-seccion">
+              <label className="informe-seccion-titulo" htmlFor="transcripcion">
+                Transcripción
+              </label>
+              <textarea
+                id="transcripcion"
+                className="consulta-texto"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                placeholder={
+                  !Reconocimiento
+                    ? 'Escribe aquí la nota de la consulta.'
+                    : porTranscribir
+                      ? 'Grabando… El texto aparecerá aquí cuando presiones «Realizar transcripción».'
+                      : 'Presiona el micrófono para dictar. Al terminar, presiona «Realizar transcripción» y el texto aparecerá aquí. Podrás editarlo.'
+                }
+              />
+            </div>
 
             {tablas.length > 0 ? (
               <div className="informe-tablas">
@@ -541,60 +571,34 @@ export default function Consulta() {
               </div>
             ) : (
               <p className="consulta-pista">
-                Elige una escala clínica en el panel izquierdo: se agregará aquí como tabla y podrás responderla
+                Elige una escala en el panel «Escalas clínicas»: se agregará aquí como tabla y podrás responderla
                 directamente.
               </p>
             )}
-
-            <div className="consulta-finalizar-informe">
-              <button
-                type="button"
-                className="boton-registro"
-                onClick={abrirFinalizar}
-                disabled={!texto.trim() && tablas.length === 0}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 15l2 2 4-4" />
-                </svg>
-                Finalizar informe
-              </button>
-              <span>Genera el informe en PDF o Word con los datos del paciente.</span>
-            </div>
           </div>
         </section>
+
+        <aside className="registro-tarjeta consulta-escalas" aria-labelledby="escalas-titulo">
+          <h2 id="escalas-titulo" className="perfil-subtitulo">
+            Escalas clínicas
+          </h2>
+          <SelectorEscala alAgregar={agregarTabla} />
+        </aside>
       </div>
 
-      {pidiendoPaciente && (
-        <DatosPaciente
-          abierto
-          inicial={ficha}
-          alGuardar={(nueva) => {
-            setFicha(nueva)
-            setPidiendoPaciente(false)
-          }}
-          alCerrar={() => setPidiendoPaciente(false)}
-        />
-      )}
-
-      {ficha && (
-        <FinalizarInforme
-          key={idConsulta}
-          abierto={finalizando}
-          alCerrar={() => setFinalizando(false)}
-          alEditarPaciente={() => {
-            setFinalizando(false)
-            setPidiendoPaciente(true)
-          }}
-          perfil={perfil}
-          lugar={lugar}
-          recursos={recursos}
-          ficha={ficha}
-          texto={texto}
-          tablas={tablas}
-          folio={folio}
-          alDescargar={(datos) => void guardarEnHistorial(datos)}
-        />
-      )}
+      <FinalizarInforme
+        key={idConsulta}
+        abierto={finalizando}
+        alCerrar={() => setFinalizando(false)}
+        perfil={perfil}
+        lugar={lugar}
+        recursos={recursos}
+        motivo={motivo}
+        secciones={secciones}
+        transcripcion={texto}
+        tablas={tablas}
+        folio={folio}
+      />
     </div>
   )
 }

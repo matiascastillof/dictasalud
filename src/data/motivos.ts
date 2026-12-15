@@ -15,5 +15,3 @@ export const MOTIVOS_CONSULTA = [
   'Interconsulta o derivación',
   'Otro',
 ] as const
-
-export const SIN_ALERGIAS = 'Sin alergias conocidas'

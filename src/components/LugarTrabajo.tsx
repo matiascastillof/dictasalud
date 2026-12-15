@@ -16,13 +16,14 @@ export type Lugar =
 type Props = {
   regionInicial: string
   comunaInicial: string
-  valor: Lugar | null
-  alCambiar: (lugar: Lugar | null) => void
+  /** Se llama al elegir un centro de la lista o escribir una consulta particular. */
+  alElegir: (lugar: Lugar) => void
 }
 
 const POR_PAGINA = 30
 
-export default function LugarTrabajo({ regionInicial, comunaInicial, valor, alCambiar }: Props) {
+/** Buscador de centros de salud para agregar un lugar de trabajo. */
+export default function LugarTrabajo({ regionInicial, comunaInicial, alElegir }: Props) {
   const [region, setRegion] = useState(regionInicial)
   const [comuna, setComuna] = useState(comunaInicial)
   const [categoria, setCategoria] = useState<Categoria | ''>('')
@@ -64,31 +65,13 @@ export default function LugarTrabajo({ regionInicial, comunaInicial, valor, alCa
     )
   }, [centros, comunaValida, categoria, busqueda])
 
-  if (valor) {
-    return (
-      <div className="lugar-elegido">
-        <div>
-          <strong>{valor.tipo === 'centro' ? valor.centro.nombre : valor.nombre}</strong>
-          <span>
-            {valor.tipo === 'centro'
-              ? `${valor.centro.tipo} · ${valor.centro.comuna}`
-              : `Consulta particular · ${valor.region}`}
-          </span>
-        </div>
-        <button type="button" className="editar" onClick={() => alCambiar(null)}>
-          Cambiar
-        </button>
-      </div>
-    )
-  }
-
   if (modoParticular) {
     return (
       <form
         className="lugar-particular"
         onSubmit={(e) => {
           e.preventDefault()
-          if (particular.trim()) alCambiar({ tipo: 'particular', region, nombre: particular.trim() })
+          if (particular.trim()) alElegir({ tipo: 'particular', region, nombre: particular.trim() })
         }}
       >
         <label className="campo">
@@ -105,7 +88,7 @@ export default function LugarTrabajo({ regionInicial, comunaInicial, valor, alCa
             Volver a la lista
           </button>
           <button type="submit" className="boton-registro" disabled={!particular.trim()}>
-            Usar este lugar
+            Agregar este lugar
           </button>
         </div>
       </form>
@@ -188,7 +171,7 @@ export default function LugarTrabajo({ regionInicial, comunaInicial, valor, alCa
         <ul className="lugar-lista">
           {filtrados.slice(0, limite).map((c) => (
             <li key={c.id}>
-              <button type="button" onClick={() => alCambiar({ tipo: 'centro', region, centro: c })}>
+              <button type="button" onClick={() => alElegir({ tipo: 'centro', region, centro: c })}>
                 <strong>{c.nombre}</strong>
                 <span>
                   {c.tipo} · {c.comuna}

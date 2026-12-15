@@ -1,54 +1,52 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PLANES } from '../data/planes'
 import '../css/Inicio.css'
 import { solicitarDemo } from '../services/demo'
+import { ESCALAS, formatearTotal } from '../data/escalas'
 
-type Hablante = 'Médico' | 'Paciente'
-type Linea = { quien: Hablante; texto: string }
+type Seccion = { titulo: string; texto: string }
 
-// Conversación de ejemplo para la demo. Los términos entre [[ ]] se resaltan
-// como vocabulario clínico reconocido.
-const CONSULTA: Linea[] = [
-  { quien: 'Médico', texto: '¿Qué la trae hoy por la consulta?' },
+// Nota clínica de ejemplo que se "transcribe" desde el audio. Los términos entre [[ ]]
+// se resaltan en la demo.
+const NOTA_CLINICA: Seccion[] = [
   {
-    quien: 'Paciente',
-    texto: 'Hace tres días tengo dolor en el pecho cuando subo escaleras, y me falta el aire.',
-  },
-  {
-    quien: 'Médico',
-    texto: '¿Toma algún medicamento? Veo que tiene antecedente de [[hipertensión arterial]].',
-  },
-  { quien: 'Paciente', texto: 'Sí, [[losartán 50 mg]] una vez al día.' },
-  {
-    quien: 'Médico',
+    titulo: 'Motivo de consulta',
     texto:
-      'Presión [[145/92 mmHg]], frecuencia cardíaca [[88 lpm]]. Solicitaremos un [[electrocardiograma]] y [[troponinas]].',
+      'Paciente de [[72 años]], sexo femenino, llega a la consulta por [[dolor torácico]] opresivo de 2 días de evolución, intensidad [[EVA 6/10]], asociado a [[palpitaciones]] y disnea de esfuerzo.',
+  },
+  {
+    titulo: 'Antecedentes',
+    texto:
+      '[[Hipertensión arterial]] y [[diabetes mellitus tipo 2]], en tratamiento con [[losartán 50 mg]] c/24 h y [[metformina 850 mg]] c/12 h.',
+  },
+  {
+    titulo: 'Examen físico',
+    texto: 'PA [[150/90 mmHg]], FC [[112 lpm]] irregular, SatO₂ 95 %. ECG con [[fibrilación auricular]] de respuesta rápida.',
   },
 ]
 
-const NOTA = [
-  {
-    letra: 'S',
-    titulo: 'Subjetivo',
-    texto: 'Dolor torácico de esfuerzo de 3 días de evolución, asociado a disnea.',
-  },
-  {
-    letra: 'O',
-    titulo: 'Objetivo',
-    texto: 'PA 145/92 mmHg · FC 88 lpm. Antecedente de HTA en tratamiento.',
-  },
-  {
-    letra: 'A',
-    titulo: 'Evaluación',
-    texto: 'Angina de esfuerzo a descartar.',
-    codigo: 'CIE-10 I20.9',
-  },
-  {
-    letra: 'P',
-    titulo: 'Plan',
-    texto: 'ECG y troponinas. Mantener losartán 50 mg c/24 h. Control con resultados.',
-  },
-]
+// Escala del proyecto que se completa a partir de la nota (la misma que usa la consulta).
+const ESCALA_DEMO = ESCALAS.find((e) => e.id === 'cha2ds2vasc')!
+const RESPUESTAS_DEMO: Record<string, number> = { icc: 0, hta: 1, edad: 1, dm: 1, acv: 0, vascular: 0, sexo: 1 }
+// Nombres abreviados para que la tabla quepa en la demo.
+const NOMBRES_CORTOS: Record<string, string> = {
+  icc: 'Insuficiencia cardíaca',
+  acv: 'ACV / AIT previo',
+  vascular: 'Enfermedad vascular',
+}
+const FILAS_DEMO = ESCALA_DEMO.items.map((item) => {
+  const opcion = item.opciones.find((o) => o.puntos === RESPUESTAS_DEMO[item.id]) ?? item.opciones[0]
+  return { id: item.id, nombre: NOMBRES_CORTOS[item.id] ?? item.nombre, respuesta: opcion.texto, puntos: opcion.puntos }
+})
+const TOTAL_DEMO = FILAS_DEMO.reduce((n, f) => n + f.puntos, 0)
+const RESULTADO_DEMO = ESCALA_DEMO.interpretar(TOTAL_DEMO, RESPUESTAS_DEMO)
+
+// Alturas fijas de la forma de onda del audio (0 a 1).
+const ONDA = Array.from({ length: 48 }, (_, i) => 0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.45)))
+const DURACION_AUDIO = 204 // segundos (03:24)
+
+const reloj = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 const ANIO = new Date().getFullYear()
 
@@ -85,9 +83,10 @@ function DemoTranscripcion() {
   const reducido =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const total = CONSULTA.reduce((n, l) => n + textoPlano(l.texto).length, 0)
+  const total = NOTA_CLINICA.reduce((n, l) => n + textoPlano(l.texto).length, 0)
   const [chars, setChars] = useState(reducido ? total : 0)
   const terminado = chars >= total
+  const progreso = Math.min(1, chars / total)
 
   useEffect(() => {
     if (reducido) return
@@ -99,56 +98,84 @@ function DemoTranscripcion() {
     return () => clearTimeout(t)
   }, [chars, terminado, reducido])
 
-  const lineas = CONSULTA.map((l, i) => {
+  const secciones = NOTA_CLINICA.map((l, i) => {
     const largo = textoPlano(l.texto).length
-    const previo = CONSULTA.slice(0, i).reduce((n, x) => n + textoPlano(x.texto).length, 0)
+    const previo = NOTA_CLINICA.slice(0, i).reduce((n, x) => n + textoPlano(x.texto).length, 0)
     const visibles = Math.max(0, Math.min(largo, chars - previo))
     return { ...l, visibles, largo }
   }).filter((l) => l.visibles > 0)
 
-  const progresoNota = terminado ? NOTA.length : Math.floor((chars / total) * NOTA.length)
+  // Las filas de la escala se completan a medida que avanza la transcripción.
+  const filasListas = terminado ? FILAS_DEMO.length : Math.floor(Math.max(0, progreso - 0.3) / 0.65 * FILAS_DEMO.length)
 
   return (
-    <div className="demo" aria-label="Demostración de transcripción de una consulta médica">
+    <div className="demo" aria-label="Demostración: transcripción de un audio de consulta a una nota clínica">
       <div className="demo-barra">
-        <span className={`grabando ${terminado ? 'pausa' : ''}`}>
-          <span className="punto" /> {terminado ? 'Nota generada' : 'Escuchando consulta'}
+        <span className={`demo-play ${terminado ? 'pausa' : ''}`} aria-hidden="true">
+          <svg viewBox="0 0 24 24">{terminado ? <path d="M8 5v14l11-7z" /> : <path d="M8 5h3v14H8zM13 5h3v14h-3z" />}</svg>
         </span>
-        <div className={`onda ${terminado ? 'quieta' : ''}`} aria-hidden="true">
-          {Array.from({ length: 22 }).map((_, i) => (
-            <span key={i} style={{ animationDelay: `${(i % 7) * 0.11}s` }} />
-          ))}
+        <div className="demo-audio">
+          <div className="demo-audio-info">
+            <strong>consulta-dolor-toracico.m4a</strong>
+            <span className={`grabando ${terminado ? 'pausa' : ''}`}>
+              <span className="punto" /> {terminado ? 'Transcripción completa' : 'Transcribiendo audio…'}
+            </span>
+          </div>
+          <div className="demo-onda" aria-hidden="true">
+            {ONDA.map((h, i) => (
+              <span key={i} className={i / ONDA.length < progreso ? 'sonado' : ''} style={{ height: `${h * 100}%` }} />
+            ))}
+          </div>
         </div>
+        <span className="demo-tiempo">
+          {reloj(progreso * DURACION_AUDIO)} / {reloj(DURACION_AUDIO)}
+        </span>
       </div>
 
       <div className="demo-cuerpo">
         <div className="transcripcion">
-          <p className="etiqueta">Transcripción en vivo</p>
-          {lineas.map((l, i) => (
-            <p key={i} className={`linea ${l.quien === 'Médico' ? 'medico' : 'paciente'}`}>
-              <strong>{l.quien}</strong>
-              <span>
+          <p className="etiqueta">Nota clínica</p>
+          {secciones.map((l, i) => (
+            <div key={i} className="nota-seccion">
+              <strong>{l.titulo}</strong>
+              <p>
                 <Resaltado texto={l.texto} hasta={l.visibles} />
                 {l.visibles < l.largo && <span className="cursor" />}
-              </span>
-            </p>
+              </p>
+            </div>
           ))}
         </div>
 
         <div className="nota">
-          <p className="etiqueta">Nota clínica · SOAP</p>
-          {NOTA.map((n, i) => (
-            <div key={n.letra} className={`soap ${i < progresoNota ? 'lista' : ''}`}>
-              <span className="soap-letra">{n.letra}</span>
-              <div>
-                <p className="soap-titulo">
-                  {n.titulo}
-                  {n.codigo && <span className="codigo">{n.codigo}</span>}
-                </p>
-                <p className="soap-texto">{n.texto}</p>
-              </div>
-            </div>
-          ))}
+          <p className="etiqueta">Escala clínica</p>
+          <table className="demo-escala">
+            <caption>{ESCALA_DEMO.nombre}</caption>
+            <thead>
+              <tr>
+                <th>Parámetro</th>
+                <th>Respuesta</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FILAS_DEMO.map((f, i) => (
+                <tr key={f.id} className={i < filasListas ? 'lista' : ''}>
+                  <td>{f.nombre}</td>
+                  <td>{i < filasListas ? f.respuesta : '—'}</td>
+                  <td>{i < filasListas ? f.puntos : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot className={terminado ? 'lista' : ''}>
+              <tr>
+                <th colSpan={2}>Total</th>
+                <th>{terminado ? formatearTotal(ESCALA_DEMO, TOTAL_DEMO) : '…'}</th>
+              </tr>
+            </tfoot>
+          </table>
+          <p className={`demo-resultado ${RESULTADO_DEMO.nivel} ${terminado ? 'lista' : ''}`}>
+            {RESULTADO_DEMO.texto}
+          </p>
         </div>
       </div>
     </div>
@@ -158,51 +185,51 @@ function DemoTranscripcion() {
 const PASOS = [
   {
     n: '01',
-    titulo: 'Graba o importa una nota de voz de la consulta',
-    texto: 'Desde el computador o el celular. Dictasalud separa la voz del profesional y la del paciente.',
+    titulo: 'Graba la consulta y ahorra horas en el texto',
+    texto: 'Presiona el micrófono desde el computador o el celular y la transcripción aparece mientras hablas. Puedes pausar, retomar y corregir el texto en cualquier momento.',
   },
   {
     n: '02',
-    titulo: 'Transcribe con lenguaje clínico de manera inmediata',
-    texto: 'Reconoce fármacos, dosis, signos vitales, abreviaturas y diagnósticos en español.',
+    titulo: 'Elige el motivo y agrega escalas clínicas',
+    texto: 'Selecciona el motivo de consulta y completa escalas como Glasgow, PHQ-9 o CHA₂DS₂-VASc: el puntaje y su interpretación se calculan solos.',
   },
   {
     n: '03',
-    titulo: 'Revisa, edita y firma el informe generado',
-    texto: 'Recibes una nota estructurada lista para editar y copiar a tu ficha clínica.',
+    titulo: 'Descarga el informe listo para entregar',
+    texto: 'Genera el informe en PDF o Word con el logo de tu lugar de trabajo, o cópialo con un clic a tu ficha clínica.',
   },
 ]
 
 const FUNCIONES = [
   {
     icono: 'M12 3v10m0 0a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v4a3 3 0 0 0 3 3Zm-6-3a6 6 0 0 0 12 0M12 16v5m-3 0h6',
-    titulo: 'Vocabulario médico',
-    texto: 'Entrenado con terminología clínica: principios activos, posologías, procedimientos y abreviaturas de uso habitual.',
+    titulo: 'Dicta y transcribe',
+    texto: 'Dicta tu nota, pausa y retoma cuando quieras. Al terminar, presiona «Realizar transcripción» y corrige el texto si hace falta.',
   },
   {
     icono: 'M8 4h8l3 3v13H5V4h3Zm0 6h8m-8 4h8m-8 4h5',
-    titulo: 'Notas estructuradas',
-    texto: 'Formato SOAP, anamnesis, epicrisis o la plantilla de tu especialidad, generadas a partir de la conversación.',
+    titulo: 'Informe en PDF o Word',
+    texto: 'Un informe ordenado con motivo de consulta, transcripción y escalas, con el logo de tu lugar de trabajo y tu firma digital.',
   },
   {
     icono: 'M4 7h16M4 12h10M4 17h6m9-4 2 2-4 4-2-2 4-4Z',
-    titulo: 'Adaptabilidad con todo tipo de idioma',
-    texto: 'Nuestro modelo puede transcribir consultas en español, inglés o cualquier tipo de idioma, sin perder precisión.',
+    titulo: 'Escalas clínicas integradas',
+    texto: 'Glasgow, PHQ-9, CHA₂DS₂-VASc, Barthel y más: respondes en pantalla y el puntaje con su interpretación se calcula solo.',
   },
   {
     icono: 'M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4',
     titulo: 'Privacidad del paciente',
-    texto: 'Cifrado en tránsito y en reposo, control de acceso por profesional y eliminación del audio tras generar la nota.',
+    texto: 'No pedimos datos personales del paciente y la grabación no se guarda en nuestros servidores: queda solo en tu navegador.',
   },
   {
     icono: 'M7 8h10M7 12h6m-9 8 3-3h11a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14Z',
-    titulo: 'Diarización de hablantes',
-    texto: 'Distingue quién habla para que los síntomas del paciente no se confundan con las indicaciones médicas.',
+    titulo: 'Tus lugares de trabajo',
+    texto: 'Guarda los centros donde atiendes y elige en cuál estás: el informe sale con el nombre y el logo de ese lugar.',
   },
   {
     icono: 'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-    titulo: 'Menos tiempo decifrando la nota',
-    texto: 'Mira a tu paciente mientras hablas. La documentación se escribe sola y tú solo la revisas.',
+    titulo: 'Menos tiempo escribiendo',
+    texto: 'Mira a tu paciente mientras hablas: el texto se va escribiendo y tú solo lo revisas y corriges.',
   },
 ]
 
@@ -219,70 +246,30 @@ const ESPECIALIDADES = [
   'Urgencias',
 ]
 
-type Plan = {
-  nombre: string
-  precio: string
-  descripcion: string
-  beneficios: string[]
-  destacado?: string
-}
-
-const PLANES: Plan[] = [
-  {
-    nombre: '30 minutos',
-    precio: '$4.990 CLP',
-    descripcion: 'Ideal para probar Dictasalud o para atenciones puntuales.',
-    beneficios: [
-      'Transcripción en vivo con idioma médico',
-      'Informe en PDF o Word con los datos',
-      'Escalas clínicas integradas',
-      'Firmas digitales para cirujanos y odontologos',
-      'Solo 30 minutos de transcripción'
-    ],
-  },
-  {
-    nombre: '1 hora',
-    precio: '$8.990 CLP',
-    descripcion: 'Para varias consultas, ahorrando un 10% frente a dos planes de 30 minutos.',
-    beneficios: [
-      'Transcripción en vivo con idioma médico',
-      'Informe en PDF o Word con los datos',
-      'Escalas clínicas integradas',
-      'Firmas digitales para cirujanos y odontologos',
-      'Solo 60 minutos de transcripción'
-    ],
-  },
-  {
-    nombre: 'Mensual',
-    precio: '$14.990 CLP',
-    descripcion: 'Para tu práctica diaria: documenta todas tus consultas del mes sin contar minutos.',
-    beneficios: [
-      'Transcripción en vivo con idioma médico',
-      'Informe en PDF o Word con los datos',
-      'Escalas clínicas integradas',
-      'Firmas digitales para cirujanos y odontologos',
-      'Transcripciones ilimitadas'
-    ],
-    destacado: 'Más conveniente',
-  },
-]
-
 const PREGUNTAS = [
   {
-    p: '¿Qué tan preciso es con términos médicos?',
-    r: 'Dictasalud está optimizado para el español clínico: reconoce nombres de fármacos, dosis, unidades y abreviaturas. Siempre puedes corregir la transcripción antes de guardar la nota.',
+    p: '¿Se graba al paciente?',
+    r: 'No. Dictasalud no graba la consulta. Tú dictas la nota con tus propias palabras al terminar la transcripción, como lo harías con una grabadora de voz. La conversación con el paciente no queda registrada.',
   },
   {
-    p: '¿Qué pasa con el audio de mis pacientes?',
-    r: 'El audio se procesa cifrado y se elimina una vez generada la nota. Solo el profesional que atendió tiene acceso al registro.',
+    p: '¿Qué tan preciso es con términos médicos?',
+    r: 'Usa reconocimiento de voz general en español, no un transcriptor especializado en medicina. Entiende bien el lenguaje habitual, pero puede equivocarse con nombres de fármacos, dosis o siglas. Por eso el texto siempre es editable: revísalo y corrígelo antes de descargar el informe. Dictar pausado y pronunciar con claridad las dosis ayuda mucho.',
+  },
+  {
+    p: '¿Qué pasa con el audio de mi dictado?',
+    r: 'Se usa solo para convertirlo en texto. Dictasalud no guarda el audio ni la transcripción en sus servidores, y se descarta al iniciar otro dictado o cerrar la página.',
+  },
+  {
+    p: '¿Dictasalud guarda datos de mis pacientes?',
+    r: 'No guardamos fichas medicas de los pacientes. El informe se genera en tu navegador y lo descargas en PDF o Word: la información queda en tu documento y en el sistema que uses en tu lugar de trabajo.',
   },
   {
     p: '¿Funciona con mi ficha clínica?',
-    r: 'Puedes copiar la nota con un clic en cualquier sistema. Estamos trabajando en integraciones directas con fichas electrónicas.',
+    r: 'Sí, de forma sencilla: copias la nota con un clic y la pegas en cualquier sistema de ficha electrónica, o adjuntas el informe descargado.',
   },
   {
     p: '¿Reemplaza mi criterio clínico?',
-    r: 'No. Dictasalud documenta lo que se habló; las sugerencias de diagnóstico o código son solo propuestas que el profesional valida.',
+    r: 'No. Dictasalud ordena lo que dictas y calcula las escalas que respondes; la interpretación y las decisiones clínicas son siempre del profesional.',
   },
 ]
 
@@ -343,8 +330,8 @@ export default function Inicio() {
             <em>Dictasalud escribe la ficha.</em>
           </h1>
           <p className="bajada">
-            Convierte la conversación de tu consulta en una nota clínica estructurada, con terminología
-            médica precisa, en segundos.
+            Dicta tu nota, obtén la transcripción al terminar, agrega escalas clínicas y descarga un informe en PDF
+            o Word listo para entregar.
           </p>
           <div className="acciones">
             <a className="boton" href="#contacto">
@@ -355,8 +342,8 @@ export default function Inicio() {
             </a>
           </div>
           <ul className="garantias">
-            <li>Español clínico</li>
-            <li>Datos cifrados</li>
+            <li>En español</li>
+            <li>Conexión cifrada</li>
             <li>Sin instalar nada</li>
           </ul>
         </div>
@@ -373,8 +360,8 @@ export default function Inicio() {
           <span>para tener la nota lista tras la consulta*</span>
         </div>
         <div>
-          <strong>+10</strong>
-          <span>especialidades con plantillas propias</span>
+          <strong>13</strong>
+          <span>escalas clínicas integradas</span>
         </div>
       </section>
 
@@ -443,16 +430,17 @@ export default function Inicio() {
         <p className="sobretitulo">Planes</p>
         <h2>Elige el plan que se ajusta a tu consulta</h2>
         <p className="planes-bajada">
-          Paga solo por lo que usas o documenta sin límites todo el mes. Todos los planes incluyen tus datos
-          cifrados y acceso desde cualquier navegador, sin instalar nada.
+          Paga solo por lo que usas o documenta sin límites todo el mes. Todos los planes incluyen conexión
+          cifrada y acceso desde el navegador, sin instalar nada.
         </p>
         <div className="planes-lista">
           {PLANES.map((plan) => (
-            <article key={plan.nombre} className={`plan ${plan.destacado ? 'destacado' : ''}`}>
+            <article key={plan.id} className={`plan ${plan.destacado ? 'destacado' : ''}`}>
               {plan.destacado && <span className="plan-etiqueta">{plan.destacado}</span>}
               <h3>{plan.nombre}</h3>
               <p className="plan-precio">
                 <strong>{plan.precio}</strong>
+                <span>{plan.periodo}</span>
               </p>
               <p className="plan-descripcion">{plan.descripcion}</p>
               <ul className="plan-beneficios">
@@ -460,7 +448,10 @@ export default function Inicio() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              <Link className={`boton ${plan.destacado ? '' : 'boton-secundario'}`} to="/registro">
+              <Link
+                className={`boton ${plan.destacado ? '' : 'boton-secundario'}`}
+                to={`/registro?plan=${plan.id}`}
+              >
                 Elegir plan
               </Link>
             </article>

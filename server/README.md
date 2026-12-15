@@ -3,7 +3,7 @@
 API en Node.js que corre en el EC2, detrás de Nginx en `https://dictasalud.com/api`.
 
 - Valida el **token de Cognito** que envía la web y usa su `sub` como id del profesional.
-- Guarda perfiles, pacientes e informes en **RDS (PostgreSQL)**.
+- Guarda los perfiles de los profesionales en **RDS (PostgreSQL)**.
 - Guarda las firmas en un bucket **S3** privado.
 - No tiene contraseñas ni claves en archivos: usa el **rol de IAM** del EC2 y **Secrets Manager**.
 
@@ -13,9 +13,11 @@ API en Node.js que corre en el EC2, detrás de Nginx en `https://dictasalud.com/
 | `GET /api/rut-disponible?rut=` | No | Indica si un RUT ya está registrado (máx. 20 por minuto por IP) |
 | `GET /api/perfil` | Sí | Ficha del profesional (404 si no la ha creado) |
 | `POST /api/perfil` | Sí | Crea la ficha |
-| `GET /api/pacientes/:rut` | Sí | Paciente con sus últimos 2 informes |
-| `POST /api/informes` | Sí | Guarda paciente + informe (si hay un tercero, borra el más antiguo) |
 | `GET/PUT/DELETE /api/firma` | Sí | Firma del profesional (PNG, JPG o WEBP, máx. 2 MB) |
+| `GET /api/lugares` | Sí | Lugares de trabajo guardados (uno marcado como actual) |
+| `POST /api/lugares` | Sí | Agrega un lugar `{ lugar }` y lo deja como actual (máx. 10) |
+| `PUT /api/lugares/:id/actual` | Sí | Elige en qué lugar está atendiendo |
+| `DELETE /api/lugares/:id` | Sí | Quita un lugar guardado |
 
 ## Instalación en el servidor (una sola vez)
 
@@ -28,6 +30,8 @@ cd ~/Dictamed && git pull
 # Contraseña del administrador, leída de Secrets Manager (ver la guía del chat)
 psql "host=dictasalud-db.cdimy8kqkqjd.us-east-2.rds.amazonaws.com dbname=dictasalud user=dictasalud_admin sslmode=require" -f server/sql/001_esquema.sql
 ```
+
+Luego ejecuta también los archivos siguientes de `server/sql/` en orden (`002_…`, `003_lugares_trabajo.sql`), con el mismo comando y su nombre después de `-f`.
 
 Si todavía no existe el usuario `dictasalud_app`, créalo antes (su contraseña va en el secreto `dictasalud/db-app`).
 

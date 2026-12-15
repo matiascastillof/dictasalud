@@ -14,7 +14,6 @@ const Restablecer = lazy(() => import('./page/Restablecer.tsx'))
 const AreaPrivada = lazy(() => import('./components/AreaPrivada.tsx'))
 const Perfil = lazy(() => import('./page/Perfil.tsx'))
 const Transcribir = lazy(() => import('./page/Transcribir.tsx'))
-const Historial = lazy(() => import('./page/Historial.tsx'))
 const Consulta = lazy(() => import('./page/Consulta.tsx'))
 const Lugar = lazy(() => import('./page/Lugar.tsx'))
 
@@ -44,7 +43,6 @@ function App() {
             <Route index element={<Navigate to="transcribir" replace />} />
             <Route path="transcribir" element={<Transcribir />} />
             <Route path="consulta" element={<Consulta />} />
-            <Route path="historial" element={<Historial />} />
             <Route path="perfil" element={<Perfil />} />
             <Route path="lugar" element={<Lugar />} />
           </Route>

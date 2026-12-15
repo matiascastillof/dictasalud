@@ -1,6 +1,7 @@
 import type { Lugar } from '../components/LugarTrabajo'
 
-// Una clave por usuario, para no compartir el lugar entre cuentas del mismo navegador.
+// Antes el lugar se guardaba solo en este navegador, una clave por usuario. Ahora se guarda
+// en la cuenta: esto solo se usa para pasar a la cuenta el lugar que quedó recordado aquí.
 const claveLugar = (idUsuario: string) => `dictamed-lugar-trabajo:${idUsuario}`
 
 const CATEGORIAS_CENTRO = ['aps', 'urgencia', 'hospital', 'privado', 'especialidad', 'otro']
@@ -8,7 +9,7 @@ const CATEGORIAS_CENTRO = ['aps', 'urgencia', 'hospital', 'privado', 'especialid
 const esTexto = (v: unknown): v is string => typeof v === 'string'
 
 /** Comprueba que lo guardado en localStorage tenga la forma de un Lugar. */
-function esLugar(v: unknown): v is Lugar {
+export function esLugar(v: unknown): v is Lugar {
   if (typeof v !== 'object' || v === null) return false
   const l = v as Record<string, unknown>
   if (!esTexto(l.region)) return false
@@ -27,7 +28,8 @@ function esLugar(v: unknown): v is Lugar {
   )
 }
 
-export function leerLugar(idUsuario: string): Lugar | null {
+/** Lugar que quedó recordado en este navegador (versión anterior), o null. */
+export function leerLugarAntiguo(idUsuario: string): Lugar | null {
   try {
     const guardado = localStorage.getItem(claveLugar(idUsuario))
     if (!guardado) return null
@@ -38,16 +40,20 @@ export function leerLugar(idUsuario: string): Lugar | null {
   }
 }
 
-export function guardarLugar(idUsuario: string, lugar: Lugar | null) {
+export function borrarLugarAntiguo(idUsuario: string) {
   try {
-    if (lugar) localStorage.setItem(claveLugar(idUsuario), JSON.stringify(lugar))
-    else localStorage.removeItem(claveLugar(idUsuario))
+    localStorage.removeItem(claveLugar(idUsuario))
   } catch {
-    // Sin almacenamiento disponible: solo no se recuerda para la próxima vez.
+    // Sin almacenamiento disponible: no hay nada que borrar.
   }
 }
 
 /** Nombre corto del lugar para mostrar en el menú. */
 export function nombreLugar(lugar: Lugar): string {
   return lugar.tipo === 'centro' ? lugar.centro.nombre : lugar.nombre
+}
+
+/** Detalle del lugar: tipo y comuna del centro, o región de la consulta particular. */
+export function detalleLugar(lugar: Lugar): string {
+  return lugar.tipo === 'centro' ? `${lugar.centro.tipo} · ${lugar.centro.comuna}` : `Consulta particular · ${lugar.region}`
 }

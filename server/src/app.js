@@ -5,8 +5,9 @@ import { exigirSesion } from './auth.js';
 import { manejarErrores, ErrorHttp } from './errores.js';
 import { query } from './db.js';
 import { rutasPerfil, rutasPublicasPerfil } from './rutas/perfil.js';
-import { rutasPacientes } from './rutas/pacientes.js';
 import { rutasFirma } from './rutas/firma.js';
+import { rutasLugares } from './rutas/lugares.js';
+import { rutasUso } from './rutas/uso.js';
 
 const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.', codigo: 'demasiados' };
 
@@ -49,8 +50,9 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2 }) 
     }),
   );
   api.use(rutasPerfil());
-  api.use(rutasPacientes());
   api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
+  api.use(rutasLugares());
+  api.use(rutasUso());
 
   api.use((_req, _res, next) => next(new ErrorHttp(404, 'Ruta no encontrada.', 'no_encontrada')));
 

@@ -5,6 +5,8 @@ import { ErrorHttp } from '../errores.js';
 import { limpiarRut, rutValido } from '../rut.js';
 
 export const PROFESIONES = ['medico', 'odontologo', 'enfermero', 'tens'];
+// Mismos id que src/data/planes.ts de la web.
+export const PLANES = ['horas-5', 'horas-15', 'mensual'];
 
 const SOLO_NOMBRE = /^[\p{L}' -]+$/u;
 const nombre = (campo) =>
@@ -30,9 +32,10 @@ const esquemaFicha = z.object({
   especialidad: texto('Selecciona un área.', 120),
   region: texto('Selecciona una región.', 80),
   comuna: texto('Selecciona una comuna.', 80),
+  plan: z.enum(PLANES, { errorMap: () => ({ message: 'Selecciona un plan válido.' }) }).optional(),
 });
 
-const COLUMNAS = 'id, nombre, apellidos, rut, correo, profesion, especialidad, region, comuna, verificado, creado_en';
+const COLUMNAS = 'id, nombre, apellidos, rut, correo, profesion, especialidad, region, comuna, plan, verificado, creado_en';
 
 /** Rutas públicas (sin sesión). */
 export function rutasPublicasPerfil() {
@@ -63,10 +66,10 @@ export function rutasPerfil() {
     const f = esquemaFicha.parse(req.body ?? {});
     try {
       const { rows } = await query(
-        `insert into public.profesionales (id, nombre, apellidos, rut, correo, profesion, especialidad, region, comuna)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        `insert into public.profesionales (id, nombre, apellidos, rut, correo, profesion, especialidad, region, comuna, plan)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          returning ${COLUMNAS}`,
-        [req.usuario.id, f.nombre, f.apellidos, f.rut, req.usuario.email, f.profesion, f.especialidad, f.region, f.comuna],
+        [req.usuario.id, f.nombre, f.apellidos, f.rut, req.usuario.email, f.profesion, f.especialidad, f.region, f.comuna, f.plan ?? null],
       );
       res.status(201).json(rows[0]);
     } catch (err) {

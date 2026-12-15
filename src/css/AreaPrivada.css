@@ -199,8 +199,7 @@
 }
 
 .transcribir-opcion h2,
-.transcribir-listo h2,
-.historial-vacio h2 {
+.transcribir-listo h2 {
   margin: 16px 0 4px;
   font-size: 19px;
   color: var(--titulo);
@@ -298,47 +297,6 @@
   display: flex;
   gap: 12px;
   margin-top: 16px;
-}
-
-/* Mis transcripciones */
-.historial-buscar {
-  margin: 0;
-}
-
-.historial-vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 48px 24px;
-}
-
-.historial-vacio svg {
-  width: 48px;
-  height: 48px;
-  fill: none;
-  stroke: var(--primario);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.historial-vacio p {
-  margin: 0 0 24px;
-  color: var(--suave);
-}
-
-.historial-vacio .boton-registro {
-  flex: none;
-}
-
-.historial-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 /* Móvil: el menú lateral pasa a pestañas arriba */

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import '../css/Register.css'
 import '../css/AreaPrivada.css'
@@ -8,18 +8,15 @@ import { cerrarSesion } from '../services/auth'
 import { completarFichaPendiente, obtenerPerfil, type Perfil } from '../services/profesionales'
 import { PROFESIONES } from '../data/especialidades'
 import type { Lugar } from './LugarTrabajo'
-import { guardarLugar, leerLugar, nombreLugar } from '../utils/lugar'
+import { borrarLugarAntiguo, leerLugarAntiguo, nombreLugar } from '../utils/lugar'
+import { ErrorApi } from '../services/api'
+import { servicioLugares, traerLugarAntiguo, type LugarGuardado } from '../services/lugares'
 
 const SECCIONES = [
   {
     ruta: 'transcribir',
     texto: 'Nueva transcripción',
     icono: <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />,
-  },
-  {
-    ruta: 'historial',
-    texto: 'Mis transcripciones',
-    icono: <path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />,
   },
   {
     ruta: 'perfil',
@@ -60,12 +57,27 @@ export default function AreaPrivada() {
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [errorPerfil, setErrorPerfil] = useState(false)
   const [intento, setIntento] = useState(0)
-  const [lugar, setLugar] = useState<Lugar | null>(null)
+  const [lugares, setLugares] = useState<LugarGuardado[] | null>(null)
+  const [errorLugares, setErrorLugares] = useState<string | null>(null)
+  const lugar = lugares?.find((l) => l.actual)?.lugar ?? null
 
-  function elegirLugar(nuevo: Lugar | null) {
-    setLugar(nuevo)
-    if (perfil) guardarLugar(perfil.id, nuevo)
+  /** Guarda un cambio de lugares en la cuenta y muestra la lista que devuelve el servidor. */
+  async function cambiarLugares(accion: () => Promise<LugarGuardado[]>): Promise<boolean> {
+    setErrorLugares(null)
+    try {
+      setLugares(await accion())
+      return true
+    } catch (err) {
+      setErrorLugares(err instanceof ErrorApi ? err.message : 'No pudimos guardar el cambio. Inténtalo nuevamente.')
+      return false
+    }
   }
+
+  const idPerfil = perfil?.id
+  const servicio = useMemo(() => (idPerfil ? servicioLugares(idPerfil) : null), [idPerfil])
+  const agregarLugar = (nuevo: Lugar) => cambiarLugares(() => servicio!.agregar(nuevo))
+  const elegirLugar = (id: string) => cambiarLugares(() => servicio!.elegir(id))
+  const quitarLugar = (id: string) => cambiarLugares(() => servicio!.quitar(id))
 
   useEffect(() => {
     if (cargando) return
@@ -82,7 +94,6 @@ export default function AreaPrivada() {
           const creado = await completarFichaPendiente(usuario.email).catch(() => null)
           if (!activo) return
           if (creado) {
-            setLugar(leerLugar(creado.id))
             setPerfil(creado)
             navigate('/app/perfil?bienvenida=1', { replace: true })
           } else {
@@ -91,7 +102,6 @@ export default function AreaPrivada() {
           }
           return
         }
-        setLugar(leerLugar(p.id))
         setPerfil(p)
       })
       .catch(() => {
@@ -103,14 +113,42 @@ export default function AreaPrivada() {
     }
   }, [usuario, cargando, invalido, navigate, intento])
 
-  // Si se cambia el lugar en otra pestaña, se actualiza también en esta.
-  const idPerfil = perfil?.id
+  // Lugares de trabajo guardados en la cuenta: se mantienen al cerrar sesión y en otros equipos.
   useEffect(() => {
-    if (!idPerfil) return
-    const alCambiarOtraPestana = () => setLugar(leerLugar(idPerfil))
-    window.addEventListener('storage', alCambiarOtraPestana)
-    return () => window.removeEventListener('storage', alCambiarOtraPestana)
-  }, [idPerfil])
+    if (!idPerfil || !servicio) return
+    let activo = true
+    // El lugar que recordaban versiones anteriores pasa a la lista (y luego a la cuenta).
+    const antiguo = leerLugarAntiguo(idPerfil)
+    if (antiguo) traerLugarAntiguo(idPerfil, antiguo)
+    borrarLugarAntiguo(idPerfil)
+
+    servicio
+      .listar()
+      .then((lista) => {
+        if (!activo) return
+        setLugares(lista)
+        setErrorLugares(null)
+      })
+      .catch(() => {
+        if (!activo) return
+        setLugares((actuales) => actuales ?? [])
+        setErrorLugares('No pudimos cargar tus lugares de trabajo. Revisa tu conexión y recarga la página.')
+      })
+
+    // Al volver a la pestaña se actualiza, por si se cambió el lugar en otra pestaña o equipo.
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return
+      servicio
+        .listar()
+        .then((lista) => activo && setLugares(lista))
+        .catch(() => {})
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      activo = false
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [idPerfil, servicio])
 
   if (!cargando && !usuario && invalido) {
     return (
@@ -184,8 +222,8 @@ export default function AreaPrivada() {
                 {s.ruta === 'lugar' ? (
                   <span className="privada-enlace-texto">
                     {s.texto}
-                    <small className={lugar ? undefined : 'pendiente'}>
-                      {lugar ? nombreLugar(lugar) : 'Sin elegir'}
+                    <small className={lugar || !lugares ? undefined : 'pendiente'}>
+                      {lugar ? nombreLugar(lugar) : lugares ? 'Sin elegir' : 'Cargando…'}
                     </small>
                   </span>
                 ) : (
@@ -208,7 +246,20 @@ export default function AreaPrivada() {
         </aside>
 
         <main className="privada-contenido">
-          <Outlet context={{ usuario, perfil, lugar, elegirLugar } satisfies ContextoPrivado} />
+          <Outlet
+            context={
+              {
+                usuario,
+                perfil,
+                lugares,
+                lugar,
+                errorLugares,
+                agregarLugar,
+                elegirLugar,
+                quitarLugar,
+              } satisfies ContextoPrivado
+            }
+          />
         </main>
       </div>
     </div>

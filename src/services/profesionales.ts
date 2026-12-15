@@ -29,12 +29,16 @@ export type Perfil = {
   especialidad: string
   region: string
   comuna: string
+  /** Plan elegido al registrarse (ver data/planes.ts). */
+  plan?: string | null
   verificado?: boolean
   creado_en?: string
 }
 
 /** Datos de la ficha que se guardan en la base (sin correo ni contraseña). */
-export type Ficha = Pick<Perfil, 'nombre' | 'apellidos' | 'rut' | 'profesion' | 'especialidad' | 'region' | 'comuna'>
+export type Ficha = Pick<Perfil, 'nombre' | 'apellidos' | 'rut' | 'profesion' | 'especialidad' | 'region' | 'comuna'> & {
+  plan?: string
+}
 
 export type ResultadoRegistro = {
   /** true si el usuario debe ingresar el código enviado a su correo. */
@@ -58,6 +62,7 @@ function fichaDesde(datos: DatosRegistro): Ficha {
     especialidad: datos.especialidad === OTRA ? datos.especialidadOtra.trim() : datos.especialidad,
     region: datos.region,
     comuna: datos.comuna,
+    ...(datos.plan ? { plan: datos.plan } : {}),
   }
 }
 
@@ -193,8 +198,16 @@ async function iniciarSesionAutomatica(correo: string): Promise<boolean> {
     console.error('Cognito (inicio automático):', err)
     return false
   }
+  // Si la ficha no se puede guardar ahora, queda pendiente y el área privada
+  // la guarda al entrar (ver completarFichaPendiente). La sesión ya está iniciada.
   const ficha = leerFichaPendiente(correo)
-  if (ficha) await crearPerfil(ficha)
+  if (ficha) {
+    try {
+      await crearPerfil(ficha)
+    } catch (err) {
+      console.error('API (guardar ficha tras confirmar):', err)
+    }
+  }
   return true
 }
 

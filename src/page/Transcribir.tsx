@@ -56,7 +56,7 @@ export default function Transcribir() {
               </svg>
             </span>
             <h2>Grabar consulta</h2>
-            <p>Graba y mira la transcripción en vivo mientras atiendes.</p>
+            <p>Dicta tu nota y obtén la transcripción al terminar.</p>
           </Link>
 
           <label className="registro-tarjeta transcribir-opcion transcribir-subir">
@@ -76,8 +76,8 @@ export default function Transcribir() {
           <h2>{audio.nombre}</h2>
           <audio controls src={audio.url} />
           <p className="transcribir-nota">
-            La transcripción de archivos subidos se conectará en una próxima etapa. Para transcribir en
-            vivo, usa “Grabar consulta”.
+            La transcripción de archivos subidos se conectará en una próxima etapa. Mientras tanto, usa
+            “Grabar consulta”.
           </p>
           <div className="transcribir-acciones">
             <button type="button" className="boton-volver" onClick={() => setAudio(null)}>
@@ -89,10 +89,6 @@ export default function Transcribir() {
           </div>
         </section>
       )}
-
-      <p className="privada-pie">
-        ¿Buscas una nota anterior? <Link to="../historial">Ve a Mis transcripciones</Link>
-      </p>
     </div>
   )
 }
