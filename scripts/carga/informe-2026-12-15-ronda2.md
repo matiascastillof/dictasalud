@@ -53,10 +53,22 @@ Se usaron los mismos 1.000 usuarios con la pausa entre dictados bajada a 15 s. E
 
 `/iniciar` tiene el mismo patrón: HEAD y GET en S3 y `StartTranscriptionJob` dentro de la transacción.
 
-**Arreglo propuesto (poco código):**
-- Hacer las llamadas a AWS **fuera** de la transacción. En el borrado, `DeleteTranscriptionJob` puede ir después del commit o quedar para el barrido de 15 min.
-- Agregar `cliente.on('error', …)` en `transaccion()` (`server/src/db.js`), para que un corte de la base sea un 500 y no una caída.
-- Opcional: correr 2 procesos de Node para usar los 2 núcleos, y subir el pool de 10 a ~20 conexiones.
+### Arreglo preparado (commit `2ebe1dc`, sin desplegar)
+
+| Archivo | Cambio |
+|---|---|
+| `server/src/db.js` | `transaccion()` escucha el `error` de la conexión prestada. Si PostgreSQL la corta, la petición responde 500 y la conexión se descarta, **pero el proceso sigue vivo**. |
+| `server/src/rutas/transcripciones.js` · iniciar | Ahora tiene 3 pasos. (a) Una transacción corta valida estado y cuota y **reserva** la fila (`iniciado_en = now()`, vence a los 2 min). (b) S3 y Transcribe **sin transacción abierta**. (c) Una consulta corta pasa la fila a "procesando". Si AWS falla, se libera la reserva y se responde 503 como antes. La reserva cuenta para la cuota de 2 en proceso; si llega otra petición igual o un borrado, recibe "ocupado" (429) al instante. |
+| ídem · borrar | Lee la fila, borra los archivos en S3, borra la fila con una consulta corta y **después** llama a `DeleteTranscriptionJob`, ya sin ninguna conexión de la base tomada. |
+| ídem · crear | La firma de la URL se hace antes de abrir la transacción. |
+| `server/test/db.test.js` (nuevo) | Simula el corte 25P03 en medio de una transacción. **Falla con el código actual de producción y pasa con el arreglo.** |
+| `server/test/transcripciones.test.js` | 3 pruebas nuevas con Transcribe "lento". Verifican que no queda ninguna conexión `idle in transaction` durante iniciar ni durante borrar, que la reserva bloquea dobles inicios y borrados, y que se libera si AWS falla. |
+
+**Estado de las pruebas:** las que no usan base (9) pasan. Las de la API con base (las 3 nuevas más las 16 existentes) necesitan PostgreSQL de pruebas (`TEST_DATABASE_URL`), que no hay en el notebook, así que **no las pude correr**. Conviene correrlas antes de desplegar.
+
+**Para desplegar** (cuando des el OK): `git pull` en el EC2 y `sudo systemctl restart dictasalud-api`. Son ~2 s sin servicio. No hay cambios en la base de datos.
+
+**Pendiente opcional:** 2 procesos de Node (los 2 núcleos) y pool de 20 conexiones.
 
 Esto no se podía ver con usuarios reales todavía: se necesitan cientos de borrados por segundo para que AWS frene `DeleteTranscriptionJob`.
 
@@ -151,17 +163,17 @@ Subir los ~600 MB de audios pesados fue gratis (la entrada de datos a AWS no se 
 - Hecho: 1.001 cuentas `carga-*@prueba.invalid` borradas de Cognito (quedan tus 5 cuentas reales).
 - Hecho: archivos de prueba borrados en S3 (audios y resultados). Los únicos que quedan son de un usuario real.
 - Hecho: 1.223 transcripciones de prueba borradas en RDS. La cola y la DLQ están en 0.
-- **Pendiente: 1.001 fichas de prueba y sus 1.997 filas de consumo.** El usuario de la API (`dictasalud_app`) no tiene permiso para borrar fichas, y no usé la clave de administrador de la base. Hay que correr esto una vez como `dictasalud_admin`; el borrado arrastra el consumo:
+- **Pendiente: 1.001 fichas de prueba y sus 1.997 filas de consumo.** El usuario de la API no tiene permiso para borrar fichas. El script lee la clave de administrador desde Secrets Manager, la pasa por ssh sin dejarla en pantalla ni en el historial, y borra solo las fichas `carga-*@prueba.invalid`. Córrelo desde el notebook:
 
-```sql
-delete from public.profesionales where correo like 'carga-%@prueba.invalid';
+```bash
+~/Desktop/proyectos/Dictamed/scripts/carga/borrar-fichas-prueba.sh
 ```
 
-Mientras tanto no molestan: nadie puede entrar con esas cuentas y solo ocupan RUT ficticios (99.000.000 a 99.001.000).
+Debe terminar con `DELETE 1001` y `quedan_de_prueba = 0`.
 
 ## 8. Prioridades sugeridas
 
-1. **Arreglar el bug de la caída** (transacciones con llamadas a AWS adentro y error sin capturar). Es lo único que hoy puede dejar a todos sin servicio.
+1. **Desplegar el arreglo de la caída** (commit `2ebe1dc`), después de correr las pruebas con base. Es lo único que hoy puede dejar a todos sin servicio.
 2. Pedir más concurrencia de Lambda y bajar la visibilidad de la cola a ~90 s.
 3. Decidir el límite de tamaño de audio (100 MB → 500 MB) según cómo graban los médicos.
 4. Correr la API en 2 procesos y subir el pool a ~20 conexiones cuando el uso lo pida.
