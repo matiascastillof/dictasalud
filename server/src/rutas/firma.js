@@ -23,7 +23,11 @@ export function rutasFirma({ s3, bucket }) {
     try {
       objeto = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: clave(req) }));
     } catch (err) {
-      if (err.name === 'NoSuchKey') throw new ErrorHttp(404, 'Todavía no guardas una firma.', 'sin_firma');
+      // Sin s3:ListBucket (mínimo privilegio), S3 responde 403 en vez de 404 si el objeto no existe.
+      const codigo = err?.$metadata?.httpStatusCode;
+      if (err?.name === 'NoSuchKey' || err?.name === 'NotFound' || codigo === 404 || codigo === 403) {
+        throw new ErrorHttp(404, 'Todavía no guardas una firma.', 'sin_firma');
+      }
       throw err;
     }
     res.set('Content-Type', objeto.ContentType ?? 'image/png');
