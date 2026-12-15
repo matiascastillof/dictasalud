@@ -268,6 +268,83 @@ describe('API /transcripciones', { skip: !URL_BD && 'falta TEST_DATABASE_URL' },
     assert.equal((await pedir(`/transcripciones/${d2.id}`, cab, { method: 'DELETE' })).status, 409);
   });
 
+  // Prueba de carga 2026-12-15: con la transacción abierta mientras AWS frenaba DeleteTranscriptionJob,
+  // PostgreSQL cortó la conexión (25P03) y la API se cayó. Las llamadas a AWS van sin transacción.
+  const sinTransaccionAbierta = async () => {
+    const { rows } = await admin.query(
+      "select count(*)::int n from pg_stat_activity where usename = 'dictasalud_app' and state like 'idle in transaction%'",
+    );
+    return rows[0].n === 0;
+  };
+  const compuerta = () => {
+    let abrir;
+    const abierta = new Promise((ok) => (abrir = ok));
+    let avisar;
+    const llamada = new Promise((ok) => (avisar = ok));
+    return { abrir, llamada, esperar: async (cmd) => { avisar(cmd); await abierta; } };
+  };
+
+  test('iniciar no deja una transacción abierta mientras llama a Transcribe', async () => {
+    const { cab } = await profesional(admin);
+    const d = await (await crear(cab)).json();
+    subir(d, AUDIOS['audio/mpeg']);
+    const g = compuerta();
+    ctx.transcribe.antes = g.esperar;
+    const pendiente = iniciar(cab, d.id);
+    await g.llamada;
+    assert.ok(await sinTransaccionAbierta());
+    // Mientras se inicia: otra petición igual o un borrado reciben "ocupado", sin esperar.
+    const otra = await iniciar(cab, d.id);
+    assert.equal(otra.status, 429);
+    assert.equal((await otra.json()).codigo, 'ocupado');
+    assert.equal((await pedir(`/transcripciones/${d.id}`, cab, { method: 'DELETE' })).status, 429);
+    g.abrir();
+    assert.equal((await pendiente).status, 202);
+    assert.equal(ctx.transcribe.trabajos.length, 1);
+  });
+
+  test('la reserva de inicio cuenta para la cuota en proceso y se libera si AWS falla', async () => {
+    const { cab } = await profesional(admin);
+    const ds = [];
+    for (let i = 0; i < 3; i++) {
+      const d = await (await crear(cab)).json();
+      subir(d, AUDIOS['audio/mpeg']);
+      ds.push(d);
+    }
+    assert.equal((await iniciar(cab, ds[0].id)).status, 202);
+    const g = compuerta();
+    ctx.transcribe.antes = g.esperar;
+    const segunda = iniciar(cab, ds[1].id);
+    await g.llamada;
+    // 1 procesando + 1 reservada = cuota de 2 llena
+    const r3 = await iniciar(cab, ds[2].id);
+    assert.equal(r3.status, 429);
+    assert.equal((await r3.json()).codigo, 'cuota_concurrente');
+    ctx.transcribe.fallar = Object.assign(new Error('frenado'), { name: 'ThrottlingException', $metadata: {} });
+    g.abrir();
+    assert.equal((await segunda).status, 503);
+    const { rows } = await admin.query('select estado, iniciado_en from public.transcripciones where id = $1', [ds[1].id]);
+    assert.deepEqual(rows[0], { estado: 'pendiente_subida', iniciado_en: null });
+    ctx.transcribe.antes = null;
+    ctx.transcribe.fallar = null;
+    assert.equal((await iniciar(cab, ds[1].id)).status, 202);
+  });
+
+  test('borrar no retiene la base si Transcribe tarda en borrar el trabajo', async () => {
+    const { cab } = await profesional(admin);
+    const d = await (await crear(cab)).json();
+    subir(d, AUDIOS['audio/mpeg']);
+    const g = compuerta();
+    ctx.transcribe.antes = g.esperar;
+    const pendiente = pedir(`/transcripciones/${d.id}`, cab, { method: 'DELETE' });
+    await g.llamada;
+    assert.ok(await sinTransaccionAbierta());
+    const { rows } = await admin.query('select count(*)::int n from public.transcripciones where id = $1', [d.id]);
+    assert.equal(rows[0].n, 0); // la fila ya se borró antes de llamar a Transcribe
+    g.abrir();
+    assert.equal((await pendiente).status, 204);
+  });
+
   test('detalle de una fallida no expone el motivo interno', async () => {
     const { cab } = await profesional(admin);
     const d = await (await crear(cab)).json();

@@ -73,8 +73,10 @@ export class TranscribeFalso {
     this.trabajos = [];
     this.fallar = null;
     this.estados = new Map();
+    this.antes = null; // función async opcional: simula una llamada lenta (p. ej. frenada por AWS)
   }
   async send(cmd) {
+    if (this.antes) await this.antes(cmd);
     if (this.fallar) throw this.fallar;
     if (cmd.constructor.name === 'StartTranscriptionJobCommand') {
       this.trabajos.push(cmd.input);

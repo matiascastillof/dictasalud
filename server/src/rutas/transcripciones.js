@@ -73,6 +73,10 @@ function decodificarCursor(cursor) {
   return [new Date(ms).toISOString(), id];
 }
 
+// Una fila 'pendiente_subida' con iniciado_en reciente está siendo iniciada por otra petición
+// (reserva mientras se llama a S3 y Transcribe sin transacción abierta). Vence sola a los 2 min.
+const RESERVADA = "(estado = 'pendiente_subida' and iniciado_en > now() - interval '2 minutes')";
+
 const OCUPADO = () => new ErrorHttp(429, 'Ya hay otra operación en curso. Inténtalo en unos segundos.', 'ocupado');
 
 /**
@@ -126,6 +130,28 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
     const id = randomUUID();
     const clave = claveAudio(profesional, id, datos.content_type);
 
+    // La firma se hace antes de abrir la transacción: puede necesitar renovar credenciales (red).
+    let subida;
+    try {
+      subida = await firmar(s3, {
+        Bucket: bucket,
+        Key: clave,
+        Fields: { 'Content-Type': datos.content_type },
+        Conditions: [
+          { bucket },
+          ['eq', '$key', clave],
+          ['eq', '$Content-Type', datos.content_type],
+          ['content-length-range', 1, o.maxBytes],
+        ],
+        Expires: o.expiraSeg,
+      });
+    } catch (err) {
+      if (esErrorAws(err) || err?.name === 'CredentialsProviderError') {
+        throw new ErrorHttp(503, 'No pudimos preparar la subida. Inténtalo nuevamente.', 'no_disponible');
+      }
+      throw err;
+    }
+
     const respuesta = await transaccionCorta(async (c) => {
       await bloquearProfesional(c, profesional);
       const { rows } = await c.query(
@@ -138,26 +164,6 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
       if (rows[0].creadas > o.cuotaDiaria) {
         throw agotado('Alcanzaste el máximo de transcripciones de hoy.', 'cuota_diaria');
       }
-      let subida;
-      try {
-        subida = await firmar(s3, {
-          Bucket: bucket,
-          Key: clave,
-          Fields: { 'Content-Type': datos.content_type },
-          Conditions: [
-            { bucket },
-            ['eq', '$key', clave],
-            ['eq', '$Content-Type', datos.content_type],
-            ['content-length-range', 1, o.maxBytes],
-          ],
-          Expires: o.expiraSeg,
-        });
-      } catch (err) {
-        if (esErrorAws(err) || err?.name === 'CredentialsProviderError') {
-          throw new ErrorHttp(503, 'No pudimos preparar la subida. Inténtalo nuevamente.', 'no_disponible');
-        }
-        throw err;
-      }
       const fila = await c.query(
         `insert into public.transcripciones (id, profesional_id, clave_audio, content_type, tamano_bytes)
          values ($1, $2, $3, $4, $5) returning id, estado`,
@@ -169,87 +175,108 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
   });
 
   // 2. Verifica el audio subido e inicia Transcribe.
+  //    Las llamadas a S3 y Transcribe se hacen SIN transacción abierta: si AWS tarda o frena
+  //    (ThrottlingException), la base no corta la conexión ni se agota el pool.
+  //    a) transacción corta: valida estado y cuota, y reserva la fila (iniciado_en = now()).
+  //    b) S3 + Transcribe, sin base.
+  //    c) consulta corta: pasa a 'procesando'. Si AWS falla, se libera la reserva.
   r.post('/transcripciones/:id/iniciar', async (req, res) => {
     const id = idDesde(req);
     const profesional = req.usuario.id;
-    const fila = await transaccionCorta(async (c) => {
+    const t = await transaccionCorta(async (c) => {
       await bloquearProfesional(c, profesional);
       const { rows } = await c.query(
-        `select id, estado, clave_audio, content_type from public.transcripciones
+        `select id, estado, clave_audio, content_type, ${RESERVADA} as reservada from public.transcripciones
          where id = $1 and profesional_id = $2 for update`,
         [id, profesional],
       );
-      const t = rows[0];
-      if (!t) throw new ErrorHttp(404, 'No encontramos esa transcripción.', 'no_encontrada');
-      if (t.estado !== 'pendiente_subida') {
+      const fila = rows[0];
+      if (!fila) throw new ErrorHttp(404, 'No encontramos esa transcripción.', 'no_encontrada');
+      if (fila.estado !== 'pendiente_subida') {
         throw new ErrorHttp(409, 'Esta transcripción ya fue iniciada.', 'estado_invalido');
       }
+      if (fila.reservada) throw OCUPADO(); // otra petición la está iniciando
       const enProceso = await c.query(
-        `select count(*)::int as n from public.transcripciones where profesional_id = $1 and estado = 'procesando'`,
+        `select count(*)::int as n from public.transcripciones
+          where profesional_id = $1 and (estado = 'procesando' or ${RESERVADA})`,
         [profesional],
       );
       if (enProceso.rows[0].n >= o.cuotaConcurrente) {
         throw agotado('Ya tienes transcripciones en proceso. Espera a que terminen.', 'cuota_concurrente');
       }
+      await c.query('update public.transcripciones set iniciado_en = now() where id = $1 and profesional_id = $2', [
+        id,
+        profesional,
+      ]);
+      return fila;
+    });
 
-      const nombre = nombreJob(id);
-      const resultado = claveResultado(profesional, id);
-      let tamano;
+    const liberar = () =>
+      query(
+        `update public.transcripciones set iniciado_en = null
+          where id = $1 and profesional_id = $2 and estado = 'pendiente_subida'`,
+        [id, profesional],
+      ).catch((err) => console.error('No se pudo liberar la reserva de inicio:', err?.code ?? err?.message));
+
+    const nombre = nombreJob(id);
+    const resultado = claveResultado(profesional, id);
+    let tamano;
+    try {
+      let cabecera;
       try {
-        let cabecera;
-        try {
-          cabecera = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: t.clave_audio }));
-        } catch (err) {
-          // Sin s3:ListBucket, S3 responde 403 (no 404) cuando el objeto no existe.
-          const codigo = err?.$metadata?.httpStatusCode;
-          if (err?.name === 'NotFound' || err?.name === 'NoSuchKey' || codigo === 404 || codigo === 403) {
-            throw new ErrorHttp(422, 'Aún no se ha subido el audio.', 'audio_no_subido');
-          }
-          throw err;
-        }
-        tamano = Number(cabecera.ContentLength ?? 0);
-        if (!(tamano > 0 && tamano <= o.maxBytes)) {
-          throw new ErrorHttp(422, 'El tamaño del audio no es válido.', 'audio_invalido');
-        }
-        const inicio = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: t.clave_audio, Range: 'bytes=0-63' }));
-        const bytes = Buffer.from(await inicio.Body.transformToByteArray());
-        if (cabecera.ContentType !== t.content_type || !esAudio(bytes, t.content_type)) {
-          throw new ErrorHttp(422, 'El archivo no es un audio válido.', 'audio_invalido');
-        }
-        try {
-          await transcribe.send(
-            new StartTranscriptionJobCommand({
-              TranscriptionJobName: nombre,
-              LanguageCode: o.idioma,
-              MediaFormat: TIPOS_AUDIO[t.content_type].formato,
-              Media: { MediaFileUri: `s3://${bucket}/${t.clave_audio}` },
-              OutputBucketName: bucket,
-              OutputKey: resultado,
-              ...(o.vocabulario ? { Settings: { VocabularyName: o.vocabulario } } : {}),
-            }),
-          );
-        } catch (err) {
-          // Reintento de un trabajo que ya se había iniciado: se considera iniciado.
-          if (err?.name !== 'ConflictException') throw err;
-        }
+        cabecera = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: t.clave_audio }));
       } catch (err) {
-        if (err instanceof ErrorHttp) throw err;
-        if (esErrorAws(err)) {
-          console.error('Transcribe/S3 no disponible al iniciar:', err.name);
-          throw new ErrorHttp(503, 'No pudimos iniciar la transcripción. Inténtalo nuevamente.', 'no_disponible');
+        // Sin s3:ListBucket, S3 responde 403 (no 404) cuando el objeto no existe.
+        const codigo = err?.$metadata?.httpStatusCode;
+        if (err?.name === 'NotFound' || err?.name === 'NoSuchKey' || codigo === 404 || codigo === 403) {
+          throw new ErrorHttp(422, 'Aún no se ha subido el audio.', 'audio_no_subido');
         }
         throw err;
       }
-      const act = await c.query(
-        `update public.transcripciones
-            set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now()
-          where id = $4 and profesional_id = $5 and estado = 'pendiente_subida'
-        returning id, estado`,
-        [nombre, resultado, tamano, id, profesional],
-      );
-      return act.rows[0];
-    });
-    res.status(202).json(fila);
+      tamano = Number(cabecera.ContentLength ?? 0);
+      if (!(tamano > 0 && tamano <= o.maxBytes)) {
+        throw new ErrorHttp(422, 'El tamaño del audio no es válido.', 'audio_invalido');
+      }
+      const inicio = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: t.clave_audio, Range: 'bytes=0-63' }));
+      const bytes = Buffer.from(await inicio.Body.transformToByteArray());
+      if (cabecera.ContentType !== t.content_type || !esAudio(bytes, t.content_type)) {
+        throw new ErrorHttp(422, 'El archivo no es un audio válido.', 'audio_invalido');
+      }
+      try {
+        await transcribe.send(
+          new StartTranscriptionJobCommand({
+            TranscriptionJobName: nombre,
+            LanguageCode: o.idioma,
+            MediaFormat: TIPOS_AUDIO[t.content_type].formato,
+            Media: { MediaFileUri: `s3://${bucket}/${t.clave_audio}` },
+            OutputBucketName: bucket,
+            OutputKey: resultado,
+            ...(o.vocabulario ? { Settings: { VocabularyName: o.vocabulario } } : {}),
+          }),
+        );
+      } catch (err) {
+        // Reintento de un trabajo que ya se había iniciado: se considera iniciado.
+        if (err?.name !== 'ConflictException') throw err;
+      }
+    } catch (err) {
+      await liberar();
+      if (err instanceof ErrorHttp) throw err;
+      if (esErrorAws(err)) {
+        console.error('Transcribe/S3 no disponible al iniciar:', err.name);
+        throw new ErrorHttp(503, 'No pudimos iniciar la transcripción. Inténtalo nuevamente.', 'no_disponible');
+      }
+      throw err;
+    }
+
+    const act = await query(
+      `update public.transcripciones
+          set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now()
+        where id = $4 and profesional_id = $5 and estado = 'pendiente_subida'
+      returning id, estado`,
+      [nombre, resultado, tamano, id, profesional],
+    );
+    if (!act.rows[0]) throw new ErrorHttp(409, 'Esta transcripción ya fue iniciada.', 'estado_invalido');
+    res.status(202).json(act.rows[0]);
   });
 
   // 3. Listado propio, del más reciente al más antiguo, con cursor.
@@ -290,32 +317,43 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
     });
   });
 
-  // 5. Borra la fila y sus archivos en S3 (no mientras se procesa).
+  // 5. Borra la fila y sus archivos en S3 (no mientras se procesa ni mientras se inicia).
+  //    Las llamadas a AWS van fuera de toda transacción.
   r.delete('/transcripciones/:id', async (req, res) => {
     const id = idDesde(req);
-    await transaccion(async (c) => {
-      const { rows } = await c.query(
-        `select estado, clave_audio, nombre_job from public.transcripciones
-          where id = $1 and profesional_id = $2 for update`,
-        [id, req.usuario.id],
-      );
-      const t = rows[0];
-      if (!t) throw new ErrorHttp(404, 'No encontramos esa transcripción.', 'no_encontrada');
-      if (t.estado === 'procesando') {
-        throw new ErrorHttp(409, 'Espera a que termine la transcripción para borrarla.', 'estado_invalido');
-      }
-      // La clave del resultado es determinista: se borra aunque la fila no alcanzara a registrarla.
-      const claves = [t.clave_audio, claveResultado(req.usuario.id, id)].map((Key) => ({ Key }));
-      try {
-        const r2 = await s3.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: claves, Quiet: true } }));
-        if (r2.Errors?.length) throw Object.assign(new Error('s3'), { $metadata: {} });
-      } catch (err) {
-        if (esErrorAws(err)) throw new ErrorHttp(503, 'No pudimos borrar el audio. Inténtalo nuevamente.', 'no_disponible');
-        throw err;
-      }
-      await c.query('delete from public.transcripciones where id = $1 and profesional_id = $2', [id, req.usuario.id]);
-      await borrarTrabajo(transcribe, nombreJob(id));
-    });
+    const profesional = req.usuario.id;
+    const { rows } = await query(
+      `select estado, clave_audio, ${RESERVADA} as reservada from public.transcripciones
+        where id = $1 and profesional_id = $2`,
+      [id, profesional],
+    );
+    const t = rows[0];
+    if (!t) throw new ErrorHttp(404, 'No encontramos esa transcripción.', 'no_encontrada');
+    if (t.estado === 'procesando') {
+      throw new ErrorHttp(409, 'Espera a que termine la transcripción para borrarla.', 'estado_invalido');
+    }
+    if (t.reservada) throw OCUPADO();
+
+    // La clave del resultado es determinista: se borra aunque la fila no alcanzara a registrarla.
+    const claves = [t.clave_audio, claveResultado(profesional, id)].map((Key) => ({ Key }));
+    try {
+      const r2 = await s3.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: claves, Quiet: true } }));
+      if (r2.Errors?.length) throw Object.assign(new Error('s3'), { $metadata: {} });
+    } catch (err) {
+      if (esErrorAws(err)) throw new ErrorHttp(503, 'No pudimos borrar el audio. Inténtalo nuevamente.', 'no_disponible');
+      throw err;
+    }
+    const borrada = await query(
+      `delete from public.transcripciones
+        where id = $1 and profesional_id = $2 and estado <> 'procesando' and not ${RESERVADA}`,
+      [id, profesional],
+    );
+    if (!borrada.rowCount) {
+      // Alguien la inició entre medio (el audio ya no está: Transcribe fallará y el barrido la cierra).
+      throw new ErrorHttp(409, 'Espera a que termine la transcripción para borrarla.', 'estado_invalido');
+    }
+    // No crítico y fuera de la base: si AWS lo frena, no retiene ninguna conexión.
+    await borrarTrabajo(transcribe, nombreJob(id));
     res.status(204).end();
   });
 
