@@ -30,7 +30,7 @@ export function exigirSesion(verificarToken) {
     if (!datos.sub || !email) {
       return next(new ErrorHttp(403, 'Tu cuenta no tiene un correo asociado.', 'sin_correo'));
     }
-    req.usuario = { id: datos.sub, email };
+    req.usuario = { id: datos.sub, email, verificado: datos.email_verified === true };
     next();
   };
 }

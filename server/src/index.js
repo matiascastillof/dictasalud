@@ -19,6 +19,7 @@ const app = crearApp({
   s3,
   bucketDocumentos: config.s3Documentos,
   proxies: config.proxies,
+  admin: { correoAdmin: config.admin.correo, finanzas: config.admin.finanzas },
   enviarCorreo: crearEnviadorCorreo({ region: config.region, remitente: config.correoRemitente }),
   transcripcion: {
     s3: new S3Client({ region: config.region, ...red }),

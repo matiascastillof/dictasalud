@@ -8,6 +8,7 @@ import { rutasPerfil, rutasPublicasPerfil } from './rutas/perfil.js';
 import { rutasFirma } from './rutas/firma.js';
 import { rutasLugares } from './rutas/lugares.js';
 import { rutasUso } from './rutas/uso.js';
+import { registrarActividad, rutasAdmin } from './rutas/admin.js';
 import { rutasTranscripciones } from './rutas/transcripciones.js';
 
 const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.', codigo: 'demasiados' };
@@ -19,7 +20,7 @@ const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e int
  * - proxies: cuántos proxies hay delante (Cloudflare + Nginx), para conocer la IP real.
  * - transcripcion: { s3, transcribe, bucket, firmar?, opciones? } para las transcripciones (opcional).
  */
-export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion, enviarCorreo }) {
+export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion, enviarCorreo, admin }) {
   const app = express();
   app.set('trust proxy', proxies);
   app.use(helmet());
@@ -51,6 +52,10 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, tr
       message: demasiados,
     }),
   );
+  // Usuarios conectados: cada llamada con sesión actualiza la última actividad.
+  api.use(registrarActividad());
+  api.post('/actividad', (_req, res) => res.status(204).end());
+  if (admin) api.use(rutasAdmin(admin));
   api.use(rutasPerfil());
   api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
   api.use(rutasLugares());

@@ -1,0 +1,374 @@
+/* Panel de administración. Usa las variables de .registro (Register.css). */
+.admin {
+  min-height: 100vh;
+  --serie-1: var(--primario);
+  --serie-2: #2bb39a;
+  --positivo: #1f9d6b;
+}
+
+.admin-contenedor {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-cabecera h1,
+.admin-aviso h1 {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 32px;
+  color: var(--titulo);
+}
+
+.admin-sobretitulo {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primario);
+}
+
+.admin-actualizado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--suave);
+}
+
+.admin-actualizado .boton-volver {
+  flex: none;
+  padding: 8px 16px;
+}
+
+.admin-pulso {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--positivo);
+  box-shadow: 0 0 0 0 rgba(31, 157, 107, 0.6);
+  animation: admin-pulso 2s infinite;
+}
+
+@keyframes admin-pulso {
+  70% { box-shadow: 0 0 0 10px rgba(31, 157, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 157, 107, 0); }
+}
+
+.admin-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
+  margin: 40px auto;
+}
+
+/* Indicadores */
+.admin-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.admin-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+}
+
+.admin-indicador span {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.admin-indicador strong {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-indicador.destacado strong {
+  color: var(--primario);
+}
+
+.admin-indicador small {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+/* Bloques */
+.admin-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-ancho {
+  grid-column: 1 / -1;
+}
+
+.admin-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+}
+
+.admin-bloque h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--titulo);
+}
+
+.admin-separado {
+  margin-top: 16px !important;
+}
+
+.admin-bajada,
+.admin-nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+/* Gráficos */
+.admin-grafico {
+  margin: 8px 0 0;
+}
+
+.admin-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-guia {
+  stroke: var(--borde);
+  stroke-dasharray: 3 4;
+}
+
+.admin-eje {
+  font-size: 11px;
+  fill: var(--suave);
+}
+
+.serie-1 { fill: var(--serie-1); background: var(--serie-1); }
+.serie-2 { fill: var(--serie-2); background: var(--serie-2); }
+.admin-vacio { fill: var(--borde-fuerte); }
+
+.admin-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.admin-leyenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.admin-maximo {
+  margin-left: auto;
+}
+
+/* Distribuciones */
+.admin-distribucion {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-distribucion li {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.admin-dist-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-dist-barra {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--primario-tenue);
+  overflow: hidden;
+}
+
+.admin-dist-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primario);
+}
+
+.admin-dist-valor {
+  font-variant-numeric: tabular-nums;
+  color: var(--titulo);
+}
+
+.admin-dist-valor small,
+.admin-tabla small {
+  color: var(--suave);
+}
+
+.admin-cifras {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.admin-cifras li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--borde);
+  font-size: 14px;
+}
+
+.admin-cifras strong {
+  color: var(--titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablas */
+.admin-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-tabla th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--suave);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borde-fuerte);
+  white-space: nowrap;
+}
+
+.admin-tabla td {
+  padding: 10px;
+  border-bottom: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+.admin-tabla td strong {
+  color: var(--titulo);
+}
+
+.admin-tabla td small {
+  display: block;
+}
+
+.admin-finanzas td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.admin-finanzas td small {
+  display: inline;
+}
+
+.admin-subtotal td {
+  font-weight: 700;
+  color: var(--titulo);
+}
+
+.admin-total td {
+  font-size: 17px;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.admin-total.positivo td { color: var(--positivo); }
+.admin-total.negativo td { color: var(--error); }
+
+.admin-tabla-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-tabla-cabecera input {
+  flex: 0 1 360px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--borde-fuerte);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--titulo);
+  font: inherit;
+}
+
+.admin-tabla-scroll {
+  overflow-x: auto;
+}
+
+.admin-estado {
+  white-space: nowrap;
+  color: var(--suave);
+}
+
+.admin-estado.en-linea {
+  color: var(--positivo);
+  font-weight: 600;
+}
+
+.admin-estado.en-linea::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--positivo);
+}
+
+.admin-sin-datos {
+  margin: 0;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .admin-grilla {
+    grid-template-columns: 1fr;
+  }
+  .admin-distribucion li {
+    grid-template-columns: 100px 1fr auto;
+  }
+}

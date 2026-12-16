@@ -46,6 +46,19 @@ export const config = {
     },
   },
 
+  // Panel de administración. Solo entra esta cuenta (con el correo verificado en Cognito).
+  admin: {
+    correo: (process.env.ADMIN_CORREO ?? 'admin@dictasalud.com').trim().toLowerCase(),
+    // Supuestos para estimar ganancias y pérdidas (los mismos de la planilla de costos).
+    finanzas: {
+      dolar: Number(process.env.FINANZAS_DOLAR_CLP ?? 1026),
+      costoFijoUsd: Number(process.env.FINANZAS_COSTO_FIJO_USD ?? 80),
+      tarifaTranscribeUsdMin: Number(process.env.FINANZAS_TARIFA_TRANSCRIBE_USD_MIN ?? 0.006),
+      iva: Number(process.env.FINANZAS_IVA ?? 0.19),
+      comision: Number(process.env.FINANZAS_COMISION ?? 0.038),
+    },
+  },
+
   // Cantidad de proxies delante de la API: Cloudflare y Nginx.
   proxies: Number(process.env.TRUST_PROXY ?? 2),
 };

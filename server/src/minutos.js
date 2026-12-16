@@ -7,6 +7,13 @@ export const SEGUNDOS_PLAN = {
   mensual: 30 * 3600, // se renueva cada mes
 };
 
+/** Precio de cada plan en pesos, con IVA (mismos de src/data/planes.ts). */
+export const PRECIO_PLAN = {
+  'horas-5': 4990,
+  'horas-15': 13990,
+  mensual: 23990,
+};
+
 /** Plan que se aplica a quien todavía no tiene uno guardado (cuentas creadas antes de elegir plan). */
 export const PLAN_POR_DEFECTO = 'horas-5';
 

@@ -10,6 +10,7 @@ import { PROFESIONES } from '../data/especialidades'
 import type { Lugar } from './LugarTrabajo'
 import { borrarLugarAntiguo, leerLugarAntiguo, nombreLugar } from '../utils/lugar'
 import { ErrorApi } from '../services/api'
+import { latido } from '../services/admin'
 import { servicioLugares, traerLugarAntiguo, type LugarGuardado } from '../services/lugares'
 
 const SECCIONES = [
@@ -117,6 +118,22 @@ export default function AreaPrivada() {
       activo = false
     }
   }, [usuario, cargando, invalido, navigate, intento])
+
+  // Mientras la página está abierta y visible, avisa cada minuto que sigue conectado
+  // (el panel de administración cuenta a los usuarios conectados en tiempo real).
+  useEffect(() => {
+    if (!idPerfil) return
+    const enviar = () => {
+      if (document.visibilityState === 'visible') latido()
+    }
+    enviar()
+    const id = window.setInterval(enviar, 60_000)
+    document.addEventListener('visibilitychange', enviar)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', enviar)
+    }
+  }, [idPerfil])
 
   // Lugares de trabajo guardados en la cuenta: se mantienen al cerrar sesión y en otros equipos.
   useEffect(() => {

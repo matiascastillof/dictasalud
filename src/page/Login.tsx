@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import '../css/Register.css'
 import '../css/Login.css'
 import { useSesion } from '../hooks/useSesion'
-import { RECUPERAR_CONTRASENA } from '../config'
+import { ADMIN_CORREO, RECUPERAR_CONTRASENA } from '../config'
 import { ErrorAuth, iniciarConGoogle, iniciarSesion, tienePerfil } from '../services/auth'
 import { ErrorRegistro, reenviarConfirmacion } from '../services/profesionales'
 
@@ -56,6 +56,11 @@ export default function Login() {
   // Con sesión iniciada: a su perfil si ya tiene ficha, o a completar el registro si no.
   useEffect(() => {
     if (!usuario) return
+    // La cuenta de administración no tiene ficha: va directo a su panel.
+    if (usuario.email === ADMIN_CORREO) {
+      navigate('/admin', { replace: true })
+      return
+    }
     let activo = true
     tienePerfil().then((existe) => {
       // Solo va a /registro si se confirmó que no hay ficha; ante un error, /app lo reintenta.
