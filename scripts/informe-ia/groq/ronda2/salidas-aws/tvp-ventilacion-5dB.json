@@ -1,0 +1,143 @@
+{
+ "id": "tvp-ventilacion-5dB",
+ "s_transcribe": 174.229,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Niega disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37.1°, peso 70 kg. Edema de extremidad inferior izquierda con diferencia de 3.5 cm de circunferencia, signo de Homans positivo. Laboratorio, dímero de 2,340 ng por mililitro, plaquetas 245,000, IMR 1.1, creatinina 0.7 mg por decilitro. Ecografía Doppler con trombosis venosa profunda de vena poplítea izquierda. Diagnóstico, trombosis venosa profunda poplítea izquierda, provocada. Se suspenden los anticonceptivos orales. Se inicia eloxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego rivaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 g cada 8 horas si hay dolor. No usar antiinflamatorios. Control en 7 días con hemograma.",
+ "ms_informe": 4842,
+ "uso": {
+  "prompt_tokens": 2398,
+  "completion_tokens": 977
+ },
+ "informe": {
+  "diagnosticos": [
+   "Trombosis venosa profunda poplítea izquierda, provocada"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "Anticonceptivos orales",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar enoxaparina subcutánea",
+    "farmaco": "Enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar rivaroxabán 15 mg cada 12 horas por 21 días, seguido de 20 mg al día",
+    "farmaco": "Rivaroxabán",
+    "dosis": "15 mg, luego 20 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas por 21 días, luego diariamente"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol si hay dolor",
+    "farmaco": "Paracetamol",
+    "dosis": "1 g",
+    "via": "oral",
+    "frecuencia": "cada 8 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Paciente inicia anticoagulación doble (enoxaparina + rivaroxabán) simultáneamente; verificar protocolo de transición elegido"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dímero D 2.340 ng/mL: valor elevado consistente con trombosis confirmada por imagenología"
+   },
+   {
+    "nivel": "media",
+    "texto": "Creatinina 0,7 mg/dL: aclaramiento renal preservado, dosis de anticoagulantes apropiadas"
+   }
+  ],
+  "motivo_consulta": "Aumento de volumen y dolor en pantorrilla izquierda de 4 días de evolución posterior a vuelo de 14 horas",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 latidos por minuto"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1°C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "70 kg"
+   }
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homans positivo"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero D",
+    "resultado": "2.340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245.000",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Ecografía Doppler",
+    "resultado": "Trombosis venosa profunda de vena poplítea izquierda",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Sin antecedentes mórbidos",
+   "Usuaria de anticonceptivos orales"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "eloxaparina",
+    "propuesto": "Enoxaparina",
+    "motivo": "Deformación por sonido; enoxaparina es la heparina de bajo peso molecular estándar para TVP en dosis de 1 mg/kg subcutánea cada 12 horas, coincidiendo con lo dictado (70 mg = 1 mg/kg en paciente de 70 kg)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "IMR",
+    "propuesto": "INR",
+    "motivo": "Deformación de sigla; INR es el International Normalized Ratio, parámetro de coagulación relevante en anticoagulación",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

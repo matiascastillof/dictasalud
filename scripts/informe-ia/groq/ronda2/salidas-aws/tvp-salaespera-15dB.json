@@ -1,0 +1,159 @@
+{
+ "id": "tvp-salaespera-15dB",
+ "s_transcribe": 159.673,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Niega disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37.1%. peso 70 kg. Edema de extremidad inferior izquierda con diferencia de 3.5 cm de circunferencia, signo de Ohmans positivo. Laboratorio, dímero de 2,340 ng por mililitro, plaquetas 245.000, INR 1.1, creatinina 0.7 mg por decilitro. Ecografía Doppler con trombosis venosa profunda de vena poplítea izquierda. Diagnóstico, trombosis venosa profunda apoclípica izquierda provocada. Se suspenden los anticonceptivos orales. Se inicia enoxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego rivaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 g cada 8 horas si hay dolor. No usar antiinflamatorios. Control en 7 días con hemograma.",
+ "ms_informe": 5015,
+ "uso": {
+  "prompt_tokens": 2397,
+  "completion_tokens": 1186
+ },
+ "informe": {
+  "diagnosticos": [
+   "Trombosis venosa profunda de vena poplítea izquierda"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "Anticonceptivos orales",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar enoxaparina 70 mg subcutánea cada 12 horas",
+    "farmaco": "Enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar rivaroxabán 15 mg cada 12 horas por 21 días",
+    "farmaco": "Rivaroxabán",
+    "dosis": "15 mg",
+    "via": "",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "ajustar",
+    "detalle": "Luego de 21 días, ajustar rivaroxabán a 20 mg al día",
+    "farmaco": "Rivaroxabán",
+    "dosis": "20 mg",
+    "via": "",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol 1 g cada 8 horas si hay dolor",
+    "farmaco": "Paracetamol",
+    "dosis": "1 g",
+    "via": "",
+    "frecuencia": "cada 8 horas si hay dolor"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "No usar antiinflamatorios",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Dímero de fibrina elevado en 2.340 ng/mL (valor normal <500), compatible con trombosis venosa profunda confirmada por Doppler"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Trombosis venosa profunda de vena poplítea izquierda documentada"
+   },
+   {
+    "nivel": "media",
+    "texto": "Paciente usuaria de anticonceptivos orales, factor de riesgo importante para tromboembolismo venoso"
+   }
+  ],
+  "motivo_consulta": "Aumento de volumen y dolor en pantorrilla izquierda de 4 días de evolución posterior a vuelo de 14 horas",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1 °C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "70 kg"
+   }
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homan positivo"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero de fibrina",
+    "resultado": "2.340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245.000",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Ecografía Doppler",
+    "resultado": "Trombosis venosa profunda de vena poplítea izquierda",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Sin antecedentes mórbidos",
+   "Usuaria de anticonceptivos orales"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "apoclípica",
+    "propuesto": "sin especificación de tipo de presentación clínica o se refiere a presentación clínica específica",
+    "motivo": "La palabra 'apoclípica' no tiene sentido clínico claro; podría ser deformación de otra palabra, pero el contexto de 'trombosis venosa profunda provocada' está claramente descrito",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Ohmans",
+    "propuesto": "Homan",
+    "motivo": "Signo clínico de valoración de trombosis venosa profunda es 'signo de Homan', no 'Ohmans'",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "id": "insuficiencia-limpio",
+ "s_transcribe": 61.225,
+ "texto": "Paciente masculino de 67 años con antecedentes de hipertensión arterial, diabetes mellitus tipo 2, insulinorrequiriente y enfermedad renal crónica, etapa 3B. Consulta por disnea, esfuerzo progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla. Al examen físico, presión arterial 158 sobre 94, presión de frecuencia cardíaca. 104 por minuto, irregular saturación a 21% ambiental, temperatura 36.8°, irregulares ingurgitadas, crépitos mibasales y soplo oleosistólico grado 3. Va el -4. -6. Enfoque mineral. Electrocardiograma con fibrilación auricular de respuesta ventricular rápida, laboratorio de ketorolaco 2.1 mg de L, potasio 5.4 Eso, eso. hemoglobina glicoxilada 8.7%, NT-proBNP 4,850 pgml y troponina ultrasensible negativa. Diagnóstico insuficiencia cardíaca descompensada, probablemente secundaria a fibrilación auricular de reciente diagnóstico. Se indica furosemida 40 mg endovenosa cada 12 horas, bisoprolol 2.5 g al día. a Pixabahn 2.5 cada 12 horas, ajustado por función renal, y se supone que la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas.",
+ "ms_informe": 8725,
+ "uso": {
+  "prompt_tokens": 2423,
+  "completion_tokens": 1859
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg endovenosa cada 12 horas",
+    "farmaco": "Furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg al día",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas, ajustado por función renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": "24 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Metformina (mantener)",
+    "farmaco": "Metformina",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Fibrilación auricular de respuesta ventricular rápida (FC 104 lpm)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio elevado: 5,4 mEq/L en contexto de ERC estadio 3B e indicación de apixabán"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de bisoprolol transcrita como '2,5 g al día'; probablemente 2,5 mg. Requiere confirmación"
+   },
+   {
+    "nivel": "media",
+    "texto": "Creatinina 2,1 mg/dL compatible con ERC estadio 3B; apixabán indicado con ajuste renal"
+   },
+   {
+    "nivel": "media",
+    "texto": "NT-proBNP elevado (4.850 pg/mL) confirma insuficiencia cardíaca"
+   }
+  ],
+  "motivo_consulta": "Disnea de esfuerzo progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 lpm, irregular"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "[21%] ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "examen_fisico": [
+   "Venas ingurgitadas",
+   "Crépitos bibasales",
+   "Soplo holosistólico grado III/VI (foco mitral)"
+  ],
+  "examenes": [
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular de respuesta ventricular rápida",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicoxilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "Negativa",
+    "fuera_de_rango": false
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2, insulinorrequiriente",
+   "Enfermedad renal crónica, etapa 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "presión de frecuencia cardíaca. 104 por minuto",
+    "propuesto": "frecuencia cardíaca 104 por minuto",
+    "motivo": "Frase mal puntuada; 'presión de' no tiene sentido en contexto de FC",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "saturación a 21% ambiental",
+    "propuesto": "saturación [21%] ambiental",
+    "motivo": "21% es muy bajo para saturación de oxígeno en aire ambiental; probablemente error de transcripción. Podría ser 91%, 92% u otro valor. Se mantiene entre corchetes para revisión",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "irregulares ingurgitadas",
+    "propuesto": "venas ingurgitadas",
+    "motivo": "Palabra mal reconocida; en contexto de ICC, se refiere a ingurgitación venosa",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "crépitos mibasales",
+    "propuesto": "crépitos bibasales",
+    "motivo": "'mibasales' por 'bibasales'; error fonético común",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "soplo oleosistólico grado 3. Va el -4. -6. Enfoque mineral",
+    "propuesto": "soplo holosistólico grado III/VI, foco mitral",
+    "motivo": "'oleosistólico' por 'holosistólico'; '3. Va el -4. -6' son números deformados (grado III sobre VI); 'Enfoque mineral' por 'foco mitral'",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "laboratorio de ketorolaco 2.1 mg de L",
+    "propuesto": "creatinina 2,1 mg/dL",
+    "motivo": "'ketorolaco' (AINE) es incorrecto en contexto de ICC con ERC. 'Creatinina' es el valor esperado para evaluar función renal",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "potasio 5.4 Eso, eso",
+    "propuesto": "potasio 5,4 mEq/L",
+    "motivo": "'Eso, eso' es ruido de transcripción; unidad correcta es mEq/L",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT-proBNP 4,850 pgml",
+    "propuesto": "NT-proBNP 4.850 pg/mL",
+    "motivo": "Formato decimal incorrecto (4,850 debe ser 4.850 en formato chileno para miles) y abreviatura incompleta (pgml debe ser pg/mL)",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "a Pixabahn 2.5 cada 12 horas",
+    "propuesto": "Apixabán 2,5 mg cada 12 horas",
+    "motivo": "'a Pixabahn' es deformación fonética de 'apixabán'; anticoagulante indicado en fibrilación auricular. Dosis y frecuencia son estándar",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "Unidad probablemente incorrecta: se escribió 'g' (gramos) pero la dosis estándar es en mg. Requiere confirmación médica",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "se supone que la metformina necesita",
+    "propuesto": "mantener metformina; requiere ecocardiograma",
+    "motivo": "Frase confusa; probablemente significa que continúe con metformina mientras se realiza ecocardiograma",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

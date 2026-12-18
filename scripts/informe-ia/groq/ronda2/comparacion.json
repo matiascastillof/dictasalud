@@ -1,0 +1,925 @@
+[
+ {
+  "caso": "diabetes",
+  "cond": "limpio",
+  "n": 18,
+  "dur": 90.26400256,
+  "G": {
+   "fT": [
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "A": {
+   "fT": [
+    "TSH 2,1",
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [
+    "Empagliflozina 10 mg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 0
+  },
+  "cG": 0.006062770078933333,
+  "cA": 0.018422600256,
+  "tG": 10.678,
+  "tA": 5.474
+ },
+ {
+  "caso": "diabetes",
+  "cond": "salaespera-15dB",
+  "n": 18,
+  "dur": 90.26400256,
+  "G": {
+   "fT": [
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "A": {
+   "fT": [
+    "Glicemia 287",
+    "Suspende glibenclamida",
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [
+    "Glicemia 287",
+    "Suspende glibenclamida"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "cG": 0.005488990078933333,
+  "cA": 0.019050700256,
+  "tG": 9.057,
+  "tA": 5.34
+ },
+ {
+  "caso": "diabetes",
+  "cond": "salaespera-5dB",
+  "n": 18,
+  "dur": 90.26400256,
+  "G": {
+   "fT": [
+    "Empagliflozina 10 mg",
+    "NPH 10 U noche"
+   ],
+   "fR": [
+    "IMC 33,4"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "Glicemia 287",
+    "Suspende glibenclamida",
+    "Empagliflozina 10 mg",
+    "NPH 10 U noche"
+   ],
+   "fR": [
+    "Glicemia 287",
+    "Suspende glibenclamida"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 4
+  },
+  "cG": 0.005722780078933333,
+  "cA": 0.020210100256,
+  "tG": 10.236,
+  "tA": 7.339
+ },
+ {
+  "caso": "diabetes",
+  "cond": "ventilacion-15dB",
+  "n": 18,
+  "dur": 90.26400256,
+  "G": {
+   "fT": [
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [
+    "IMC 33,4"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 5
+  },
+  "A": {
+   "fT": [
+    "TSH 2,1",
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "cG": 0.006239560078933334,
+  "cA": 0.018883500256,
+  "tG": 10.68,
+  "tA": 5.515
+ },
+ {
+  "caso": "diabetes",
+  "cond": "ventilacion-5dB",
+  "n": 18,
+  "dur": 90.26400256,
+  "G": {
+   "fT": [
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [
+    "IMC 33,4"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "A": {
+   "fT": [
+    "TSH 2,1",
+    "Empagliflozina 10 mg"
+   ],
+   "fR": [
+    "Empagliflozina 10 mg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "cG": 0.005404550078933333,
+  "cA": 0.019413700255999998,
+  "tG": 6.662,
+  "tA": 5.598
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "limpio",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Foco mitral",
+    "Suspende metformina"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "pR": [],
+   "dud": 4
+  },
+  "A": {
+   "fT": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Suspende metformina"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "pR": [
+    "Saturación 21 %"
+   ],
+   "dud": 4
+  },
+  "cG": 0.0071608062944,
+  "cA": 0.023283150144000002,
+  "tG": 13.759,
+  "tA": 8.725
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "salaespera-15dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Suspende metformina"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "pR": [],
+   "dud": 4
+  },
+  "A": {
+   "fT": [
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Bisoprolol 2,5 mg"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [
+    "Bisoprolol en gramos"
+   ],
+   "dud": 5
+  },
+  "cG": 0.0070539262943999995,
+  "cA": 0.026057350144,
+  "tG": 10.958,
+  "tA": 10.144
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "salaespera-25dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Suspende metformina"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "pR": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "dud": 7
+  },
+  "A": {
+   "fT": [
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina"
+   ],
+   "fR": [],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [],
+   "dud": 5
+  },
+  "cG": 0.0068971462944,
+  "cA": 0.023823250144,
+  "tG": 12.831,
+  "tA": 8.586
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "salaespera-5dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "PA 158/94",
+    "FC 104",
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Ecocardiograma",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "PA 158/94",
+    "FC 104",
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "HbA1c 8,7",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Ecocardiograma",
+    "Electrolitos 24 h"
+   ],
+   "pT": [
+    "Saturación 21 %"
+   ],
+   "pR": [],
+   "dud": 3
+  },
+  "A": {
+   "fT": [
+    "PA 158/94",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Foco mitral",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [],
+   "dud": 11
+  },
+  "cG": 0.005779306294400001,
+  "cA": 0.026569950144,
+  "tG": 8.555,
+  "tA": 10.424
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "ventilacion-15dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "PA 158/94",
+    "FC 104",
+    "Sat 91 %",
+    "T 36,8",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "PA 158/94",
+    "FC 104",
+    "Sat 91 %",
+    "T 36,8",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [],
+   "dud": 3
+  },
+  "A": {
+   "fT": [
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Foco mitral",
+    "Furosemida 40 mg c/12 h"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [
+    "Furosemida c/2 h"
+   ],
+   "dud": 5
+  },
+  "cG": 0.0061811562944,
+  "cA": 0.024317150144000002,
+  "tG": 11.068,
+  "tA": 9.643
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "ventilacion-25dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Bisoprolol 2,5 mg",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Suspende metformina"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Saturación 21 %"
+   ],
+   "pR": [
+    "Saturación 21 %"
+   ],
+   "dud": 4
+  },
+  "A": {
+   "fT": [
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina"
+   ],
+   "fR": [
+    "Bisoprolol 2,5 mg"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [
+    "Bisoprolol en gramos"
+   ],
+   "dud": 4
+  },
+  "cG": 0.006322906294400001,
+  "cA": 0.022364650144,
+  "tG": 12.869,
+  "tA": 7.478
+ },
+ {
+  "caso": "insuficiencia",
+  "cond": "ventilacion-5dB",
+  "n": 16,
+  "dur": 103.93350144,
+  "G": {
+   "fT": [
+    "PA 158/94",
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Ecocardiograma",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "HbA1c 8,7",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "pT": [
+    "Bisoprolol en gramos",
+    "Furosemida c/2 h"
+   ],
+   "pR": [
+    "Furosemida c/2 h"
+   ],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "PA 158/94",
+    "Sat 91 %",
+    "Soplo III/VI",
+    "Foco mitral",
+    "Creatinina 2,1",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h",
+    "Bisoprolol 2,5 mg",
+    "Apixabán 2,5",
+    "Suspende metformina",
+    "Electrolitos 24 h"
+   ],
+   "fR": [
+    "Sat 91 %",
+    "NT-proBNP 4.850",
+    "Furosemida 40 mg c/12 h"
+   ],
+   "pT": [
+    "Bisoprolol en gramos"
+   ],
+   "pR": [
+    "Furosemida c/2 h"
+   ],
+   "dud": 8
+  },
+  "cG": 0.0058441762944000004,
+  "cA": 0.024398550144,
+  "tG": 13.958,
+  "tA": 9.318
+ },
+ {
+  "caso": "neumonia",
+  "cond": "limpio",
+  "n": 17,
+  "dur": 79.440003072,
+  "G": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días"
+   ],
+   "fR": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 4
+  },
+  "A": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "fR": [
+    "CURB-65 = 3"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "cG": 0.00543069009472,
+  "cA": 0.016541600307199998,
+  "tG": 9.409,
+  "tA": 4.927
+ },
+ {
+  "caso": "neumonia",
+  "cond": "salaespera-15dB",
+  "n": 17,
+  "dur": 79.440003072,
+  "G": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "fR": [
+    "CURB-65 = 3"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 3
+  },
+  "cG": 0.005390170094720001,
+  "cA": 0.017459000307199997,
+  "tG": 9.473,
+  "tA": 5.182
+ },
+ {
+  "caso": "neumonia",
+  "cond": "salaespera-5dB",
+  "n": 17,
+  "dur": 79.440003072,
+  "G": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días"
+   ],
+   "fR": [
+    "CURB-65 = 3"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "fR": [
+    "CURB-65 = 3",
+    "Suspende losartán"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 3
+  },
+  "cG": 0.005101200094719999,
+  "cA": 0.0176889003072,
+  "tG": 8.711,
+  "tA": 5.228
+ },
+ {
+  "caso": "neumonia",
+  "cond": "ventilacion-15dB",
+  "n": 17,
+  "dur": 79.440003072,
+  "G": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días"
+   ],
+   "fR": [
+    "CURB-65 = 3"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "CURB-65 = 3",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "fR": [
+    "CURB-65 = 3"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "cG": 0.005096230094719999,
+  "cA": 0.0170531003072,
+  "tG": 8.201,
+  "tA": 4.919
+ },
+ {
+  "caso": "neumonia",
+  "cond": "ventilacion-5dB",
+  "n": 17,
+  "dur": 79.440003072,
+  "G": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 3
+  },
+  "A": {
+   "fT": [
+    "CURB-65 = 3",
+    "Ceftriaxona 2 g c/24 h",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "fR": [
+    "CURB-65 = 3",
+    "Azitromicina 500 mg x 3 días",
+    "Suspende losartán"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "cG": 0.00609651009472,
+  "cA": 0.0180200003072,
+  "tG": 10.938,
+  "tA": 6.345
+ },
+ {
+  "caso": "tvp",
+  "cond": "limpio",
+  "n": 18,
+  "dur": 78.960001024,
+  "G": {
+   "fT": [
+    "Rivaroxabán 15 mg c/12 h x 21 días"
+   ],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "A": {
+   "fT": [],
+   "fR": [
+    "1 mg/kg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 0
+  },
+  "cG": 0.005886550031573333,
+  "cA": 0.0166938001024,
+  "tG": 13.008,
+  "tA": 4.697
+ },
+ {
+  "caso": "tvp",
+  "cond": "salaespera-15dB",
+  "n": 18,
+  "dur": 78.960001024,
+  "G": {
+   "fT": [
+    "Rivaroxabán 15 mg c/12 h x 21 días"
+   ],
+   "fR": [
+    "1 mg/kg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [],
+   "fR": [
+    "1 mg/kg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 0
+  },
+  "cG": 0.005393100031573334,
+  "cA": 0.0170557001024,
+  "tG": 9.295,
+  "tA": 5.015
+ },
+ {
+  "caso": "tvp",
+  "cond": "salaespera-5dB",
+  "n": 18,
+  "dur": 78.960001024,
+  "G": {
+   "fT": [
+    "Peso 70 kg",
+    "Enoxaparina 70 mg c/12 h",
+    "Rivaroxabán 15 mg c/12 h x 21 días"
+   ],
+   "fR": [
+    "Peso 70 kg",
+    "No usar antiinflamatorios"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "A": {
+   "fT": [
+    "Enoxaparina 70 mg c/12 h"
+   ],
+   "fR": [
+    "1 mg/kg"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 2
+  },
+  "cG": 0.0051641500315733335,
+  "cA": 0.015855600102400003,
+  "tG": 8.863,
+  "tA": 4.471
+ },
+ {
+  "caso": "tvp",
+  "cond": "ventilacion-15dB",
+  "n": 18,
+  "dur": 78.960001024,
+  "G": {
+   "fT": [
+    "Rivaroxabán 15 mg c/12 h x 21 días"
+   ],
+   "fR": [
+    "Enoxaparina 70 mg c/12 h",
+    "No usar antiinflamatorios"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "A": {
+   "fT": [],
+   "fR": [],
+   "pT": [],
+   "pR": [],
+   "dud": 0
+  },
+  "cG": 0.004923080031573333,
+  "cA": 0.0157731001024,
+  "tG": 8.369,
+  "tA": 4.437
+ },
+ {
+  "caso": "tvp",
+  "cond": "ventilacion-5dB",
+  "n": 18,
+  "dur": 78.960001024,
+  "G": {
+   "fT": [
+    "INR 1,1",
+    "Rivaroxabán 15 mg c/12 h x 21 días"
+   ],
+   "fR": [
+    "No usar antiinflamatorios"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 4
+  },
+  "A": {
+   "fT": [
+    "INR 1,1",
+    "Enoxaparina 70 mg c/12 h"
+   ],
+   "fR": [
+    "Enoxaparina 70 mg c/12 h",
+    "1 mg/kg",
+    "Paracetamol 1 g c/8 h",
+    "No usar antiinflamatorios"
+   ],
+   "pT": [],
+   "pR": [],
+   "dud": 1
+  },
+  "cG": 0.004940780031573333,
+  "cA": 0.0159073001024,
+  "tG": 8.281,
+  "tA": 4.842
+ }
+]

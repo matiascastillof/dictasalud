@@ -1,0 +1,177 @@
+{
+ "id": "insuficiencia-ventilacion-5dB",
+ "duracion_s": 103.93350144,
+ "ms_whisper": 3006,
+ "texto": "En el año 2017, se realizaron las tratamientos de acenocumarol, con la ayuda de la Fiscalía de la Nación y la Secretaría de Medicina, y se realizó la prueba de la enfermedad. El tratamiento de acenocumarol, que se realizó en el año 2017, fue realizado en el sector de medicina. Patotnea, diéptes almohadas, hernia bilateral, extremidades inferiores a la rodilla. La zona física, zona arterial, 158,4, depresión de frecuencia cardíaca, 104 por minuto. Irregulares de vacaciones del 1% ambiental, temperatura 36.8 grados. Irregulares, mibut, pipadas, escleritos, mibasales, isóclop, óleos sistélicos, VAD3, VAE4. Y unces, enfoco migral. Nuestra propaganda es la fibrilación auricular de las hojas ventriculatápicas con la proteína 2.1, Mg, DL, potasio 5,4, eso, endocrina y glucosilada 8,7% en el petro BNP, contenido de 50 Pg, Mg, L, y treponina, otros sensibles, la metida. Diagnósticos, urgencia cardíaca, defensa acularmente secundaria, fibrilación de la auricula y carcinoma diagnóstico. Fibrica, furosemida, 40 mg endovenosa cada dos horas, bisoprolol, 2,5 gramos de diapisabana, 2,5 de adhesivo, deshidratado, fungiculante. Disponible metformina, 27 ecopartigrama, transplorásico y confluidos clorhídricos, 24 horas.",
+ "ms_informe": 10952,
+ "uso": {
+  "queue_time": 0.276981229,
+  "prompt_tokens": 1656,
+  "prompt_time": 1.734276834,
+  "completion_tokens": 2948,
+  "completion_time": 8.694091537,
+  "total_tokens": 4604,
+  "total_time": 10.428368371,
+  "prompt_tokens_details": {
+   "cached_tokens": 1280
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1659
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "urgencia cardíaca",
+  "signos_vitales": [
+   {
+    "nombre": "presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "frecuencia cardíaca",
+    "valor": "104 lpm"
+   },
+   {
+    "nombre": "temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "antecedentes": [],
+  "examen_fisico": [],
+  "examenes": [
+   {
+    "nombre": "potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "glucosa",
+    "resultado": "8,7 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "BNP",
+    "resultado": "50 pg/mL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "troponina",
+    "resultado": "detectable",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "ecocardiograma",
+    "resultado": "no especificado",
+    "fuera_de_rango": false
+   }
+  ],
+  "diagnosticos": [
+   "fibrilación auricular",
+   "urgencia cardíaca"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg vía intravenosa cada 2 horas",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "intravenosa",
+    "frecuencia": "cada 2 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg vía oral una vez al día",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Metformina sin especificar dosis",
+    "farmaco": "metformina",
+    "dosis": "no especificado",
+    "via": "oral",
+    "frecuencia": "según prescripción previa"
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Potassium 5,4 mEq/L (hiperkalemia)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia cardíaca 104 lpm (taquicardia)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Presión arterial 158/94 mmHg (hipertensión)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de bisoprolol incierta (propuesta 2,5 mg, riesgo alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de metformina no especificada"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "158,4",
+    "propuesto": "158/94 mmHg",
+    "motivo": "Probable lectura de presión arterial sistólica/diastólica con coma en lugar de barra",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "depresión de frecuencia cardíaca, 104 por minuto",
+    "propuesto": "frecuencia cardíaca 104 lpm",
+    "motivo": "La palabra \"depresión\" parece error de reconocimiento; contexto de signos vitales indica frecuencia cardíaca",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "[Irregulares de vacaciones del 1% ambiental]",
+    "propuesto": "[Irregularidad del ritmo, saturación 1% ambiental]",
+    "motivo": "Frase incomprensible, se mantiene entre corchetes",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "enfoco migral",
+    "propuesto": "foco mitral",
+    "motivo": "Error fonético, contexto cardiológico sugiere foco mitral",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "glucosilada 8,7%",
+    "propuesto": "glucosa 8,7 mmol/L",
+    "motivo": "Probable medida de glucosa, unidad típica en laboratorio",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "2,5 gramos de diapisabana",
+    "propuesto": "diltiazem 2,5 mg",
+    "motivo": "Fármaco probable por sonido y contexto de antiarrítmico",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "27 ecopartigrama",
+    "propuesto": "ecocardiograma",
+    "motivo": "Error de reconocimiento, término cardiológico esperado",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Irregulares, mibut, pipadas, escleritos, mibasales, isóclop, óleos sistélicos, VAD3, VAE4.",
+    "propuesto": "[texto incomprensible]",
+    "motivo": "Secuencia de palabras sin sentido clínico claro",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "transplorásico y confluidos clorhídricos",
+    "propuesto": "[texto incomprensible]",
+    "motivo": "No se puede deducir significado clínico",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

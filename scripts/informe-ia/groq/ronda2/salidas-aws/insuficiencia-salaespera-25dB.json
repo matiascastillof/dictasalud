@@ -1,0 +1,226 @@
+{
+ "id": "insuficiencia-salaespera-25dB",
+ "s_transcribe": 80.301,
+ "texto": "Paciente masculino de 67 años con antecedentes de hipertensión arterial, diabetes mellitus tipo 2, insulino requiriente y enfermedad renal crónica, etapa 3B. Consulta por disnea, esfuerzo progresiva de 2 semanas de evolución, partopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla. El examen físico Presión arterial 158 sobre 94, presión de frecuencia cardíaca 104 por minuto, irregular saturación 91% ambiental, temperatura 36.8°, irregulares, ingurgitadas, crépitos bibasales y soplo oleosistólico grado 3-4-6. Enfoco mineral, electrocardiograma con fibrilación auricular de respuesta auricular rápida, laboratorio de glutenina 2.1 mg de l, potasio 5.4, hemoglobina glicoxilada 8.7%, NT-proBNP 4,850 pgml y troponina ultrasensible negativa. Diagnóstico de insuficiencia cardíaca descompensada, probablemente secundaria de fibrilación auricular de reciente diagnóstico. Se indica purosemida 40 mg endovenosa cada 12 horas, bisoprolol 2.5 g al día, apixaban 2.5 cada 12 horas ajustado a función renal. Se supone que la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas.",
+ "ms_informe": 8586,
+ "uso": {
+  "prompt_tokens": 2404,
+  "completion_tokens": 1961
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg endovenosa cada 12 horas",
+    "farmaco": "Furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg al día",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas ajustado a función renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Metformina",
+    "farmaco": "Metformina",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Presión arterial elevada: 158/94 mmHg"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia cardíaca 104 por minuto, irregular por fibrilación auricular"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Saturación de oxígeno 91% en aire ambiente"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mEq/L (límite superior)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP elevado: 4.850 pg/mL, compatible con descompensación"
+   },
+   {
+    "nivel": "media",
+    "texto": "Soplo sistólico grado III/VI (probable insuficiencia mitral)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Metformina suspendida en contexto de enfermedad renal crónica e insuficiencia cardíaca"
+   }
+  ],
+  "motivo_consulta": "Disnea de esfuerzo progresiva de 2 semanas de evolución, ortopnea de 3 almohadas, edema bilateral de extremidades inferiores hasta la rodilla",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 por minuto, irregular"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "91% en aire ambiente"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8°C"
+   }
+  ],
+  "examen_fisico": [
+   "Ingurgitación yugular",
+   "Crépitos bibasales",
+   "Soplo sistólico grado III/VI (foco mitral)",
+   "Edema bilateral de extremidades inferiores hasta la rodilla"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicoxilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular de respuesta ventricular rápida",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2 insulinorrequiriente",
+   "Enfermedad renal crónica etapa 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "partopnea",
+    "propuesto": "ortopnea",
+    "motivo": "Término médico: ortopnea es disnea al acostarse, partopnea no es término válido",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "laboratorio de glutenina 2.1 mg de l",
+    "propuesto": "Creatinina 2,1 mg/dL",
+    "motivo": "Glutenina no es parámetro de laboratorio común; en contexto de ERC se refiere a creatinina. Formato decimal chileno (coma) y unidad estándar",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "potasio 5.4",
+    "propuesto": "Potasio 5,4 mEq/L",
+    "motivo": "Formato decimal chileno y unidad estándar",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT-proBNP 4,850 pgml",
+    "propuesto": "NT-proBNP 4.850 pg/mL",
+    "motivo": "Formato chileno: punto de miles en lugar de coma, espaciado correcto en unidad",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "soplo oleosistólico",
+    "propuesto": "soplo sistólico",
+    "motivo": "Término ininteligible; por contexto (insuficiencia cardíaca) se refiere a soplo sistólico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "grado 3-4-6",
+    "propuesto": "grado III/VI",
+    "motivo": "La escala de soplos es en números romanos sobre VI; 3-4-6 transcrito se interpreta como III-IV/VI o III/VI",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Enfoco mineral",
+    "propuesto": "Foco mitral",
+    "motivo": "Término ininteligible; en contexto de soplo sistólico en ICC, se refiere al foco mitral donde se ausculta",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g al día",
+    "propuesto": "Bisoprolol 2,5 mg al día",
+    "motivo": "La dosis correcta está en mg, no en g. Formato decimal chileno. Marcar por implicación en dosis de fármaco",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "apixaban 2.5 cada 12 horas",
+    "propuesto": "Apixabán 2,5 mg cada 12 horas",
+    "motivo": "Dosis incompleta en transcripción: falta unidad. Apixabán es anticoagulante indicado en fibrilación auricular. Formato decimal chileno",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se supone que la metformina necesita",
+    "propuesto": "Se suspende metformina. Necesita",
+    "motivo": "Frase confusa. Interpretación: se trata de suspensión de metformina, no de continuación, en contexto de ERC e ICC. Se infiere del contexto pero queda duda",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "purosemida",
+    "propuesto": "Furosemida",
+    "motivo": "Deformación por reconocimiento de voz del nombre del fármaco diurético de asa",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

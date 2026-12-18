@@ -1,0 +1,151 @@
+{
+ "id": "tvp-limpio",
+ "s_transcribe": 154.671,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Niega disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37.1°, peso 70 kg. Edema de extremidad inferior izquierda con diferencia de 3.5 cm de circunferencia, signo de Ohmans positivo. Laboratorio, dímero de 2,340 ng por mililitro, plaquetas 245,000, INR 1.1, creatinina 0.7 mg por decilitro. Ecografía Doppler con trombosis venosa profunda de vena poplítea izquierda. Diagnóstico, trombosis venosa profunda poplita izquierda, provocada. Se suspenden los anticonceptivos orales. Se inicia enoxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego rivaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 g cada 8 horas si hay dolor. No usar antiinflamatorios. Control en 7 días con hemograma.",
+ "ms_informe": 4697,
+ "uso": {
+  "prompt_tokens": 2398,
+  "completion_tokens": 1120
+ },
+ "informe": {
+  "diagnosticos": [
+   "Trombosis venosa profunda de vena poplítea izquierda, provocada"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "Anticonceptivos orales",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Enoxaparina 70 mg subcutánea cada 12 horas",
+    "farmaco": "Enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Rivaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día",
+    "farmaco": "Rivaroxaban",
+    "dosis": "15 mg luego 20 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas por 21 días, luego diariamente"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol 1 g cada 8 horas si hay dolor",
+    "farmaco": "Paracetamol",
+    "dosis": "1 g",
+    "via": "oral",
+    "frecuencia": "cada 8 horas si es necesario"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "No usar antiinflamatorios",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Dímero D elevado en 2.340 ng/mL (valor normal < 500 ng/mL)."
+   },
+   {
+    "nivel": "alta",
+    "texto": "Trombosis venosa profunda confirmada por ecografía Doppler. Inicio de anticoagulación doble (enoxaparina + rivaroxaban)."
+   },
+   {
+    "nivel": "media",
+    "texto": "Paciente usuaria de anticonceptivos orales, factor de riesgo para trombosis. Suspensión indicada."
+   }
+  ],
+  "motivo_consulta": "Aumento de volumen y dolor en pantorrilla izquierda de 4 días de evolución, posterior a vuelo de 14 horas.",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1°C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "70 kg"
+   }
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homan positivo"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero D",
+    "resultado": "2.340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245.000/µL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Ecografía Doppler",
+    "resultado": "Trombosis venosa profunda de vena poplítea izquierda",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Sin antecedentes mórbidos",
+   "Usuaria de anticonceptivos orales"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Ohmans",
+    "propuesto": "Homan",
+    "motivo": "Signo clásico de trombosis venosa profunda, referido a la dorsiflexión del pie que reproduce el dolor. 'Ohmans' es deformación de 'Homan'.",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "poplita",
+    "propuesto": "poplítea",
+    "motivo": "Concordancia de género y número: 'vena poplítea' es el término anatómico correcto.",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

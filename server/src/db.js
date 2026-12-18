@@ -47,19 +47,33 @@ export function query(texto, params) {
   return pool.query(texto, params);
 }
 
-/** Ejecuta varias consultas en una transacción: o se guardan todas o ninguna. */
+/**
+ * Ejecuta varias consultas en una transacción: o se guardan todas o ninguna.
+ * No llamar a servicios externos (S3, Transcribe…) dentro de fn: la base corta una
+ * transacción inactiva a los 30 s (idle_in_transaction_session_timeout).
+ */
 export async function transaccion(fn) {
   const cliente = await pool.connect();
+  // Mientras la conexión está prestada, pg-pool no escucha sus errores. Sin este manejador,
+  // un corte de la base (por ejemplo, 25P03 por transacción inactiva) termina el proceso entero.
+  let errorConexion = null;
+  const alPerderConexion = (err) => {
+    errorConexion = err ?? new Error('conexion_perdida');
+    console.error('Se perdió la conexión con la base durante una transacción:', err?.code ?? err?.message);
+  };
+  cliente.on('error', alPerderConexion);
   try {
     await cliente.query('begin');
     const resultado = await fn(cliente);
     await cliente.query('commit');
     return resultado;
   } catch (err) {
-    await cliente.query('rollback').catch(() => {});
+    if (!errorConexion) await cliente.query('rollback').catch(() => {});
     throw err;
   } finally {
-    cliente.release();
+    cliente.removeListener('error', alPerderConexion);
+    // Con error, la conexión se descarta en vez de volver al pool.
+    cliente.release(errorConexion ?? undefined);
   }
 }
 

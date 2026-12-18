@@ -1,0 +1,187 @@
+{
+ "id": "neumonia-salaespera-5dB",
+ "s_transcribe": 137.485,
+ "texto": "Paciente femenina de 82 años, con antecedentes de hipotiroidismo, hipertensión arterial y EPOC. Consulta por fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución. Niega dolor torácico. Al examen físico, presión arterial 92 sobre 58, frecuencia cardíaca 112 por minuto, frecuencia respiratoria 28 por minuto, saturación 89% ambiental. Temperatura 38.9°. Crepitaciones en base pulmonar derecha. Glasgow 14. Laboratorio, leucocitos 16300, PCR 187 miligramos por litro, nitrógeno ureico 32 miligramos por decilitro, lactato 2.8 milimoles por litro. Radiografía de tórax con condensación basal derecha. Diagnóstico, neumonía adquirida en la comunidad grave. 65 de 3 puntos. Se hospitaliza. Se indica cetriaxona 2 g endovenosa cada 24 horas y acitromicina 500 mg oral al día por 3 días. Se suspende el osartam por hipotensión. Se mantiene levotiroxina 75 µg en ayunas. Oxígeno por naricera a 2 L/min para saturación sobre el 92%. Control de lactato en 6 horas.",
+ "ms_informe": 5228,
+ "uso": {
+  "prompt_tokens": 2369,
+  "completion_tokens": 1298
+ },
+ "informe": {
+  "diagnosticos": [
+   "Neumonía adquirida en la comunidad grave"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Ceftriaxona 2 g endovenosa cada 24 horas",
+    "farmaco": "Ceftriaxona",
+    "dosis": "2 g",
+    "via": "endovenosa",
+    "frecuencia": "cada 24 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Azitromicina 500 mg oral al día por 3 días",
+    "farmaco": "Azitromicina",
+    "dosis": "500 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender osartán por hipotensión",
+    "farmaco": "Osartán",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Levotiroxina 75 µg en ayunas",
+    "farmaco": "Levotiroxina",
+    "dosis": "75 µg",
+    "via": "oral",
+    "frecuencia": "en ayunas"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "Oxígeno por naricera a 2 L/min para saturación sobre 92%",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Control de lactato en 6 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Presión arterial 92/58 mmHg (hipotensión)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Saturación de oxígeno 89% al aire ambiental (hipoxemia)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia respiratoria 28 por minuto (taquipnea)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia cardíaca 112 por minuto (taquicardia)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Leucocitos 16.300 (elevados)"
+   },
+   {
+    "nivel": "media",
+    "texto": "PCR 187 mg/L (elevada)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Lactato 2,8 mmol/L (elevado)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Nitrógeno ureico 32 mg/dL (elevado)"
+   }
+  ],
+  "motivo_consulta": "Fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "92/58 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "112 por minuto"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "28 por minuto"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "89% al aire ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "38,9 °C"
+   },
+   {
+    "nombre": "Escala de Glasgow",
+    "valor": "14"
+   }
+  ],
+  "examen_fisico": [
+   "Crepitaciones en base pulmonar derecha"
+  ],
+  "examenes": [
+   {
+    "nombre": "Leucocitos",
+    "resultado": "16.300",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "PCR",
+    "resultado": "187 mg/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Nitrógeno ureico",
+    "resultado": "32 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Lactato",
+    "resultado": "2,8 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Radiografía de tórax",
+    "resultado": "Condensación basal derecha",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipotiroidismo",
+   "Hipertensión arterial",
+   "EPOC"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "acitromicina",
+    "propuesto": "Azitromicina",
+    "motivo": "Error de reconocimiento de voz; fármaco macrólido usado en neumonía",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "cetriaxona",
+    "propuesto": "Ceftriaxona",
+    "motivo": "Error de reconocimiento de voz; cefalosporina de tercera generación para neumonía",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "osartam",
+    "propuesto": "Osartán",
+    "motivo": "Error de reconocimiento de voz; antagonista de receptores de angiotensina II",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "65 de 3 puntos",
+    "propuesto": "[Se mantiene como se transcribió; frase ininteligible, posible referencia a escala de severidad]",
+    "motivo": "Frase confusa; podría referirse a un índice de gravedad (posiblemente CURB-65 con puntuación), pero la transcripción no es clara",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

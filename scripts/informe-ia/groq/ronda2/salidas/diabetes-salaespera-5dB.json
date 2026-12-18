@@ -1,0 +1,222 @@
+{
+ "id": "diabetes-salaespera-5dB",
+ "duracion_s": 90.26400256,
+ "ms_whisper": 2370,
+ "texto": "Paciente masculino de 54 años, con diabetes mellitus tipo 2 de 8 años de evolución, dislipidemia y obesidad, con índice de masa corporal de 33,4. Acude a control con exámenes. Refiere poliuria y polivir. Sin hipoglicemia. Presión arterial 138 sobre 86, peso 98 kilos. Hemoglobina glicosilada 10,2%, glicemia de ayuno 287 mg por decilitro, creatinina 0,9 mg por decilitro, velocidad de generación promedular 78, relación albúmina creatinina 45 mg por gramo, colesterol LDL 162 mg por decilitro, triglicéridos 310 mg por decilitro, TSH 2,1. Diabetes mellitus tipo 2 descompensada, con microalbuminuria, y dislipidemia médica. Se suspende la glibenclamida. Se aumenta la metformina a 850 mg cada 12 horas con las comidas. Se inicia empaglifloxina 10 mg al día, insulina MPH 10 unidades subcutánea en la noche, y atorvastatina 40 mg en la noche. Se mantiene el enalapril 10 mg cada 12 horas. Se deriva a nutricionista y a oftalmología para fondo de ojo. Control en 3 meses con hemoglobina glicosilada y perfil equilámbrico.",
+ "ms_informe": 7866,
+ "uso": {
+  "queue_time": 0.323259019,
+  "prompt_tokens": 1595,
+  "prompt_time": 0.264094921,
+  "completion_tokens": 3399,
+  "completion_time": 7.10035175,
+  "total_tokens": 4994,
+  "total_time": 7.364446671,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2251
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "control con exámenes",
+  "signos_vitales": [
+   {
+    "nombre": "presión arterial",
+    "valor": "138/86 mmHg"
+   },
+   {
+    "nombre": "peso",
+    "valor": "98 kg"
+   }
+  ],
+  "antecedentes": [
+   "diabetes mellitus tipo 2",
+   "dislipidemia",
+   "obesidad"
+  ],
+  "diagnosticos": [
+   "diabetes mellitus tipo 2 descompensada",
+   "microalbuminuria",
+   "dislipidemia"
+  ],
+  "examen_fisico": [],
+  "examenes": [
+   {
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "10,2 %",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Glicemia de ayuno",
+    "resultado": "287 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,9 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Velocidad de sedimentación globular",
+    "resultado": "78 mm/h",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Relación albúmina/creatinina",
+    "resultado": "45 mg/g",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Colesterol LDL",
+    "resultado": "162 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Triglicéridos",
+    "resultado": "310 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "TSH",
+    "resultado": "2,1 µIU/mL",
+    "fuera_de_rango": false
+   }
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "suspender glibenclamida",
+    "farmaco": "glibenclamida",
+    "dosis": "N/A",
+    "via": "oral",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "ajustar",
+    "detalle": "aumentar metformina a 850 mg cada 12 horas con las comidas",
+    "farmaco": "metformina",
+    "dosis": "850 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "iniciar empagliflozina 10 mg al día",
+    "farmaco": "empagliflozina",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "iniciar insulina NPH 10 unidades subcutánea en la noche",
+    "farmaco": "insulina NPH",
+    "dosis": "10 unidades",
+    "via": "subcutánea",
+    "frecuencia": "una vez al día (noche)"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "iniciar atorvastatina 40 mg en la noche",
+    "farmaco": "atorvastatina",
+    "dosis": "40 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día (noche)"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "mantener enalapril 10 mg cada 12 horas",
+    "farmaco": "enalapril",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "derivar a nutricionista",
+    "farmaco": "",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "derivar a oftalmología para fondo de ojo",
+    "farmaco": "",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "control",
+    "detalle": "control en 3 meses con hemoglobina glicosilada y perfil electrolítico",
+    "farmaco": "",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 10,2 % (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Glicemia de ayuno 287 mg/dL (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Velocidad de sedimentación globular 78 mm/h (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Relación albúmina/creatinina 45 mg/g (microalbuminuria)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Colesterol LDL 162 mg/dL (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Triglicéridos 310 mg/dL (valor elevado)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Suspensión de glibenclamida"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "polivir",
+    "propuesto": "poliuria",
+    "motivo": "error de reconocimiento de voz",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "velocidad de generación promedular",
+    "propuesto": "velocidad de sedimentación globular",
+    "motivo": "error de reconocimiento, contexto de laboratorio",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "empaglifloxina",
+    "propuesto": "empagliflozina",
+    "motivo": "fármaco deformado por sonido, indicación de SGLT2 inhibitor",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "insulina MPH",
+    "propuesto": "insulina NPH",
+    "motivo": "fármaco deformado por sonido, contexto de insulina basal",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "perfil equilámbrico",
+    "propuesto": "perfil electrolítico",
+    "motivo": "error de reconocimiento, contexto de laboratorio",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

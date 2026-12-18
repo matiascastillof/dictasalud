@@ -1,0 +1,185 @@
+{
+ "id": "insuficiencia-ventilacion-15dB",
+ "duracion_s": 103.93350144,
+ "ms_whisper": 2349,
+ "texto": ". Enfoco mineral, en nuestro aparte gamma, con fibrilación auricular de respuesta ventricular rápida, laboratorio de vitrina 2.1 MGT. GDL, potasio 5,4, hemoglobina, glicosilada, 8,7%, NT, provNP, 4.850, PGML, hidroponina, autosensible, negativa. Diagnóstico, suficiencia cardíaca descompensada, probablemente secundaria fibrilación en la auricula de reciente diagnóstico. Se indica furosemida 40 mg endovenosa cada 12 horas, bisoprolol 2,5 gramos al día. Apixaban 2,5 cada 12 horas ajustado a función renal. Se supone que la metformina necesita ecocardiograma trans torácico y control de los cholitos 24 horas.",
+ "ms_informe": 8719,
+ "uso": {
+  "queue_time": 0.209057669,
+  "prompt_tokens": 1468,
+  "prompt_time": 0.011003734,
+  "completion_tokens": 3510,
+  "completion_time": 8.320857767,
+  "total_tokens": 4978,
+  "total_time": 8.331861501,
+  "prompt_tokens_details": {
+   "cached_tokens": 1280
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2153
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Fibrilación auricular con respuesta ventricular rápida",
+  "signos_vitales": [],
+  "antecedentes": [],
+  "examen_fisico": [],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicosilada (HbA1c)",
+    "resultado": "8,7 %",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   }
+  ],
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg vía intravenosa cada 12 horas",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "IV",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Bisoprolol 2,5 mg vía oral una vez al día",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "ajustar",
+    "detalle": "Apixaban 2,5 mg vía oral cada 12 horas, ajustado a función renal",
+    "farmaco": "apixaban",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de signos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL elevada"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mmol/L elevado"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 8,7 % alta"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP 4.850 pg/mL elevado"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Corrección de dosis de bisoprolol de gramos a mg"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de apixaban ajustada a 2,5 mg cada 12 horas por función renal"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Enfoco mineral, en nuestro aparte gamma",
+    "propuesto": "[Enfoco mineral, en nuestro aparte gamma]",
+    "motivo": "Frase sin contexto clínico claro",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "laboratorio de vitrina 2.1 MGT",
+    "propuesto": "creatinina 2,1 mg/dL",
+    "motivo": "Probable referencia a creatinina en sangre; unidad MGT interpretada como mg/dL",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "GDL",
+    "propuesto": "GFR",
+    "motivo": "Abreviatura típica de filtrado glomerular",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT, provNP",
+    "propuesto": "NT-proBNP",
+    "motivo": "Marcador cardíaco habitual en insuficiencia",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "PGML",
+    "propuesto": "pg/mL",
+    "motivo": "Unidad de medida para NT‑proBNP",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "hidroponina",
+    "propuesto": "[hidroponina]",
+    "motivo": "No se reconoce término clínico; posible error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "autosensible, negativa",
+    "propuesto": "autoanticuerpo negativo",
+    "motivo": "Interpretación plausible de resultados serológicos",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2,5 gramos al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "Dosis de bisoprolol se expresa en miligramos, no gramos",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Apixaban 2,5 cada 12 horas",
+    "propuesto": "Apixaban 2,5 mg cada 12 horas",
+    "motivo": "Dosis de apixaban se indica en miligramos",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "control de los cholitos 24 horas",
+    "propuesto": "control de los signos en 24 horas",
+    "motivo": "Probable error de reconocimiento; 'cholitos' no corresponde a término clínico",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

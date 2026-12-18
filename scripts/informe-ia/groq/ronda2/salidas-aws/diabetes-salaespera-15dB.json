@@ -1,0 +1,186 @@
+{
+ "id": "diabetes-salaespera-15dB",
+ "s_transcribe": 36.083,
+ "texto": "Paciente masculino de 54 años, con diabetes mellitus tipo 2 de 8 años de evolución, dislipidemia y obesidad, con índice de masa corporal de 33.4. Acude a control con exámenes. Refiere poliuria y polidipsia. Sin hipoglicemias. Presión arterial 138 sobre 86, peso 98 kg. Laboratorio, hemoglobina glicosilada 10.2%, glicemia de ayuno 288. 87 mg/dL, creatinina 0.9 mg/dL, velocidad de filtración glomerular 78, relación albúmina creatinina 45 mg/g, colesterol LDL 162 mg/dL, triglicéridos 310 mg/dL, TSH 2.1. Diagnóstico, diabetes mellitus tipo 2 descompensada, con microalbuminuria y dislipidemia mixta. Se suspende la Se aumenta la metformina a 850 mg cada 12 horas con las comidas. Se inicia en pagliflozina 10 mg al día, insulina NPH 10 unidades subcutánea en la noche y atorvastatina 40 mg en la noche. Se mantiene el enalapril 10 mg cada 12 horas. Se deriva a nutricionista y a oftalmología para fondo de ojo. Control en 3 meses con hemoglobina glicosilada y perfil lipídico.",
+ "ms_informe": 5340,
+ "uso": {
+  "prompt_tokens": 2383,
+  "completion_tokens": 1346
+ },
+ "informe": {
+  "diagnosticos": [
+   "Diabetes mellitus tipo 2 descompensada",
+   "Microalbuminuria",
+   "Dislipidemia mixta"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "ajustar",
+    "detalle": "Aumentar metformina a 850 mg cada 12 horas con las comidas",
+    "farmaco": "Metformina",
+    "dosis": "850 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar empagliflozina 10 mg al día",
+    "farmaco": "Empagliflozina",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar insulina NPH 10 unidades subcutánea en la noche",
+    "farmaco": "Insulina NPH",
+    "dosis": "10 unidades",
+    "via": "subcutánea",
+    "frecuencia": "en la noche"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar atorvastatina 40 mg en la noche",
+    "farmaco": "Atorvastatina",
+    "dosis": "40 mg",
+    "via": "oral",
+    "frecuencia": "en la noche"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener enalapril 10 mg cada 12 horas",
+    "farmaco": "Enalapril",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "control",
+    "detalle": "Derivación a nutricionista",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Derivación a oftalmología para fondo de ojo",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 3 meses con hemoglobina glicosilada y perfil lipídico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 10,2% (valor elevado, objetivo usualmente <7%)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Glicemia de ayuno 288,87 mg/dL (muy elevada)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Colesterol LDL 162 mg/dL (elevado, objetivo usualmente <100 mg/dL)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Triglicéridos 310 mg/dL (muy elevado, objetivo usualmente <150 mg/dL)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Microalbuminuria presente (relación albúmina creatinina 45 mg/g)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Presión arterial 138/86 mmHg (levemente elevada)"
+   }
+  ],
+  "motivo_consulta": "Control por diabetes mellitus tipo 2 con resultados de exámenes",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "138/86 mmHg"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "98 kg"
+   },
+   {
+    "nombre": "Índice de masa corporal",
+    "valor": "33,4"
+   }
+  ],
+  "examen_fisico": [],
+  "examenes": [
+   {
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "10,2%",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Glicemia de ayuno",
+    "resultado": "288,87 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,9 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Velocidad de filtración glomerular",
+    "resultado": "78 mL/min/1,73 m²",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Relación albúmina creatinina",
+    "resultado": "45 mg/g",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Colesterol LDL",
+    "resultado": "162 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Triglicéridos",
+    "resultado": "310 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "TSH",
+    "resultado": "2,1 mIU/L",
+    "fuera_de_rango": false
+   }
+  ],
+  "antecedentes": [
+   "Diabetes mellitus tipo 2 de 8 años de evolución",
+   "Dislipidemia",
+   "Obesidad"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "pagliflozina",
+    "propuesto": "empagliflozina",
+    "motivo": "Deformación del reconocimiento de voz; empagliflozina es un inhibidor de SGLT2 indicado en diabetes mellitus tipo 2 con dosis habitual de 10 mg al día",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se suspende la Se aumenta",
+    "propuesto": "Se aumenta",
+    "motivo": "Fragmento transcrito con repetición confusa; se interpreta como única acción: aumentar metformina",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

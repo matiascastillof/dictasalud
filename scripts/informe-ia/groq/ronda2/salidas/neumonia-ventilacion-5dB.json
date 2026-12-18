@@ -1,0 +1,225 @@
+{
+ "id": "neumonia-ventilacion-5dB",
+ "duracion_s": 79.440003072,
+ "ms_whisper": 1532,
+ "texto": "Paciente femenina de 82 años, con antecedentes de hipotiroidismo, hipertensión arterial y EPOC. Consulta por fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución. Niega dolor torácico. Al examen físico, presión arterial 92 sobre 58, frecuencia cardíaca 112 por minuto, frecuencia respiratoria 28 por minuto, saturación 89% ambiental, temperatura 38,9 grados. Repitaciones en base pulmonar derecha. Glasgow 14. Leucocitos 16300, PCR 187 mg por litro, nitrógeno ureico 32 mg por decilitro, lactato 2,8 mmol por litro. Radiografía de tórax con condensación basal derecha. Diagnóstico, neumonía adquirida en la comunidad grave, GERD 65 de 3 puntos. Se hospitaliza. Se indica cefriaxón a 2 gramos endovenosa cada 24 horas y acitromicina 500 miligramos oral al día por 3 días. Se suspende losartán por hipotensión. Se mantiene levotiroxina 75 microgramos en ayunas. Oxígeno por naricera a 2 litros por minuto para saturación sobre 92%. Control de lactato en 6 horas.",
+ "ms_informe": 9406,
+ "uso": {
+  "queue_time": 0.209504213,
+  "prompt_tokens": 3102,
+  "prompt_time": 0.002367761,
+  "completion_tokens": 3695,
+  "completion_time": 9.004503633,
+  "total_tokens": 6797,
+  "total_time": 9.006871394,
+  "prompt_tokens_details": {
+   "cached_tokens": 1536
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2403
+  }
+ },
+ "fallosJson": 1,
+ "informe": {
+  "motivo_consulta": "Fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución.",
+  "antecedentes": [
+   "Hipotiroidismo",
+   "Hipertensión arterial",
+   "EPOC"
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "92/58 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "112 /min"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "28 /min"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "89% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "38,9 °C"
+   },
+   {
+    "nombre": "Glasgow",
+    "valor": "14"
+   }
+  ],
+  "examen_fisico": [
+   "Rales en base pulmonar derecha",
+   "Glasgow 14"
+  ],
+  "examenes": [
+   {
+    "nombre": "Leucocitos",
+    "resultado": "16.300 /µL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "PCR",
+    "resultado": "187 mg/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Nitrógeno ureico",
+    "resultado": "32 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Lactato",
+    "resultado": "2,8 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Radiografía de tórax",
+    "resultado": "Condensación basal derecha",
+    "fuera_de_rango": true
+   }
+  ],
+  "diagnosticos": [
+   "Neumonía adquirida en la comunidad grave"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Ceftriaxona 2 g intravenosa cada 24 horas",
+    "farmaco": "Ceftriaxona",
+    "dosis": "2 g",
+    "via": "intravenosa",
+    "frecuencia": "cada 24 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Azitromicina 500 mg oral una vez al día por 3 días",
+    "farmaco": "Azitromicina",
+    "dosis": "500 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender losartán por hipotensión",
+    "farmaco": "Losartán",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener levotiroxina 75 µg en ayunas",
+    "farmaco": "Levotiroxina",
+    "dosis": "75 µg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Oxígeno por vía nasal a 2 L/min para mantener saturación >92%",
+    "farmaco": "",
+    "dosis": "2 L/min",
+    "via": "nasal",
+    "frecuencia": "continuo"
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de lactato en 6 horas",
+    "farmaco": "",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hipotensión (PA 92/58 mmHg)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Taquicardia (FC 112 /min)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Taquipnea (FR 28 /min)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hipoxemia (SatO2 89% ambiental)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Fiebre (Temp 38,9 °C)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Leucocitosis (16.300 /µL)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "PCR elevada (187 mg/L)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "BUN elevado (32 mg/dL)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Lactato elevado (2,8 mmol/L)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Suspensión de losartán"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Escala CURB-65 3 puntos (neumonía grave)"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "acitromicina",
+    "propuesto": "Azitromicina",
+    "motivo": "Fármaco mal escuchado, antibiótico para neumonía",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "GERD 65 de 3 puntos",
+    "propuesto": "CURB-65 de 3 puntos",
+    "motivo": "Escala de gravedad para neumonía, error de reconocimiento",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "naricera",
+    "propuesto": "nasal",
+    "motivo": "Término de vía de oxígeno",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Repitaciones",
+    "propuesto": "Rales",
+    "motivo": "Término físico pulmonar",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "acetromicina 500 miligramos oral al día por 3 días",
+    "propuesto": "Azitromicina 500 mg oral al día por 3 días",
+    "motivo": "Corrección de nombre y unidad del antibiótico",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "ceftriaxón a 2 gramos endovenosa cada 24 horas",
+    "propuesto": "Ceftriaxona 2 g intravenosa cada 24 horas",
+    "motivo": "Normalización de nombre y unidad",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

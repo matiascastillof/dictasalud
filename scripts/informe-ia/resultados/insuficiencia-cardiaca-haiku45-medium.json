@@ -1,0 +1,190 @@
+{
+  "consumo": {
+    "modelo": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "esfuerzo": "medium",
+    "segundos": 8.216,
+    "palabras_transcripcion": 157,
+    "tokens_entrada": 2420,
+    "tokens_salida": 1591,
+    "costo_usd": 0.011413
+  },
+  "informe": {
+    "diagnosticos": [
+      "Insuficiencia cardíaca descompensada",
+      "Fibrilación auricular de reciente diagnóstico"
+    ],
+    "indicaciones": [
+      {
+        "tipo": "iniciar",
+        "detalle": "Furosemida 40 mg endovenosa cada 12 horas",
+        "farmaco": "Furosemida",
+        "dosis": "40 mg",
+        "via": "endovenosa",
+        "frecuencia": "cada 12 horas"
+      },
+      {
+        "tipo": "iniciar",
+        "detalle": "Bisoprolol 2,5 mg al día",
+        "farmaco": "Bisoprolol",
+        "dosis": "2,5 mg",
+        "via": "oral",
+        "frecuencia": "al día"
+      },
+      {
+        "tipo": "iniciar",
+        "detalle": "Apixabán 2,5 mg cada 12 horas, ajustado por función renal",
+        "farmaco": "Apixabán",
+        "dosis": "2,5 mg",
+        "via": "oral",
+        "frecuencia": "cada 12 horas"
+      },
+      {
+        "tipo": "examen",
+        "detalle": "Ecocardiograma transtorácico",
+        "farmaco": "",
+        "dosis": "",
+        "via": "",
+        "frecuencia": ""
+      },
+      {
+        "tipo": "control",
+        "detalle": "Control de electrolitos en 24 horas",
+        "farmaco": "",
+        "dosis": "",
+        "via": "",
+        "frecuencia": "en 24 horas"
+      }
+    ],
+    "alertas": [
+      {
+        "nivel": "alta",
+        "texto": "Creatinina 2,1 mg/dL con ERC etapa 3B; requiere ajuste de dosis de fármacos"
+      },
+      {
+        "nivel": "alta",
+        "texto": "Potasio 5,4 mEq/L elevado; paciente en bisoprolol y posiblemente apixabán"
+      },
+      {
+        "nivel": "alta",
+        "texto": "NT-proBNP 4.850 pg/mL muy elevado; insuficiencia cardíaca descompensada"
+      },
+      {
+        "nivel": "alta",
+        "texto": "Saturación de oxígeno 91% con disnea de esfuerzo progresiva"
+      },
+      {
+        "nivel": "alta",
+        "texto": "Fibrilación auricular de respuesta ventricular rápida (104 lpm) en tratamiento anticoagulante"
+      },
+      {
+        "nivel": "media",
+        "texto": "Metformina: indicación de suspensión o ajuste no clara en el dictado"
+      }
+    ],
+    "motivo_consulta": "Disnea de esfuerzo progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla.",
+    "signos_vitales": [
+      {
+        "nombre": "Presión arterial",
+        "valor": "158/94 mmHg"
+      },
+      {
+        "nombre": "Frecuencia cardíaca",
+        "valor": "104 lpm, irregular"
+      },
+      {
+        "nombre": "Saturación de oxígeno",
+        "valor": "91% ambiental"
+      },
+      {
+        "nombre": "Temperatura",
+        "valor": "36,8 °C"
+      }
+    ],
+    "examen_fisico": [
+      "Yugulares ingurgitadas",
+      "Estertores bibasales",
+      "Soplo holosistólico grado III/VI"
+    ],
+    "examenes": [
+      {
+        "nombre": "Creatinina",
+        "resultado": "2,1 mg/dL",
+        "fuera_de_rango": true
+      },
+      {
+        "nombre": "Potasio",
+        "resultado": "5,4 mEq/L",
+        "fuera_de_rango": true
+      },
+      {
+        "nombre": "Hemoglobina glicoxilada",
+        "resultado": "8,7%",
+        "fuera_de_rango": false
+      },
+      {
+        "nombre": "NT-proBNP",
+        "resultado": "4.850 pg/mL",
+        "fuera_de_rango": true
+      },
+      {
+        "nombre": "Troponina ultrasensible",
+        "resultado": "Negativa",
+        "fuera_de_rango": false
+      },
+      {
+        "nombre": "Electrocardiograma",
+        "resultado": "Fibrilación auricular de respuesta ventricular rápida",
+        "fuera_de_rango": true
+      }
+    ],
+    "antecedentes": [
+      "Hipertensión arterial",
+      "Diabetes mellitus tipo 2 insulinorrequiriente",
+      "Enfermedad renal crónica etapa 3B"
+    ],
+    "palabras_dudosas": [
+      {
+        "transcrito": "presión de frecuencia cardíaca. 104 por minuto",
+        "propuesto": "frecuencia cardíaca 104 lpm",
+        "motivo": "Transcripción confusa; contexto clínico sugiere que se refiere a frecuencia cardíaca, no presión arterial",
+        "riesgo": "bajo"
+      },
+      {
+        "transcrito": "Cretirizina 2.1 mg de L",
+        "propuesto": "Creatinina 2,1 mg/dL",
+        "motivo": "Error de reconocimiento de voz; en contexto de ERC y función renal, debe ser creatinina. Formato chileno: coma decimal y unidad correcta",
+        "riesgo": "alto"
+      },
+      {
+        "transcrito": "potasio 5.4 Eso, eso",
+        "propuesto": "Potasio 5,4 mEq/L",
+        "motivo": "Valor de potasio en mEq/L; formato chileno con coma decimal",
+        "riesgo": "bajo"
+      },
+      {
+        "transcrito": "soplo oleosistólico grado 3-4. -6. Enfoque mineral",
+        "propuesto": "Soplo holosistólico grado III/VI",
+        "motivo": "Error de reconocimiento: 'oleosistólico' es 'holosistólico'; '3-4. -6' es grado III/VI en romanos; 'Enfoque mineral' no tiene sentido clínico en este contexto",
+        "riesgo": "bajo"
+      },
+      {
+        "transcrito": "bisoprolol 2.5 g al día",
+        "propuesto": "Bisoprolol 2,5 mg al día",
+        "motivo": "La unidad correcta es mg, no g. Dosis de 2,5 mg es estándar para bisoprolol. Formato chileno con coma decimal",
+        "riesgo": "alto"
+      },
+      {
+        "transcrito": "a Pixabahn 2.5 cada 12 horas",
+        "propuesto": "Apixabán 2,5 mg cada 12 horas",
+        "motivo": "Error de reconocimiento de voz; apixabán es anticoagulante indicado en fibrilación auricular. Dosis 2,5 mg c/12h es estándar. Falta vía de administración (oral) y unidad (mg)",
+        "riesgo": "alto"
+      },
+      {
+        "transcrito": "se supone que la metformina necesita ecocardiograma",
+        "propuesto": "[se supone que la metformina] necesita ecocardiograma transtorácico",
+        "motivo": "Frase confusa: no queda claro si se suspende, mantiene o ajusta metformina. Se deja entre corchetes por ambigüedad",
+        "riesgo": "alto"
+      }
+    ]
+  }
+}

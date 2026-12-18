@@ -1,0 +1,197 @@
+{
+ "id": "tvp-limpio",
+ "duracion_s": 78.960001024,
+ "ms_whisper": 1688,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Niega disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37,1 grados, peso 70 kilos. Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia, signo de Oman's positivo. Dímero de 2340 ng por mililitro, plaquetas 245000, INR 1,1, creatinina 0,7 mg por decilitro. Ecografía Doppler con trombosis venosa profunda de vena poplitea izquierda. Trombosis venosa profunda poplitea izquierda, provocada. Se suspenden los anticonceptivos orales. Se inicia enoxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego ribaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 gramos cada 8 horas si hay dolor. No usar antiinflamatorios. Control en 7 días con hemograma.",
+ "ms_informe": 11320,
+ "uso": {
+  "queue_time": 0.406590607,
+  "prompt_tokens": 1579,
+  "prompt_time": 0.036355399,
+  "completion_tokens": 4128,
+  "completion_time": 10.790524,
+  "total_tokens": 5707,
+  "total_time": 10.826879399,
+  "prompt_tokens_details": {
+   "cached_tokens": 1280
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 3193
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Dolor e incremento de volumen en pantorrilla izquierda de 4 días de evolución, posterior a vuelo de 14 horas",
+  "antecedentes": [
+   "Uso de anticonceptivos orales"
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1 °C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "70 kg"
+   }
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homans positivo"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero D",
+    "resultado": "2340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245000 /mm3",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Ecografía Doppler venosa",
+    "resultado": "trombosis venosa profunda de vena poplítea izquierda",
+    "fuera_de_rango": true
+   }
+  ],
+  "diagnosticos": [
+   "Trombosis venosa profunda poplítea izquierda"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "anticonceptivos orales",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar enoxaparina 70 mg subcutánea cada 12 horas (1 mg/kg)",
+    "farmaco": "enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar rivaroxaban 15 mg cada 12 horas por 21 días",
+    "farmaco": "rivaroxaban",
+    "dosis": "15 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener rivaroxaban 20 mg al día después de 21 días",
+    "farmaco": "rivaroxaban",
+    "dosis": "20 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol 1 g cada 8 horas si hay dolor",
+    "farmaco": "paracetamol",
+    "dosis": "1 g",
+    "via": "oral",
+    "frecuencia": "cada 8 horas"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "No usar antiinflamatorios",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Dímero D elevado (2340 ng/mL) fuera de rango habitual"
+   },
+   {
+    "nivel": "media",
+    "texto": "Suspensión de anticonceptivos orales"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "signo de Oman's positivo",
+    "propuesto": "signo de Homans positivo",
+    "motivo": "Corrección del nombre del signo clínico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Dímero de 2340 ng por mililitro",
+    "propuesto": "Dímero D 2340 ng/mL",
+    "motivo": "Corrección de unidad y nombre del análisis",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "ribaroxaban",
+    "propuesto": "rivaroxaban",
+    "motivo": "Corrección del nombre del fármaco anticoagulante",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Paracetamol 1 gramos",
+    "propuesto": "Paracetamol 1 g",
+    "motivo": "Corrección de unidad de masa",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "presión arterial 118 sobre 72",
+    "propuesto": "presión arterial 118/72 mmHg",
+    "motivo": "Formato de presión arterial",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "temperatura 37,1 grados",
+    "propuesto": "temperatura 37,1 °C",
+    "motivo": "Unidad de temperatura",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "creatinina 0,7 mg por decilitro",
+    "propuesto": "creatinina 0,7 mg/dL",
+    "motivo": "Formato de unidad",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

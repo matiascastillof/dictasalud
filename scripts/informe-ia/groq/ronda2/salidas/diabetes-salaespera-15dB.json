@@ -1,0 +1,190 @@
+{
+ "id": "diabetes-salaespera-15dB",
+ "duracion_s": 90.26400256,
+ "ms_whisper": 1889,
+ "texto": "Paciente masculino de 54 años, con diabetes mellitus tipo 2 de 8 años de evolución, dislipidemia y obesidad, con índice de masa corporal de 33,4. Acude a control con exámenes. Refiere poliuria y polidipsia. Sin hipoglicemias. Presión arterial 138 sobre 86, peso 98 kilos. Laboratorio, hemoglobina glicosilada 10,2%, glicemia de ayuno 287 mg por decilitro, creatinina 0,9 mg por decilitro, velocidad de filtración glomerular 78, relación albúmina creatinina 45 mg por gramo, colesterol LDL 162 mg por decilitro, triglicéridos 310 mg por decilitro, TSH 2,1. Diabetes mellitus tipo 2 descompensada, con microalbuminuria, y dislipidemia mixta. Se suspende la glibenclamida. Se aumenta la metformina a 850 mg cada 12 horas con las comidas. Se inicia empaglifloxina 10 mg al día, insulina NPH 10 unidades subcutánea en la noche, y atorvastatina 40 mg en la noche. Se mantiene el enalapril 10 mg cada 12 horas. Se deriva a nutricionista y a oftalmología para fondo de ojo. Controlen 3 meses con hemoglobina glicosilada y perfil lipídico.",
+ "ms_informe": 7168,
+ "uso": {
+  "queue_time": 0.274926942,
+  "prompt_tokens": 1603,
+  "prompt_time": 0.102578282,
+  "completion_tokens": 3066,
+  "completion_time": 6.554126493,
+  "total_tokens": 4669,
+  "total_time": 6.656704775,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1786
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Control con exámenes",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "138/86 mmHg"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "98 kg"
+   }
+  ],
+  "antecedentes": [
+   "Diabetes mellitus tipo 2 (8 años)",
+   "Dislipidemia",
+   "Obesidad (IMC 33,4)"
+  ],
+  "diagnosticos": [
+   "Diabetes mellitus tipo 2 descompensada",
+   "Microalbuminuria",
+   "Dislipidemia mixta"
+  ],
+  "examen_fisico": [],
+  "examenes": [
+   {
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "10,2 %",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Glicemia de ayuno",
+    "resultado": "287 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,9 mg/dL",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Velocidad de filtración glomerular",
+    "resultado": "78 mL/min/1,73 m²",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Relación albúmina/creatinina",
+    "resultado": "45 mg/g",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Colesterol LDL",
+    "resultado": "162 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Triglicéridos",
+    "resultado": "310 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "TSH",
+    "resultado": "2,1 µUI/mL",
+    "fuera_de_rango": false
+   }
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender glibenclamida",
+    "farmaco": "glibenclamida",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "ajustar",
+    "detalle": "Aumentar metformina a 850 mg cada 12 horas con las comidas",
+    "farmaco": "metformina",
+    "dosis": "850 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar empagliflozina 10 mg al día",
+    "farmaco": "empagliflozina",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar insulina NPH 10 unidades subcutánea en la noche",
+    "farmaco": "insulina NPH",
+    "dosis": "10 unidades",
+    "via": "subcutánea",
+    "frecuencia": "una vez al día en la noche"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar atorvastatina 40 mg en la noche",
+    "farmaco": "atorvastatina",
+    "dosis": "40 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día en la noche"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener enalapril 10 mg cada 12 horas",
+    "farmaco": "enalapril",
+    "dosis": "10 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "Derivar a nutricionista",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "otra",
+    "detalle": "Derivar a oftalmología para fondo de ojo",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 3 meses con hemoglobina glicosilada y perfil lipídico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 10,2 % (fuera de rango)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Glicemia de ayuno 287 mg/dL (fuera de rango)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Relación albúmina/creatinina 45 mg/g (microalbuminuria)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Colesterol LDL 162 mg/dL (fuera de rango)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Triglicéridos 310 mg/dL (fuera de rango)"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "empaglifloxina",
+    "propuesto": "empagliflozina",
+    "motivo": "Corrección del nombre del fármaco según sonido y contexto (inhibidor SGLT2)",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

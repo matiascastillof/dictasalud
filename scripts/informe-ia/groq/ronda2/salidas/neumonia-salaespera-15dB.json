@@ -1,0 +1,214 @@
+{
+ "id": "neumonia-salaespera-15dB",
+ "duracion_s": 79.440003072,
+ "ms_whisper": 1781,
+ "texto": "Paciente femenina de 82 años, con antecedentes de hipotiroidismo, hipertensión arterial y EPOC. Consulta por fiebre, tos con espectoración purulenta y compromiso del estado general de 3 días de evolución. Niega dolor torácico. Al examen físico, presión arterial 92 sobre 58, frecuencia cardíaca 112 por minuto, frecuencia respiratoria 28 por minuto, saturación 89% ambiental, temperatura 38,9 grados. Repitaciones en base pulmonar derecha. Glasgow 14. Leucocitos 16300, PCR 187 mg por litro, nitrógeno ureico 32 mg por decilitro, lactato 2,8 mmol por litro. Radiografía de tórax con condensación basal derecha. Neumonía adquirida en la comunidad grave, KEF 65 de 3 puntos. Se hospitaliza. Se indica Cepriaxona 2 gramos endovenosa cada 24 horas y Acitromicina 500 miligramos oral al día por 3 días. Se suspende losartán por hipotensión. Se mantiene Levotiroxina 75 microgramos en ayunas. Oxígeno por naricera a 2 litros por minuto para saturación sobre 92%. Control de lactato en 6 horas.",
+ "ms_informe": 7692,
+ "uso": {
+  "queue_time": 0.313258417,
+  "prompt_tokens": 1564,
+  "prompt_time": 0.079918982,
+  "completion_tokens": 3415,
+  "completion_time": 7.108002134,
+  "total_tokens": 4979,
+  "total_time": 7.187921116,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1975
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Fiebre, tos con esputo purulento y deterioro del estado general de 3 días de evolución",
+  "antecedentes": [
+   "Hipotiroidismo",
+   "Hipertensión arterial",
+   "EPOC"
+  ],
+  "diagnosticos": [
+   "Neumonía adquirida en la comunidad grave"
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "92/58 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "112 /min"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "28 /min"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "89% en aire ambiente"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "38,9 °C"
+   },
+   {
+    "nombre": "Glasgow",
+    "valor": "14"
+   }
+  ],
+  "examen_fisico": [
+   "Rales en base pulmonar derecha"
+  ],
+  "examenes": [
+   {
+    "nombre": "Radiografía de tórax",
+    "resultado": "Condensación basal derecha",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Leucocitos",
+    "resultado": "16.300 /µL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "PCR",
+    "resultado": "187 mg/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Nitrógeno ureico",
+    "resultado": "32 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Lactato",
+    "resultado": "2,8 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "CURB-65",
+    "resultado": "3 puntos",
+    "fuera_de_rango": true
+   }
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Ceftriaxona 2 g IV cada 24 horas",
+    "farmaco": "Ceftriaxona",
+    "dosis": "2 g",
+    "via": "IV",
+    "frecuencia": "cada 24 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Azitromicina 500 mg vía oral una vez al día durante 3 días",
+    "farmaco": "Azitromicina",
+    "dosis": "500 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender losartán por hipotensión",
+    "farmaco": "Losartán",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener levotiroxina 75 µg en ayunas",
+    "farmaco": "Levotiroxina",
+    "dosis": "75 µg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "otra",
+    "detalle": "Oxígeno por cánula nasal a 2 L/min para mantener saturación >92%",
+    "farmaco": "",
+    "dosis": "2 L/min",
+    "via": "nasal",
+    "frecuencia": "continuo"
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de lactato en 6 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hipotensión (PA 92/58 mmHg)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Taquicardia (FC 112 /min)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hipoxemia (Sat 89% en aire ambiente)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Leucocitosis (16.300 /µL)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "PCR elevada (187 mg/L)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Lactato elevado (2,8 mmol/L)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "CURB-65 3 puntos (alto riesgo)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Suspensión de losartán por hipotensión"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Cepriaxona",
+    "propuesto": "Ceftriaxona",
+    "motivo": "Error de reconocimiento, antibiótico de primera línea para neumonía",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Acitromicina",
+    "propuesto": "Azitromicina",
+    "motivo": "Error de reconocimiento, antibiótico macrólido indicado",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Repitaciones",
+    "propuesto": "Rales",
+    "motivo": "Término físico pulmonar, contexto de examen respiratorio",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "KEF 65 de 3 puntos",
+    "propuesto": "CURB-65 3 puntos",
+    "motivo": "Escala de gravedad de neumonía, error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "nitrógeno ureico 32 mg por decilitro",
+    "propuesto": "Nitrógeno ureico 32 mg/dL",
+    "motivo": "Unidad estándar en laboratorio",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "naricera",
+    "propuesto": "cánula nasal",
+    "motivo": "Dispositivo de oxígeno, término correcto",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}
