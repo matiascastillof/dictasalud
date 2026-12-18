@@ -8,12 +8,13 @@ import { ErrorProveedor } from '../errores.js';
  * - proveedor: el que entrega proveedores.informe() (Bedrock o Groq).
  * - sistema: prompt del sistema con las reglas y el esquema JSON del informe.
  * - texto: la transcripción.
+ * - alUso({ entrada, salida }): opcional, se llama en cada intento con los tokens consumidos.
  * - validar(objeto): devuelve el informe validado o lanza (por ejemplo, un esquema zod .parse).
  */
-export async function estructurarInforme(proveedor, { sistema, texto, validar = (o) => o, intentos = 2, maxTokens }) {
+export async function estructurarInforme(proveedor, { sistema, texto, validar = (o) => o, intentos = 2, maxTokens, alUso }) {
   let ultimo;
   for (let i = 0; i < intentos; i++) {
-    const crudo = await proveedor.generar({ sistema, texto, maxTokens });
+    const crudo = await proveedor.generar({ sistema, texto, maxTokens, alUso });
     try {
       return { informe: validar(extraerJson(crudo)), proveedor: proveedor.nombre, modelo: proveedor.modelo };
     } catch (err) {

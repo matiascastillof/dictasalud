@@ -6,6 +6,7 @@ import { ajustar, type ImagenPng } from './imagen'
 import { escapar, tablaParaInforme, type TablaEscala, type TablaInforme } from './informe'
 import { seccionesConTexto, type SeccionesInforme } from '../data/plantillaInforme'
 import { formatearRut } from './rut'
+import { TITULOS_IA, type SeccionesIa } from './informeIa'
 
 export type DatosInforme = {
   folio: string
@@ -16,6 +17,8 @@ export type DatosInforme = {
   /** Solo para cirujanos con firma guardada. */
   firma: ImagenPng | null
   motivo: string
+  /** Informe ordenado con IA: diagnóstico, indicaciones y hallazgos, antes del motivo. */
+  arriba: { titulo: string; texto: string }[]
   /** Secciones del formato ya numeradas ("1. Antecedentes de ingreso"), solo las que tienen texto. */
   secciones: { titulo: string; texto: string }[]
   escalas: TablaInforme[]
@@ -187,6 +190,7 @@ export function informeHtmlCompleto(d: DatosInforme): string {
 <div class="ficha">
   <section><h2>Datos de la atención</h2>${tablaHtml(atencion)}</section>
 </div>
+${d.arriba.map((x) => seccionHtml(x.titulo, x.texto)).join('\n')}
 ${seccionHtml('Motivo de consulta', d.motivo)}
 ${d.secciones.map((x) => seccionHtml(x.titulo, x.texto)).join('\n')}
 ${escalas}
@@ -503,6 +507,7 @@ export async function descargarWord(d: DatosInforme): Promise<void> {
           }),
           titulo('Datos de la atención'),
           ficha(atencion),
+          ...d.arriba.flatMap((x) => seccion(x.titulo, x.texto)),
           ...seccion('Motivo de consulta', d.motivo),
           ...d.secciones.flatMap((x) => seccion(x.titulo, x.texto)),
           ...escalas,
@@ -537,9 +542,30 @@ export function armarInforme(c: {
   diagnostico?: string
   /** Folio de la consulta: el mismo en cada descarga, para no duplicar el informe guardado. */
   folio?: string
+  /** Informe ordenado con IA y revisado: reemplaza las secciones y el dictado original. */
+  ia?: SeccionesIa | null
 }): DatosInforme {
   const emitido = new Date()
+  const ia = c.ia
+  const conTexto = (claves: (keyof SeccionesIa)[]) =>
+    ia ? claves.map((k) => ({ titulo: TITULOS_IA[k], texto: ia[k] })).filter((x) => x.texto.trim()) : []
+  if (ia) {
+    return {
+      folio: c.folio ?? nuevoFolio(emitido),
+      emitido,
+      perfil: c.perfil,
+      lugar: c.lugar,
+      logo: c.logo,
+      firma: c.perfil.profesion === 'medico' ? c.firma : null,
+      motivo: ia.motivo,
+      arriba: conTexto(['diagnostico', 'indicaciones', 'hallazgos']),
+      secciones: conTexto(['examenFisico', 'examenes', 'antecedentes']),
+      escalas: c.tablas.map(tablaParaInforme).filter((t): t is TablaInforme => t !== null),
+      diagnostico: '',
+    }
+  }
   return {
+    arriba: [],
     folio: c.folio ?? nuevoFolio(emitido),
     emitido,
     perfil: c.perfil,

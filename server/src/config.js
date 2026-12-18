@@ -55,6 +55,8 @@ export const config = {
   informe: {
     proveedor: (process.env.INFORME_PROVEEDOR ?? 'bedrock').trim().toLowerCase(),
     bedrockModelo: process.env.BEDROCK_MODELO_INFORME?.trim() || null,
+    // «Ordenar con IA» por día (hora de Chile) y profesional.
+    cuotaDiaria: Number(process.env.IA_CUOTA_DIARIA ?? 60),
   },
 
   // Groq (EE. UU.). La API key va en Secrets Manager como {"api_key": "..."}, nunca en este archivo.

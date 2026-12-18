@@ -35,6 +35,7 @@ const app = crearApp({
   proxies: config.proxies,
   admin: { correoAdmin: config.admin.correo, finanzas: config.admin.finanzas },
   enviarCorreo: crearEnviadorCorreo({ region: config.region, remitente: config.correoRemitente }),
+  informeIa: { proveedor: () => proveedores.informe(), cuotaDiaria: config.informe.cuotaDiaria },
   transcripcion: {
     s3: s3Audios,
     proveedores,
