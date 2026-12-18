@@ -40,7 +40,7 @@ const app = crearApp({
     s3: s3Audios,
     proveedores,
     bucket: config.transcripcion.bucketAudios,
-    opciones: config.transcripcion.opciones,
+    opciones: { ...config.transcripcion.opciones, informeAutomatico: config.informe.automatico },
   },
 });
 

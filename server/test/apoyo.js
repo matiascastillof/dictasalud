@@ -18,7 +18,7 @@ export async function prepararBd() {
   await admin.connect();
   await admin.query('drop schema public cascade; create schema public; grant usage on schema public to public');
   await admin.query('drop type if exists estado_transcripcion cascade').catch(() => {});
-  for (const archivo of ['001_esquema.sql', '002_transcripciones.sql', '007_proveedores.sql']) {
+  for (const archivo of ['001_esquema.sql', '002_transcripciones.sql', '007_proveedores.sql', '008_informe_ia.sql', '011_informe_audio.sql']) {
     await admin.query(fs.readFileSync(new URL(`../sql/${archivo}`, import.meta.url), 'utf8'));
   }
   return admin;

@@ -7,14 +7,16 @@ import {
   esperarTranscripcion,
   tipoAudio,
   transcribirArchivo,
+  type DetalleTranscripcion,
 } from '../services/transcripciones'
+import InformeAudio from '../components/InformeAudio'
 
 type Audio = { url: string; nombre: string; archivo: File }
 type Fase =
   | { tipo: 'listo' }
   | { tipo: 'subiendo'; avance: number }
   | { tipo: 'procesando' }
-  | { tipo: 'completada'; texto: string }
+  | { tipo: 'completada'; texto: string; detalle: DetalleTranscripcion }
 
 export default function Transcribir() {
   const { perfil } = useAreaPrivada()
@@ -69,7 +71,7 @@ export default function Transcribir() {
       setFase({ tipo: 'procesando' })
       const t = await esperarTranscripcion(id, control.signal)
       if (t.estado === 'completada') {
-        setFase({ tipo: 'completada', texto: t.texto ?? '' })
+        setFase({ tipo: 'completada', texto: t.texto ?? '', detalle: t })
       } else {
         setFase({ tipo: 'listo' })
         setError('No pudimos transcribir este audio. Revisa que se escuche bien e inténtalo de nuevo.')
@@ -144,6 +146,15 @@ export default function Transcribir() {
               Transcribiendo… Suele tardar menos que la duración del audio. Puedes dejar esta página: el
               resultado quedará en Mis transcripciones.
             </p>
+          )}
+          {fase.tipo === 'completada' && (
+            <InformeAudio
+              key={fase.detalle.id}
+              id={fase.detalle.id}
+              texto={fase.texto}
+              estado={fase.detalle.informe_estado}
+              informe={fase.detalle.informe}
+            />
           )}
           {fase.tipo === 'completada' && (
             <textarea

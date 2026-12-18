@@ -82,6 +82,13 @@ journalctl -u dictasalud-transcriptor -f   # debe decir "worker_iniciado"
 ```
 En Groq: activar **Zero Data Retention** en Settings → Data Controls antes de mandar audios.
 
+**Informe ordenado de los audios subidos (sql/011).** Al iniciar un audio, la API deja
+`informe_estado = 'pendiente'`. Cuando la transcripción termina (Groq o Transcribe), el worker
+`dictasalud-transcriptor` toma el texto en sus ratos libres, pide el informe a `INFORME_PROVEEDOR`
+(mismo prompt, esquema y cuota `IA_CUOTA_DIARIA` que «Ordenar con IA») y lo guarda en la fila
+(`listo`, `fallido` u `omitido`). La página lo muestra con «Ver informe ordenado». `INFORME_AUDIO=0` lo apaga.
+Hay que ejecutar `server/sql/011_informe_audio.sql` como `dictasalud_admin` antes de publicar.
+
 **Volver a AWS:** `TRANSCRIPCION_PROVEEDOR=aws` e `INFORME_PROVEEDOR=bedrock` en `/etc/dictasalud-api.env` y
 `sudo systemctl restart dictasalud-api`. Deja el worker encendido hasta que no queden filas `procesando` de Groq.
 La Lambda y EventBridge no cambian.

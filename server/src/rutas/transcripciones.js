@@ -16,6 +16,7 @@ export const OPCIONES_POR_DEFECTO = {
   idioma: 'es-US', // Transcribe estándar (Medical solo existe en inglés)
   vocabulario: 'dictasalud-medico',
   zona: 'America/Santiago',
+  informeAutomatico: false, // marcar la fila para que el worker arme el informe ordenado (sql/011)
 };
 
 const COLUMNAS = 'id, estado, creado_en, iniciado_en, finalizado_en, duracion_seg';
@@ -262,7 +263,7 @@ export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firm
     const act = await query(
       `update public.transcripciones
           set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now(),
-              proveedor = $6, intentos = 0, reintentar_en = null
+              proveedor = $6, intentos = 0, reintentar_en = null${o.informeAutomatico ? ", informe_estado = 'pendiente'" : ''}
         where id = $4 and profesional_id = $5 and estado = 'pendiente_subida'
       returning id, estado`,
       [trabajo.nombreJob, trabajo.claveResultado, tamano, id, profesional, proveedor.nombre],
@@ -296,15 +297,20 @@ export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firm
   r.get('/transcripciones/:id', async (req, res) => {
     const id = idDesde(req);
     const { rows } = await query(
-      `select ${COLUMNAS}, texto, motivo_fallo from public.transcripciones where id = $1 and profesional_id = $2`,
+      `select ${COLUMNAS}, texto, motivo_fallo${o.informeAutomatico ? ', informe_estado, informe' : ''}
+         from public.transcripciones where id = $1 and profesional_id = $2`,
       [id, req.usuario.id],
     );
     const t = rows[0];
     if (!t) throw new ErrorHttp(404, 'No encontramos esa transcripción.', 'no_encontrada');
-    const { motivo_fallo: motivo, texto, ...resto } = t;
+    const { motivo_fallo: motivo, texto, informe, informe_estado: informeEstado, ...resto } = t;
+    const completada = t.estado === 'completada';
     res.json({
       ...resto,
-      texto: t.estado === 'completada' ? texto : null,
+      texto: completada ? texto : null,
+      // Informe ordenado automático (sql/011): null en filas antiguas o si está apagado.
+      informe_estado: completada ? (informeEstado ?? null) : null,
+      informe: completada && informeEstado === 'listo' ? informe : null,
       error: t.estado === 'fallida' ? (ERRORES_PUBLICOS[motivo] ?? 'transcripcion_fallida') : null,
     });
   });

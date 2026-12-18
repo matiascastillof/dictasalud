@@ -65,6 +65,8 @@ export const config = {
     bedrockModelo: process.env.BEDROCK_MODELO_INFORME?.trim() || null,
     // «Ordenar con IA» por día (hora de Chile) y profesional.
     cuotaDiaria: Number(process.env.IA_CUOTA_DIARIA ?? 60),
+    // Informe ordenado automático al terminar cada audio subido (sql/011). INFORME_AUDIO=0 lo apaga.
+    automatico: (process.env.INFORME_AUDIO ?? '1').trim() !== '0',
   },
 
   // Groq (EE. UU.). La API key va en Secrets Manager como {"api_key": "..."}, nunca en este archivo.

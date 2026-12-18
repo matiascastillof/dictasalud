@@ -1,4 +1,5 @@
 import { api, ErrorApi } from './api'
+import type { InformeIa } from './informeIa'
 
 // Transcripción de audios con Amazon Transcribe. El audio se sube directo a un bucket
 // privado de S3 con una subida firmada que entrega la API; nunca pasa por el servidor.
@@ -16,7 +17,15 @@ export type Transcripcion = {
   duracion_seg: string | null
 }
 
-export type DetalleTranscripcion = Transcripcion & { texto: string | null; error: string | null }
+/** Informe ordenado que arma el servidor solo al terminar un audio subido (null = no aplica). */
+export type EstadoInformeAudio = 'pendiente' | 'listo' | 'fallido' | 'omitido'
+
+export type DetalleTranscripcion = Transcripcion & {
+  texto: string | null
+  error: string | null
+  informe_estado?: EstadoInformeAudio | null
+  informe?: InformeIa | null
+}
 
 type Creada = { id: string; estado: EstadoTranscripcion; subida: { url: string; campos: Record<string, string> } }
 
@@ -156,4 +165,17 @@ export const ETIQUETAS_ESTADO: Record<EstadoTranscripcion, string> = {
   completada: 'Lista',
   fallida: 'No se pudo transcribir',
   expirada: 'Subida incompleta',
+}
+
+/** Espera a que el servidor termine el informe ordenado de un audio (deja de esperar a los ~3 minutos). */
+export async function esperarInforme(id: string, senal: AbortSignal): Promise<DetalleTranscripcion> {
+  let espera = 3000
+  const limite = Date.now() + 3 * 60_000
+  let t = await obtenerTranscripcion(id)
+  while (!senal.aborted && t.informe_estado === 'pendiente' && Date.now() < limite) {
+    await new Promise((ok) => setTimeout(ok, espera))
+    espera = Math.min(espera * 1.5, 10_000)
+    t = await obtenerTranscripcion(id)
+  }
+  return t
 }

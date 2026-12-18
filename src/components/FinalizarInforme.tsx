@@ -7,7 +7,7 @@ import { tablaParaInforme, type TablaEscala, type TablaInforme } from '../utils/
 import type { SeccionesInforme } from '../data/plantillaInforme'
 import { armarInforme, descargarPdf, descargarWord } from '../utils/documento'
 import { ErrorApi } from '../services/api'
-import { MAX_CARACTERES_IA, MIN_CARACTERES_IA, ordenarConIa, type PalabraDudosa } from '../services/informeIa'
+import { MAX_CARACTERES_IA, MIN_CARACTERES_IA, ordenarConIa, type InformeIa, type PalabraDudosa } from '../services/informeIa'
 import { TITULOS_IA, aplicarCorreccion, seccionesDesdeIa, type SeccionesIa } from '../utils/informeIa'
 
 type Duda = PalabraDudosa & {
@@ -40,19 +40,24 @@ type Props = {
   tablas: TablaEscala[]
   /** Folio de la consulta (el mismo en cada descarga). */
   folio: string
+  /** Informe ya ordenado por el servidor (audios subidos): se muestra sin presionar «Ordenar con IA». */
+  informeInicial?: InformeIa | null
 }
+
+const dudasDesde = (inf: InformeIa): Duda[] =>
+  inf.palabras_dudosas.map((d) => ({ ...d, estado: 'pendiente', correccion: d.propuesto, editando: false }))
 
 /** Diagnóstico opcional y descarga del informe en PDF o Word. */
 export default function FinalizarInforme(props: Props) {
-  const { abierto, alCerrar, perfil, lugar, recursos, motivo, secciones, transcripcion, tablas, folio } = props
+  const { abierto, alCerrar, perfil, lugar, recursos, motivo, secciones, transcripcion, tablas, folio, informeInicial } = props
   const { logoLugar, firma, esCirujano } = recursos
   const dialogo = useRef<HTMLDialogElement>(null)
   const [diagnostico, setDiagnostico] = useState('')
   const [generando, setGenerando] = useState<'pdf' | 'word' | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Informe ordenado con IA (null = se descarga como siempre) y sus palabras dudosas por revisar.
-  const [ia, setIa] = useState<SeccionesIa | null>(null)
-  const [dudas, setDudas] = useState<Duda[]>([])
+  const [ia, setIa] = useState<SeccionesIa | null>(() => (informeInicial ? seccionesDesdeIa(informeInicial, motivo) : null))
+  const [dudas, setDudas] = useState<Duda[]>(() => (informeInicial ? dudasDesde(informeInicial) : []))
   const [ordenando, setOrdenando] = useState(false)
   const [errorIa, setErrorIa] = useState<string | null>(null)
 
@@ -74,7 +79,7 @@ export default function FinalizarInforme(props: Props) {
     try {
       const inf = await ordenarConIa(transcripcion, motivo)
       setIa(seccionesDesdeIa(inf, motivo))
-      setDudas(inf.palabras_dudosas.map((d) => ({ ...d, estado: 'pendiente', correccion: d.propuesto, editando: false })))
+      setDudas(dudasDesde(inf))
     } catch (err) {
       setErrorIa(err instanceof ErrorApi ? err.message : 'No pudimos ordenar el informe con IA. Puedes descargarlo igual.')
     } finally {

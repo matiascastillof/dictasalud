@@ -1,6 +1,7 @@
 import { setTimeout as esperar } from 'node:timers/promises';
 import { query } from '../db.js';
 import { ErrorProveedor } from '../proveedores/errores.js';
+import { procesarInformeUno } from './informeAudio.js';
 
 /**
  * Worker de transcripción para los proveedores que responden en el momento (modo "worker", como Groq).
@@ -147,12 +148,17 @@ export async function procesarUno({ provs, nombre = 'groq', maxIntentos = MAX_IN
   return 'fallida';
 }
 
-/** Bucle principal: `concurrencia` tomas en paralelo; duerme `pausaMs` cuando la cola está vacía. */
-export async function correr({ provs, nombre = 'groq', concurrencia = 2, pausaMs = 2000, senal }) {
+/**
+ * Bucle principal: `concurrencia` tomas en paralelo; duerme `pausaMs` cuando las colas están vacías.
+ * Primero el audio (lo que el profesional está esperando) y, si no hay, los informes pendientes
+ * (sql/011). `informe` = opciones de procesarInformeUno, o null para no armar informes.
+ */
+export async function correr({ provs, nombre = 'groq', concurrencia = 2, pausaMs = 2000, senal, informe = null }) {
   const hilo = async () => {
     while (!senal?.aborted) {
       try {
-        const r = await procesarUno({ provs, nombre });
+        let r = await procesarUno({ provs, nombre });
+        if (r === 'vacio' && informe) r = await procesarInformeUno(informe);
         if (r === 'vacio') await esperar(pausaMs, null, { signal: senal }).catch(() => {});
       } catch (err) {
         log('worker_error', { tipo: err?.name, codigo: err?.code });
@@ -179,19 +185,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(1);
   }
   await iniciarDb();
+  const { BedrockRuntimeClient } = await import('@aws-sdk/client-bedrock-runtime');
   const provs = crearProveedores({
     config,
     s3: new S3Client({ region: config.region }),
     transcribe: new TranscribeClient({ region: config.region }),
+    bedrock: new BedrockRuntimeClient({ region: config.region }),
     secretos: new SecretsManagerClient({ region: config.region }),
   });
+  // Informe ordenado automático de los audios subidos (INFORME_AUDIO=0 lo apaga).
+  const informe = config.informe.automatico
+    ? { proveedor: () => provs.informe(), cuotaDiaria: config.informe.cuotaDiaria }
+    : null;
   const control = new AbortController();
   const parar = () => control.abort();
   process.on('SIGTERM', parar);
   process.on('SIGINT', parar);
-  log('worker_iniciado', { proveedor: 'groq', concurrencia: config.groq.concurrencia, respaldo: provs.respaldo, usuario_bd: config.db.user });
+  log('worker_iniciado', { proveedor: 'groq', concurrencia: config.groq.concurrencia, respaldo: provs.respaldo, usuario_bd: config.db.user, informe_automatico: Boolean(informe) });
   // Procesa la cola de Groq aunque el proveedor activo ya sea aws: así terminan los trabajos en curso.
-  await correr({ provs, nombre: 'groq', concurrencia: config.groq.concurrencia, senal: control.signal });
+  await correr({ provs, nombre: 'groq', concurrencia: config.groq.concurrencia, senal: control.signal, informe });
   await cerrarDb();
   log('worker_detenido');
 }

@@ -6,8 +6,10 @@ import {
   borrarTranscripcion,
   listarTranscripciones,
   obtenerTranscripcion,
+  type DetalleTranscripcion,
   type Transcripcion,
 } from '../services/transcripciones'
+import InformeAudio from '../components/InformeAudio'
 
 const FECHA = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -22,7 +24,7 @@ export default function Historial() {
   const [siguiente, setSiguiente] = useState<string | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [abierta, setAbierta] = useState<{ id: string; texto: string | null } | null>(null)
+  const [abierta, setAbierta] = useState<DetalleTranscripcion | null>(null)
 
   const cargar = useCallback(async (cursor: string | null) => {
     try {
@@ -64,8 +66,7 @@ export default function Historial() {
   async function ver(id: string) {
     if (abierta?.id === id) return setAbierta(null)
     try {
-      const t = await obtenerTranscripcion(id)
-      setAbierta({ id, texto: t.texto })
+      setAbierta(await obtenerTranscripcion(id))
     } catch (err) {
       setError(err instanceof ErrorTranscripcion ? err.message : 'No pudimos abrir la transcripción.')
     }
@@ -118,13 +119,22 @@ export default function Historial() {
                 <span className="historial-estado">{ETIQUETAS_ESTADO[t.estado]}</span>
               </div>
               {abierta?.id === t.id && (
-                <textarea
-                  className="transcribir-texto"
-                  readOnly
-                  rows={10}
-                  value={abierta.texto || 'No se reconoció texto en este audio.'}
-                  aria-label="Texto transcrito"
-                />
+                <>
+                  <InformeAudio
+                    key={abierta.id}
+                    id={abierta.id}
+                    texto={abierta.texto ?? ''}
+                    estado={abierta.informe_estado}
+                    informe={abierta.informe}
+                  />
+                  <textarea
+                    className="transcribir-texto"
+                    readOnly
+                    rows={10}
+                    value={abierta.texto || 'No se reconoció texto en este audio.'}
+                    aria-label="Texto transcrito"
+                  />
+                </>
               )}
               <div className="transcribir-acciones">
                 {t.estado === 'completada' && (
