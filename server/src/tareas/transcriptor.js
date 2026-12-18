@@ -16,6 +16,24 @@ export const MAX_INTENTOS = 3;
 const ARRIENDO = '10 minutes';
 const log = (evento, campos = {}) => console.log(JSON.stringify({ evento, ...campos }));
 
+/**
+ * Lo mínimo para diagnosticar un error inesperado sin registrar datos clínicos: tipo, código y dónde
+ * ocurrió. El mensaje de PostgreSQL puede citar valores, así que de él solo va el código SQLSTATE.
+ */
+export function detalleSeguro(err) {
+  const lugar = String(err?.stack ?? '')
+    .split('\n')
+    .slice(1, 3)
+    .map((l) => l.trim().replace(/\(?file:\/\/[^)]*\/(src|node_modules)\//, '$1/').replace(/\)$/, ''))
+    .join(' < ');
+  return {
+    tipo: err?.name ?? typeof err,
+    codigo_error: err?.code ?? err?.$metadata?.httpStatusCode ?? null,
+    ...(err?.code && /^[0-9A-Z]{5}$/.test(err.code) ? {} : { mensaje: String(err?.message ?? '').slice(0, 160) }),
+    lugar,
+  };
+}
+
 /** Toma la siguiente fila disponible del proveedor (o null si no hay). */
 export async function tomarSiguiente(proveedor) {
   const { rows } = await query(
@@ -98,7 +116,14 @@ export async function procesarUno({ provs, nombre = 'groq', maxIntentos = MAX_IN
       return 'completada';
     } catch (err) {
       const e = err instanceof ErrorProveedor ? err : new ErrorProveedor('error_interno', { reintentable: true });
-      log('transcripcion_error', { transcripcion_id: fila.id, proveedor: nombre, codigo: e.codigo, intento: fila.intentos });
+      log('transcripcion_error', {
+        transcripcion_id: fila.id,
+        proveedor: nombre,
+        codigo: e.codigo,
+        intento: fila.intentos,
+        // Solo para errores internos: tipo y código (AWS, red o PostgreSQL), nunca el texto clínico.
+        ...(err instanceof ErrorProveedor ? {} : detalleSeguro(err)),
+      });
       if (e.reintentable && fila.intentos < maxIntentos) {
         const espera = e.esperaSeg ?? 30 * 2 ** (fila.intentos - 1); // 30 s, 60 s, ...
         await query(
@@ -140,9 +165,8 @@ export async function correr({ provs, nombre = 'groq', concurrencia = 2, pausaMs
 
 // Ejecución directa: node src/tareas/transcriptor.js (servicio dictasalud-transcriptor)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  // Usuario propio de la base: puede escribir el texto (el de la API no). Su clave va en Secrets Manager.
-  process.env.DB_USER = process.env.WORKER_DB_USER ?? 'dictasalud_worker';
-  process.env.DB_SECRET_ID = process.env.WORKER_DB_SECRET_ID ?? 'dictasalud/db-worker';
+  // Usuario propio de la base (puede escribir el texto; el de la API no): lo elige config.js cuando
+  // DICTASALUD_PROCESO=transcriptor, que pone el servicio. Sin eso, el worker no arranca.
   const { S3Client } = await import('@aws-sdk/client-s3');
   const { TranscribeClient } = await import('@aws-sdk/client-transcribe');
   const { SecretsManagerClient } = await import('@aws-sdk/client-secrets-manager');
@@ -150,6 +174,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { iniciarDb, cerrarDb } = await import('../db.js');
   const { crearProveedores } = await import('../proveedores/index.js');
 
+  if (config.proceso !== 'transcriptor') {
+    log('worker_mal_configurado', { motivo: 'falta DICTASALUD_PROCESO=transcriptor', usuario_bd: config.db.user });
+    process.exit(1);
+  }
   await iniciarDb();
   const provs = crearProveedores({
     config,
@@ -161,7 +189,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const parar = () => control.abort();
   process.on('SIGTERM', parar);
   process.on('SIGINT', parar);
-  log('worker_iniciado', { proveedor: 'groq', concurrencia: config.groq.concurrencia, respaldo: provs.respaldo });
+  log('worker_iniciado', { proveedor: 'groq', concurrencia: config.groq.concurrencia, respaldo: provs.respaldo, usuario_bd: config.db.user });
   // Procesa la cola de Groq aunque el proveedor activo ya sea aws: así terminan los trabajos en curso.
   await correr({ provs, nombre: 'groq', concurrencia: config.groq.concurrencia, senal: control.signal });
   await cerrarDb();

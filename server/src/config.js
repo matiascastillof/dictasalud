@@ -8,6 +8,9 @@ function requerida(nombre) {
   return valor;
 }
 
+const PROCESO = (process.env.DICTASALUD_PROCESO ?? 'api').trim().toLowerCase();
+const ES_WORKER = PROCESO === 'transcriptor';
+
 export const config = {
   port: Number(process.env.PORT ?? 3001),
   region: process.env.AWS_REGION ?? 'us-east-2',
@@ -17,13 +20,18 @@ export const config = {
     clientId: requerida('COGNITO_CLIENT_ID'),
   },
 
+  // Proceso que corre: 'api' (por defecto) o 'transcriptor' (Environment= del servicio dictasalud-transcriptor).
+  proceso: PROCESO,
+
   db: {
     host: requerida('DB_HOST'),
     port: Number(process.env.DB_PORT ?? 5432),
     database: process.env.DB_NAME ?? 'dictasalud',
-    user: process.env.DB_USER ?? 'dictasalud_app',
+    // El worker usa su propio usuario (puede escribir el texto clínico; el de la API no). Se decide aquí,
+    // al cargar la configuración: fijar DB_USER después de importar no sirve (db.js ya leyó este objeto).
+    user: ES_WORKER ? (process.env.WORKER_DB_USER ?? 'dictasalud_worker') : (process.env.DB_USER ?? 'dictasalud_app'),
     // Nombre o ARN del secreto de Secrets Manager con {"password": "..."}
-    secretId: requerida('DB_SECRET_ID'),
+    secretId: ES_WORKER ? (process.env.WORKER_DB_SECRET_ID ?? 'dictasalud/db-worker') : requerida('DB_SECRET_ID'),
     // Certificado de AWS para verificar la conexión cifrada con RDS
     caPath: process.env.DB_CA_PATH ?? '/etc/ssl/rds-global-bundle.pem',
   },

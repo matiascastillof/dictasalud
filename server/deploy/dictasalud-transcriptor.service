@@ -12,6 +12,8 @@ User=ec2-user
 WorkingDirectory=/home/ec2-user/Dictamed/server
 EnvironmentFile=/etc/dictasalud-api.env
 Environment=NODE_ENV=production
+# Hace que config.js use WORKER_DB_USER / WORKER_DB_SECRET_ID (no debe estar en el .env: lo pisaría)
+Environment=DICTASALUD_PROCESO=transcriptor
 ExecStart=/usr/bin/node src/tareas/transcriptor.js
 Restart=always
 RestartSec=5
