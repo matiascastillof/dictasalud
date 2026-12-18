@@ -123,7 +123,6 @@ export default function Historial() {
                   <InformeAudio
                     key={abierta.id}
                     id={abierta.id}
-                    texto={abierta.texto ?? ''}
                     estado={abierta.informe_estado}
                     informe={abierta.informe}
                   />

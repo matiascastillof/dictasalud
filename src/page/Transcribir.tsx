@@ -151,7 +151,6 @@ export default function Transcribir() {
             <InformeAudio
               key={fase.detalle.id}
               id={fase.detalle.id}
-              texto={fase.texto}
               estado={fase.detalle.informe_estado}
               informe={fase.detalle.informe}
             />

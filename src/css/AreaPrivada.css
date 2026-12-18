@@ -470,3 +470,58 @@ a.transcribir-opcion {
     display: none;
   }
 }
+
+/* Informe ordenado de un audio (texto por secciones, como el informe de prueba) */
+.informe-audio {
+  margin-top: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--borde, #d0d7de);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+.informe-audio h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+
+.informe-audio section:first-child h3 {
+  margin-top: 0;
+}
+
+.informe-audio .informe-audio-sub {
+  margin: 8px 0 2px;
+  font-weight: 600;
+}
+
+.informe-audio ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.informe-audio p {
+  margin: 4px 0;
+}
+
+.informe-audio table {
+  width: 100%;
+  margin: 6px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.informe-audio th,
+.informe-audio td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--borde, #d0d7de);
+  text-align: left;
+  vertical-align: top;
+}
+
+.informe-audio .informe-audio-alto td {
+  font-weight: 600;
+}
+
+.informe-audio .boton-volver {
+  margin-top: 8px;
+}
