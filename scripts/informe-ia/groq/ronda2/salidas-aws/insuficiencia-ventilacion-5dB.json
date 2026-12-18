@@ -1,0 +1,256 @@
+{
+ "id": "insuficiencia-ventilacion-5dB",
+ "s_transcribe": 117.094,
+ "texto": "Paciente más pequeño de 37 años, con antecedentes de hipertensión arterial, diabetes y mielitis tipo 2, insulina requiriente y enfermedad renal crónica, etapa 3B. Consulta para vigilar, esposa progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y hernia bilateral de extremidades inferiores hasta la rodilla. Examen físico. presión arterial 158094, presión de frecuencia cardíaca 104 por minuto, irregulares de graduación del 1% ambiental, temperatura 36.8°, irregulares, escléritos bibasales y soplo olo sistólico grado 3. Bayern 4. Guión seis, enfoque migrado, enfoque de fibrilación auricular y respuesta vesticular rápida, 2.1 mg de L, potasio 5.4. Eso. hemoglobina y glucosilada 8.7%, NT-proBNP contenido por 50 pgml, y troponina ultrasensible negativa. Diagnóstico, insuficiencia cardíaca descompensada, puramente secundaria, fibrilación auricular, que indica uno se mida 40 mg en venosa cada 2 horas, bisoprolol 2.5 g al día. a Pixabana, 2.5 cada 12 horas, ajustado por función renal. Se supone que la metformina necesita el ecocardiograma transtorácico y control de nutriólitos en 24 horas.",
+ "ms_informe": 9318,
+ "uso": {
+  "prompt_tokens": 2402,
+  "completion_tokens": 2066
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular con respuesta ventricular rápida"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg intravenosa cada 2 horas",
+    "farmaco": "Furosemida",
+    "dosis": "40 mg",
+    "via": "intravenosa",
+    "frecuencia": "cada 2 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg al día",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas, ajustado por función renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender metformina",
+    "farmaco": "Metformina",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Presión arterial sistólica elevada: 158 mmHg"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia cardíaca elevada: 104 lpm en contexto de fibrilación auricular"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Soplo sistólico grado III/VI compatible con regurgitación mitral"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL indicando enfermedad renal crónica etapa 3B; apixabán requiere ajuste dosificado"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mEq/L elevado, próximo a rango crítico en paciente con ERC"
+   },
+   {
+    "nivel": "media",
+    "texto": "Hemoglobina glucosilada 8,7% con diabetes tipo 2 en control subóptimo"
+   },
+   {
+    "nivel": "media",
+    "texto": "NT-proBNP elevado (contenido por 50 pg/mL) confirmando disfunción cardíaca"
+   }
+  ],
+  "motivo_consulta": "Vigilancia de disnea progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 lpm, irregular"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "[dato no claro en transcripción]"
+   }
+  ],
+  "examen_fisico": [
+   "Irregularidades al examen",
+   "Estertores bibasales",
+   "Soplo sistólico grado III/VI",
+   "Edema bilateral de extremidades inferiores hasta la rodilla"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glucosilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "contenido por 50 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "fibrilación auricular",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2, insulino-requiriente",
+   "Enfermedad renal crónica etapa 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Paciente más pequeño de 37 años",
+    "propuesto": "Paciente masculino de 37 años",
+    "motivo": "Probablemente 'masculino' mal transcrito como 'más pequeño'",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "mielitis tipo 2",
+    "propuesto": "diabetes mellitus tipo 2",
+    "motivo": "Contexto clínico indica diabetes, no mielitis",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "esposa progresiva",
+    "propuesto": "disnea progresiva",
+    "motivo": "Error de reconocimiento; 'disnea' no 'esposa'",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "hernia bilateral",
+    "propuesto": "edema bilateral",
+    "motivo": "Contexto de insuficiencia cardíaca sugiere edema, no hernia",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "presión arterial 158094",
+    "propuesto": "presión arterial 158/94 mmHg",
+    "motivo": "Separación correcta de sistólica/diastólica",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "irregulares de graduación del 1% ambiental",
+    "propuesto": "[dato no interpretable - probablemente frecuencia cardíaca irregular]",
+    "motivo": "Frase incoherente en contexto de FA",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "irregulares, esclérits bibasales y soplo olo sistólico grado 3. Bayern 4. Guión seis",
+    "propuesto": "estertores bibasales y soplo sistólico grado III/VI",
+    "motivo": "'esclérits' parece ser 'estertores', 'olo' es error; 'grado 3. Bayern 4. Guión seis' se interpreta como grado III/VI (3-4 de 6)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "enfoque migrado, enfoque de fibrilación auricular",
+    "propuesto": "ECG mostró fibrilación auricular",
+    "motivo": "Reconstrucción coherente del hallazgo",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "2.1 mg de L, potasio 5.4",
+    "propuesto": "Creatinina 2,1 mg/dL, potasio 5,4 mEq/L",
+    "motivo": "Cambio a coma decimal y unidades estándar chilenas",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "hemoglobina y glucosilada 8.7%",
+    "propuesto": "hemoglobina glucosilada 8,7%",
+    "motivo": "Corrección de puntuación y unidad decimal",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT-proBNP contenido por 50 pgml",
+    "propuesto": "NT-proBNP elevado por 50 pg/mL o contenido por 50 pg/mL [ambiguo]",
+    "motivo": "No está claro si dice 'elevado por' o 'contenido por'; se mantiene 'contenido' por conservación",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "uno se mida 40 mg en venosa cada 2 horas",
+    "propuesto": "furosemida 40 mg intravenosa cada 2 horas",
+    "motivo": "'uno se mida' parece ser 'furosemida' deformado",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "La unidad debe ser mg, no g (dosis de 2,5 g es inapropiada para bisoprolol)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "a Pixabana, 2.5 cada 12 horas",
+    "propuesto": "apixabán 2,5 mg cada 12 horas",
+    "motivo": "'a Pixabana' es apixabán deformado; unidad decimal corregida",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se supone que la metformina necesita",
+    "propuesto": "Suspender metformina",
+    "motivo": "Contexto de ERC etapa 3B con creatinina elevada sugiere suspensión, no reinicio",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "nutriólitos",
+    "propuesto": "electrolitos",
+    "motivo": "Probablemente 'electrolitos' mal transcrito",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

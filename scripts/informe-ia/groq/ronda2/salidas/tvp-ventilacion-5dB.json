@@ -1,0 +1,172 @@
+{
+ "id": "tvp-ventilacion-5dB",
+ "duracion_s": 78.960001024,
+ "ms_whisper": 1943,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Miede a disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37,1 grados, peso 70 kilos. Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia, signo de HOMANS positivo. Vímero de 2340 ng por mililitro, plaquetas 245000, y MR 1,1, creatinina 0,7 mg por decilitro. Ecografía Doppler con trombosis venosa profunda de vena coplitea izquierda. Trombosis venosa profunda coplitea izquierda, provocada. Se suspenden los anticonceptivos orales. Se inicia enoxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego ribaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 gramos cada 8 horas si hay dolor. No usar antiinflamatorios. Control en 7 días con hemograma.",
+ "ms_informe": 6338,
+ "uso": {
+  "queue_time": 0.278794104,
+  "prompt_tokens": 1581,
+  "prompt_time": 0.077179639,
+  "completion_tokens": 2795,
+  "completion_time": 5.795543683,
+  "total_tokens": 4376,
+  "total_time": 5.872723322,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1924
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas, con disnea y dolor torácico.",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% en aire ambiente"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1 °C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "70 kg"
+   }
+  ],
+  "antecedentes": [
+   "Sin antecedentes mórbidos",
+   "Uso de anticonceptivos orales"
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homans positivo"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero D",
+    "resultado": "2340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245000 /mm³",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   }
+  ],
+  "diagnosticos": [
+   "Trombosis venosa profunda de vena poplítea izquierda"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "anticonceptivos orales",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar enoxaparina 70 mg subcutánea cada 12 horas (1 mg/kg)",
+    "farmaco": "enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar rivaroxaban 15 mg vía oral cada 12 horas durante 21 días",
+    "farmaco": "rivaroxaban",
+    "dosis": "15 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Mantener rivaroxaban 20 mg vía oral una vez al día después de los 21 días",
+    "farmaco": "rivaroxaban",
+    "dosis": "20 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol 1 g vía oral cada 8 horas si hay dolor",
+    "farmaco": "paracetamol",
+    "dosis": "1 g",
+    "via": "oral",
+    "frecuencia": "cada 8 horas"
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "N/A",
+    "dosis": "N/A",
+    "via": "N/A",
+    "frecuencia": "N/A"
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Dímero D 2340 ng/mL elevado"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Miede a disnea y dolor torácico.",
+    "propuesto": "[Mide] disnea y dolor torácico (frase incompleta)",
+    "motivo": "Frase no clara, posible error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Vímero de 2340 ng por mililitro",
+    "propuesto": "Dímero D 2340 ng/mL",
+    "motivo": "Error de reconocimiento de término de laboratorio",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "MR 1,1",
+    "propuesto": "INR 1,1",
+    "motivo": "Abreviatura incorrecta, contexto sugiere INR",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "vena coplitea izquierda",
+    "propuesto": "vena poplítea izquierda",
+    "motivo": "Error fonético, vena poplítea es la correcta",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "ribaroxaban",
+    "propuesto": "rivaroxaban",
+    "motivo": "Error de pronunciación, fármaco anticoagulante indicado",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Paracetamol 1 gramos",
+    "propuesto": "Paracetamol 1 g",
+    "motivo": "Unidad de medida incorrecta",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

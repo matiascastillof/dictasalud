@@ -1,0 +1,166 @@
+{
+ "id": "neumonia-ventilacion-5dB",
+ "s_transcribe": 148.104,
+ "texto": "Paciente femenina de 82 años, con antecedentes de hipotiroidismo, hipertensión arterial y EPOC. Consulta por fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución. Niega dolor torácico. Al examen físico, presión arterial 92 sobre 58, frecuencia cardíaca 112 por minuto, frecuencia respiratoria 28 por minuto, saturación 89% ambiental, temperatura 38.9°. Palpitaciones en base pulmonar derecha. Glasgow 14. Laboratorio, leucocitos 16300, PCR 187 mg/L, nitrógeno ureico 32 mg/dL, lactato 2.8 mmol/L. Radiografía de tórax con condensación basal derecha. Diagnóstico, neumonía adquirida en la comunidad grave, GEF 65 de 3 puntos. Se hospitaliza. Se indica cetriaxona 2 g endovenosa cada 24 horas y acipromicina 500 mg oral al día por 3 días. Se suspende y lo saltán por hipotensión. Se mantiene levotiroxina 75 µg en ayunas. Oxígeno por naricera a 2 L/min para saturación sobre 92%. Control de lactato en 6 horas.",
+ "ms_informe": 6345,
+ "uso": {
+  "prompt_tokens": 2360,
+  "completion_tokens": 1360
+ },
+ "informe": {
+  "diagnosticos": [
+   "Neumonía adquirida en la comunidad grave"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Ceftriaxona 2 g endovenosa cada 24 horas",
+    "farmaco": "Ceftriaxona",
+    "dosis": "2 g",
+    "via": "endovenosa",
+    "frecuencia": "cada 24 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "[acipromicina] 500 mg oral al día por 3 días",
+    "farmaco": "[acipromicina]",
+    "dosis": "500 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender [acipromicina] por hipotensión",
+    "farmaco": "[acipromicina]",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Levotiroxina 75 µg en ayunas",
+    "farmaco": "Levotiroxina",
+    "dosis": "75 µg",
+    "via": "oral",
+    "frecuencia": "en ayunas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Oxígeno por naricera a 2 L/min para saturación sobre 92%",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de lactato en 6 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Paciente con hipotensión (92/58 mmHg), hipoxemia (89% SpO2 ambiental), taquicardia (112 lpm), taquipnea (28 rpm) e hipoxemia severa compatible con sepsis. Lactato elevado 2,8 mmol/L."
+   },
+   {
+    "nivel": "alta",
+    "texto": "Fármaco '[acipromicina]' no identificado con seguridad; verificar nombre exacto antes de prescribir."
+   },
+   {
+    "nivel": "alta",
+    "texto": "Ceftriaxona suspendida por hipotensión según dictado; verificar indicación de mantener o cambiar antibiótico."
+   },
+   {
+    "nivel": "media",
+    "texto": "Escala SOFA o criterios SEPSIS-3 no mencionados; paciente cumple criterios de sepsis con disfunción multiorgánica (hipotensión, hipoxemia, lactato elevado)."
+   },
+   {
+    "nivel": "media",
+    "texto": "Glasgow 14 indica leve compromiso de conciencia en contexto de sepsis."
+   }
+  ],
+  "motivo_consulta": "Fiebre, tos con expectoración purulenta y compromiso del estado general de 3 días de evolución.",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "92/58 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "112 lpm"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "28 rpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "89% (ambiental)"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "38,9 °C"
+   }
+  ],
+  "examen_fisico": [
+   "Palpitaciones en base pulmonar derecha",
+   "Glasgow 14"
+  ],
+  "examenes": [
+   {
+    "nombre": "Leucocitos",
+    "resultado": "16.300 /µL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "PCR",
+    "resultado": "187 mg/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Nitrógeno ureico",
+    "resultado": "32 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Lactato",
+    "resultado": "2,8 mmol/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Radiografía de tórax",
+    "resultado": "Condensación basal derecha",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipotiroidismo",
+   "Hipertensión arterial",
+   "EPOC"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "acipromicina",
+    "propuesto": "[acipromicina] - no identificado",
+    "motivo": "Término no reconocible en farmacopea estándar. Podría ser azitromicina, doxiciclina u otro antibiótico; requiere verificación urgente.",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se suspende y lo saltán por hipotensión",
+    "propuesto": "Se suspende por hipotensión",
+    "motivo": "Frase fragmentada. 'lo saltán' no tiene sentido médico; interpretado como error de reconocimiento de voz. Se entiende que se suspendió [acipromicina] por hipotensión. Ceftriaxona no se menciona como suspendida explícitamente.",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "GEF 65 de 3 puntos",
+    "propuesto": "[GEF 65 de 3 puntos] - no interpretado",
+    "motivo": "Sigla no estándar. Podría referirse a escala SOFA, PSI, CURB-65 o similar; no se deduce con seguridad del contexto.",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "whisper-large-v3",
+  "ms": 1533,
+  "duracion_s": 103.93350144
+ },
+ {
+  "id": "whisper-large-v3-prompt",
+  "ms": 2212,
+  "duracion_s": 103.93350144
+ },
+ {
+  "id": "whisper-large-v3-turbo",
+  "ms": 1083,
+  "duracion_s": 103.93350144
+ },
+ {
+  "id": "whisper-large-v3-turbo-prompt",
+  "ms": 1182,
+  "duracion_s": 103.93350144
+ }
+]

@@ -1,0 +1,228 @@
+{
+ "id": "insuficiencia-ventilacion-25dB",
+ "duracion_s": 103.93350144,
+ "ms_whisper": 3064,
+ "texto": "Pasiente masculino de 67 años con antecedentes de hipertensión arterial, diabetes mellitus, tipo 2, insulina requiriente y enfermedad renal crónica, etapa 3B. Consulta por disnea, esfuerzo por presia de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla. En la zona del físico, presión arterial 158 sobre 94, presión de frecuencia cardíaca 104 por minuto, irregular saturación a 21%, ambiental temperatura 36.8 grados, Lugulares, higurgitadas, escrépitos, vivazales, isóplos, holocistólicos, deado 3, VAE-4, ION-6, enfoco mitral. Enestrócardiograma con fibrilación auricular de respuesta ventricular rápida, laboratorio de creatinina 2.1, mgdL, potasio 5,4, hemoglobina glicosilada 8,7%, NT, PRO, BNP, 4850, PGML, y troponina ultrasensible negativa. Diagnóstico de insuficiencia cardíaca descompensada, probablemente secundaria fibrilación auricula de recientes diagnósticos. Se indica furosemida 40 mg endovenosa cada 12 horas, bisoprolol 2,5 gramos al día, apixaban 2,5 cada 12 horas ajustado por función renal. Se supone que la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas.",
+ "ms_informe": 9805,
+ "uso": {
+  "queue_time": 0.211901536,
+  "prompt_tokens": 1620,
+  "prompt_time": 0.398452003,
+  "completion_tokens": 3639,
+  "completion_time": 9.03518807,
+  "total_tokens": 5259,
+  "total_time": 9.433640073,
+  "prompt_tokens_details": {
+   "cached_tokens": 1280
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 2202
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Disnea de esfuerzo de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla.",
+  "antecedentes": [
+   "hipertensión arterial",
+   "diabetes mellitus tipo 2",
+   "insulina requerida",
+   "enfermedad renal crónica etapa 3B"
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "frecuencia cardíaca",
+    "valor": "104 lpm"
+   },
+   {
+    "nombre": "saturación de oxígeno",
+    "valor": "21%"
+   },
+   {
+    "nombre": "temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "examen_fisico": [
+   "[Lugulares, higurgitadas, escrípitos, vivazales, isóplos, holocistólicos, deado 3, VAE-4, ION-6, enfoco mitral]"
+  ],
+  "examenes": [
+   {
+    "nombre": "creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "hemoglobina glicosilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   }
+  ],
+  "diagnosticos": [
+   "insuficiencia cardíaca descompensada",
+   "fibrilación auricular"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg EV cada 12 h",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg al día",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixaban 2,5 mg cada 12 h ajustado por función renal",
+    "farmaco": "apixaban",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Control de electrolitos en 24 h",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mEq/L (hiperkalemia)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 8,7% (mal control diabético)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP 4850 pg/mL (elevado, insuficiencia cardíaca)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de bisoprolol corregida a 2,5 mg/día (riesgo alto por posible sobredosis)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de apixaban corregida a 2,5 mg cada 12 h (riesgo alto por posible error de anticoagulación)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Saturación de oxígeno 21% (valor críticamente bajo)"
+   },
+   {
+    "nivel": "media",
+    "texto": "Auscultación descrita con términos no claros; revisar hallazgos"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Pasiente",
+    "propuesto": "Paciente",
+    "motivo": "Error ortográfico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "presia",
+    "propuesto": "presión",
+    "motivo": "Error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Lugulares, higurgitadas, escrípitos, vivazales, isóplos, holocistólicos, deado 3, VAE-4, ION-6, enfoco mitral",
+    "propuesto": "[texto no claro]",
+    "motivo": "Frase incomprensible, posible error de auscultación",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Enestrócardiograma",
+    "propuesto": "Electrocardiograma",
+    "motivo": "Error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "creatinina 2.1, mgdL",
+    "propuesto": "creatinina 2,1 mg/dL",
+    "motivo": "Formato de unidades y decimal chileno",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "potasio 5,4",
+    "propuesto": "potasio 5,4 mEq/L",
+    "motivo": "Falta de unidad",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT, PRO, BNP, 4850, PGML",
+    "propuesto": "NT-proBNP 4850 pg/mL",
+    "motivo": "Unidades y nombre del marcador",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2,5 gramos al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "Dosis irrealista, unidad correcta es mg",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "apixaban 2,5 cada 12 horas",
+    "propuesto": "apixaban 2,5 mg cada 12 horas",
+    "motivo": "Falta de unidad, dosis típica en mg",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se supone que la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas",
+    "propuesto": "Se solicita ecocardiograma transtorácico y control de electrolitos en 24 horas",
+    "motivo": "Interpretación errónea del dictado",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "saturación a 21%",
+    "propuesto": "saturación 21%",
+    "motivo": "Valor probablemente erróneo, pero se mantiene por falta de certeza",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

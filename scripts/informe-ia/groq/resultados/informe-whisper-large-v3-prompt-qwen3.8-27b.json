@@ -1,0 +1,194 @@
+{
+ "consumo": {
+  "modelo": "qwen/qwen3.8-27b",
+  "modo": "json_schema",
+  "segundos": 3.58,
+  "tokens_entrada": 1049,
+  "tokens_salida": 1454,
+  "costo_usd": 0.006655
+ },
+ "informe": {
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Saturación de oxígeno transcrita como 21%, valor fisiológicamente imposible; probable error de reconocimiento (posible 91% u otro valor)."
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de bisoprolol transcrita como 2,5 gramos; la unidad correcta para este fármaco es miligramos (mg)."
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio sérico de 5,4 mEq/L, valor elevado (hiperkalemia)."
+   },
+   {
+    "nivel": "media",
+    "texto": "NT-proBNP de 4.850 pg/mL, valor elevado consistente con insuficiencia cardíaca."
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2 insulino-requiere",
+   "Enfermedad renal crónica etapa 3B"
+  ],
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de respuesta ventricular rápida (reciente diagnóstico)"
+  ],
+  "examen_fisico": [
+   "Presión arterial: 158/94 mmHg",
+   "Frecuencia cardíaca: 104 lpm, ritmo irregular",
+   "Saturación de oxígeno: [21%] (valor dudoso)",
+   "Temperatura: 36,8 °C",
+   "Yugulares: [Lugulares, higurgitadas] (probablemente: yugulares ingurgitadas)",
+   "Auscultación pulmonar: [escrépitos, vivazales] (probablemente: estertores bibasales)",
+   "Auscultación cardíaca: [isóplos, olosistólicos] (probablemente: soplo sistólico), grado III/VI",
+   "Foco: [Enfoco mineral] (probablemente: foco mitral)"
+  ],
+  "examenes": [
+   {
+    "fuera_de_rango": true,
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL"
+   },
+   {
+    "fuera_de_rango": true,
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L"
+   },
+   {
+    "fuera_de_rango": true,
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "8,7 %"
+   },
+   {
+    "fuera_de_rango": true,
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL"
+   },
+   {
+    "fuera_de_rango": false,
+    "nombre": "Troponina ultrasensible",
+    "resultado": "Negativa"
+   },
+   {
+    "fuera_de_rango": false,
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular de respuesta ventricular rápida"
+   }
+  ],
+  "indicaciones": [
+   {
+    "detalle": "40 mg cada 12 horas",
+    "dosis": "40 mg",
+    "farmaco": "Furosemida",
+    "frecuencia": "cada 12 horas",
+    "tipo": "control",
+    "via": "endovenosa"
+   },
+   {
+    "detalle": "2,5 mg al día",
+    "dosis": "2,5 mg",
+    "farmaco": "Bisoprolol",
+    "frecuencia": "al día",
+    "tipo": "mantener",
+    "via": "oral"
+   },
+   {
+    "detalle": "2,5 mg cada 12 horas (ajustado por función renal)",
+    "dosis": "2,5 mg",
+    "farmaco": "Apixabán",
+    "frecuencia": "cada 12 horas",
+    "tipo": "mantener",
+    "via": "oral"
+   },
+   {
+    "detalle": "Suspensión indicada",
+    "dosis": "",
+    "farmaco": "Metformina",
+    "frecuencia": "",
+    "tipo": "suspender",
+    "via": ""
+   },
+   {
+    "detalle": "Estudio complementario",
+    "dosis": "",
+    "farmaco": "",
+    "frecuencia": "",
+    "tipo": "control",
+    "via": ""
+   },
+   {
+    "detalle": "Control en 24 horas",
+    "dosis": "",
+    "farmaco": "",
+    "frecuencia": "24 horas",
+    "tipo": "control",
+    "via": ""
+   }
+  ],
+  "motivo_consulta": "Disnea de esfuerzo progresiva de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla.",
+  "palabras_dudosas": [
+   {
+    "motivo": "Saturación de 21% es imposible; contexto de disnea sugiere hipoxemia (ej. 91%).",
+    "propuesto": "91%",
+    "riesgo": "alto",
+    "transcrito": "21%"
+   },
+   {
+    "motivo": "Unidad 'gramos' es incorrecta para bisoprolol; la dosis estándar es en mg.",
+    "propuesto": "2,5 mg",
+    "riesgo": "alto",
+    "transcrito": "2,5 gramos"
+   },
+   {
+    "motivo": "Términos ininteligibles por error de voz; contexto sugiere ingurgitación yugular.",
+    "propuesto": "Yugulares ingurgitadas",
+    "riesgo": "bajo",
+    "transcrito": "Lugulares, higurgitadas"
+   },
+   {
+    "motivo": "Términos ininteligibles; contexto de IC sugiere estertores.",
+    "propuesto": "Estertores bibasales",
+    "riesgo": "bajo",
+    "transcrito": "escrépitos, vivazales"
+   },
+   {
+    "motivo": "Términos ininteligibles; contexto de soplo sistólico.",
+    "propuesto": "Soplo sistólico",
+    "riesgo": "bajo",
+    "transcrito": "isóplos, olosistólicos"
+   },
+   {
+    "motivo": "Foco anatómico del soplo; 'mineral' no tiene sentido clínico, 'mitral' es fonéticamente cercano y común en IC.",
+    "propuesto": "Foco mitral",
+    "riesgo": "bajo",
+    "transcrito": "Enfoco mineral"
+   },
+   {
+    "motivo": "El verbo 'supone' es ambiguo, pero en contexto de ERC e IC, la metformina suele suspenderse. Se interpreta como indicación de suspensión.",
+    "propuesto": "Suspender",
+    "riesgo": "alto",
+    "transcrito": "Se supone que la metformina"
+   }
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "[21%] (dudoso)"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   }
+  ]
+ }
+}

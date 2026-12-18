@@ -1,0 +1,188 @@
+{
+ "consumo": {
+  "modelo": "openai/gpt-oss-20b",
+  "modo": "json_schema",
+  "segundos": 6.37,
+  "tokens_entrada": 1614,
+  "tokens_salida": 5669,
+  "tokens_razonamiento": 4667,
+  "costo_usd": 0.002315
+ },
+ "informe": {
+  "motivo_consulta": "Disnea, esfuerzo progresivo de 2 semanas, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla.",
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2",
+   "Insulino requiriente",
+   "Enfermedad renal crónica, etapa 3B"
+  ],
+  "examen_fisico": [
+   "Presión arterial 158/94 mmHg",
+   "Frecuencia cardíaca 104 bpm irregular",
+   "Saturación 21%",
+   "Temperatura 36,8°C",
+   "Edema bilateral de extremidades inferiores hasta la rodilla",
+   "Ortopnea de 3 almohadas",
+   "Soplo grado 3/VI"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   }
+  ],
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar furosemida 40 mg IV cada 12 horas",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar bisoprolol 2,5 mg oral diario",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "diaria"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar apixaban 2,5 mg oral cada 12 horas",
+    "farmaco": "apixaban",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL (alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mEq/L (alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 8,7% (alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP 4850 pg/mL (alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Saturación 21% (extremadamente baja)"
+   }
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 bpm irregular"
+   },
+   {
+    "nombre": "Saturación",
+    "valor": "21%"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8°C"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Pasiente",
+    "propuesto": "Paciente",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Laxación en físico",
+    "propuesto": "Examen físico",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "presión en frecuencia cardíaca 104 por minuto",
+    "propuesto": "frecuencia cardíaca 104 por minuto",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "saturación a 21%",
+    "propuesto": "saturación 21%",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "mgdL",
+    "propuesto": "mg/dL",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "pgML",
+    "propuesto": "pg/mL",
+    "motivo": "error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2,5 gramos al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "unidad incorrecta",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Apixaban 2,5 cada 12 horas",
+    "propuesto": "Apixaban 2,5 mg cada 12 horas",
+    "motivo": "unidad incorrecta",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "esfuerzo progresiva",
+    "propuesto": "esfuerzo progresivo",
+    "motivo": "error de concordancia",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Lugulares, higurgitadas, escrépitos, vivazales, isóplos, olosistólicos, grado 3, VAE-4, ION-6",
+    "propuesto": "Soplo grado 3/VI",
+    "motivo": "interpretación de datos clínicos",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

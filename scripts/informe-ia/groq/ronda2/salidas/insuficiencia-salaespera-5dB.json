@@ -1,0 +1,125 @@
+{
+ "id": "insuficiencia-salaespera-5dB",
+ "duracion_s": 103.93350144,
+ "ms_whisper": 3630,
+ "texto": "En el mismo año de 2017, el CETE, en la Fundación Imperial, estableció que la enfermedad de Gifre en su término requiriente y en forma de regla clínica es el tema de traste. Consulta para diseño, esposo policial, en la segunda división, por FNEP, DT, SEMADRES, heredismo colateral, extremidades anteriores ante la rodilla, la zona infecciosa, la zona interior, chile 58, serenidad 24, presión de frecuencia cardíaca, 5 cuerpos por minuto, irregular de transmisión de 21% al margen de temperatura de 36.8 grados, Fibulares, ingustadas, crepitos, milba, talos, soplo, polios, estrófico, bea, la teresa, vare, vare. Y entonces, un poco a mi lado. Nuestro campeonato de fibrilación auricular de respiro terapéutico es la tabla de la Lepotrieno, 2.1 mg de potasio 5,4, hemoglobina, L-xacilada, 8,7%, D-propenil, 4,850-P-C-A-L, nitroponina, antisensible, diagnóticos, presencia cardíaca, incursada probablemente, enfermedad de fibrilación o después de la presencia diagnótica. 1 semilla, 20 mg de venoso cada 2 horas, bisoprolol, 1,5 gramos en palo. La pizza van a comerse las 12 horas apuntado en su tema. Se supone que la metformina, TSH, ECG, trans, torácico, hidrolitos, 24 horas.",
+ "ms_informe": 4925,
+ "uso": {
+  "queue_time": 0.249126644,
+  "prompt_tokens": 1638,
+  "prompt_time": 0.083497173,
+  "completion_tokens": 2865,
+  "completion_time": 4.40817977,
+  "total_tokens": 4503,
+  "total_time": 4.491676943,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2014
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Consulta por fibrilación auricular",
+  "antecedentes": [],
+  "diagnosticos": [
+   "Fibrilación auricular"
+  ],
+  "examen_fisico": [
+   "Soplo cardíaco"
+  ],
+  "examenes": [
+   {
+    "nombre": "Hemoglobina",
+    "resultado": "8,7 g/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina",
+    "resultado": "no especificado",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "ECG",
+    "resultado": "no especificado",
+    "fuera_de_rango": false
+   }
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "5 respiraciones por minuto"
+   }
+  ],
+  "indicaciones": [],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina 8,7 g/dL (valor bajo)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio 5,4 mEq/L (valor alto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de bisoprolol indicada como 1,5 gramos (dosis improbable)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de 20 mg cada 2 horas sin especificar fármaco ni vía"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "temperatura de 36.8 grados",
+    "propuesto": "temperatura de 36,8 °C",
+    "motivo": "Formato decimal chileno y unidad de temperatura",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "5 cuerpos por minuto",
+    "propuesto": "5 respiraciones por minuto",
+    "motivo": "Interpretación probable de frecuencia respiratoria",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "2.1 mg de potasio 5,4",
+    "propuesto": "Potasio 5,4 mEq/L",
+    "motivo": "Unidad y valor típicos de potasio sérico",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "bisoprolol, 1,5 gramos en palo",
+    "propuesto": "bisoprolol 1,5 mg vía oral",
+    "motivo": "Dosis de bisoprolol habitualmente en miligramos y vía oral",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "hemoglobina, L-xacilada, 8,7%",
+    "propuesto": "Hemoglobina 8,7 g/dL",
+    "motivo": "Interpretación de hemoglobina con valor típico en g/dL",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "nitroponina",
+    "propuesto": "troponina",
+    "motivo": "Nombre correcto del marcador cardíaco",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "20 mg de venoso cada 2 horas",
+    "propuesto": "[20 mg de venoso cada 2 horas]",
+    "motivo": "Falta de información sobre fármaco y vía",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

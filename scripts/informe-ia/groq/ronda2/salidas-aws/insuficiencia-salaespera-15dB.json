@@ -1,0 +1,242 @@
+{
+ "id": "insuficiencia-salaespera-15dB",
+ "s_transcribe": 70.215,
+ "texto": "Paciente masculina de 67 años con antecedentes de hipertensión arterial, diabetes mellitus tipo 2, insulina requiriente y enfermedad renal crónica, etapa 3B. Consulta paucínica, esposa profesía de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla. Examen físico. presión arterial 158 sobre 94, presión de frecuencia cardíaca 104 por minuto, irregular, deterioración 91% ambiental, temperatura 36.8°, irregulares, ingurgitadas, crépitos mibasales y soplo oleosistólico, dedo 3, bae guión 4. -6, enfoque mineral, electrocardiograma con fibrilación auricular de respuesta ventricular rápida, laboratorio de glutenina 2.1 mg dl, potasio 5.4, hemoglobina glicoxilada 8.7%, NT-proBNP 4,850 pgml, y troponina ultrasensible negativa, y en suficiente cardíaca descompensada, probablemente secundaria a fibrilación auricular de reciente diagnóstico. Se indica uno, se mida 40 mg endovenosa cada 12 horas, bisoprolol 2.5 g al día, apixaban 2.5 cada 12 horas ajustado a función renal. Se supone la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas.",
+ "ms_informe": 10144,
+ "uso": {
+  "prompt_tokens": 2405,
+  "completion_tokens": 2367
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de respuesta ventricular rápida",
+   "Hipertensión arterial"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg endovenosa cada 12 horas",
+    "farmaco": "Furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 g al día",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 g",
+    "via": "",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas ajustado a función renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender metformina",
+    "farmaco": "Metformina",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Fibrilación auricular de reciente diagnóstico con respuesta ventricular rápida (104 por minuto)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL con enfermedad renal crónica etapa 3B; apixabán ajustado a función renal"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP elevado 4.850 pg/mL, compatible con insuficiencia cardíaca descompensada"
+   },
+   {
+    "nivel": "media",
+    "texto": "Potasio 5,4 mEq/L en límite superior con función renal comprometida"
+   },
+   {
+    "nivel": "media",
+    "texto": "Dosis de bisoprolol especificada como 2,5 g; aclarar si es mg"
+   },
+   {
+    "nivel": "media",
+    "texto": "Ortopnea de 3 almohadas y edema bilateral de extremidades inferiores"
+   }
+  ],
+  "motivo_consulta": "Paucínica, disnea de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla.",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 por minuto, irregular"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "91% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "examen_fisico": [
+   "Presión arterial 158/94 mmHg",
+   "Frecuencia cardíaca 104 por minuto, irregular",
+   "Venas ingurgitadas",
+   "Crépitos bibasales",
+   "Soplo holosistólico III/VI foco mitral"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicoxilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular de respuesta ventricular rápida",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2 insulina requiriente",
+   "Enfermedad renal crónica etapa 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "Paciente masculina",
+    "propuesto": "Paciente masculino",
+    "motivo": "El género gramatical no coincide; si es paciente hombre, debe ser masculino",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "paucínica",
+    "propuesto": "Disnea/Paucínica es término poco claro; contexto sugiere disnea",
+    "motivo": "Término no estándar en contexto cardiopulmonar; probablemente 'disnea' o error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "esposa profesía",
+    "propuesto": "Sintomatología/presentación clínica de 2 semanas",
+    "motivo": "Texto ininteligible; contexto sugiere descripción de síntomas",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "deterioración 91% ambiental",
+    "propuesto": "Saturación de oxígeno 91% en aire ambiental",
+    "motivo": "Reformulación para claridad; el valor es consistente con hipoxemia leve",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "irregulares, ingurgitadas, crépitos mibasales",
+    "propuesto": "Venas ingurgitadas, crépitos bibasales",
+    "motivo": "Corrección de 'mibasales' a 'bibasales' (término médico correcto)",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "soplo oleosistólico, dedo 3, bae guión 4. -6, enfoque mineral",
+    "propuesto": "Soplo holosistólico III/VI foco mitral",
+    "motivo": "Corrección: 'oleosistólico' → holosistólico (tipo de soplo); 'dedo 3' → III (grado en romanos); 'bae guión 4. -6' → III/VI (escala sobre VI); 'enfoque mineral' → foco mitral (ubicación)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "glutenina 2.1 mg dl",
+    "propuesto": "Creatinina 2,1 mg/dL",
+    "motivo": "Corrección: 'glutenina' es claramente error por 'creatinina'; contexto renal",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "se indica uno, se mida 40 mg endovenosa",
+    "propuesto": "Se indica furosemida 40 mg endovenosa",
+    "motivo": "Texto incompleto; 'se mida' parece ser deformación de diurético; contexto de insuficiencia cardíaca sugiere furosemida",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g al día",
+    "propuesto": "Bisoprolol 2,5 mg al día",
+    "motivo": "Corrección: 'g' (gramos) a 'mg' (miligramos); dosis de 2,5 g es inapropiada, 2,5 mg es dosis estándar de inicio",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "apixaban 2.5 cada 12 horas",
+    "propuesto": "Apixabán 2,5 mg cada 12 horas",
+    "motivo": "Adición de unidad 'mg' (no estaba en transcripción); corrección de 'apixaban' a 'apixabán' (acentuación correcta); dosis apropiada para función renal comprometida",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "potasio 5.4",
+    "propuesto": "Potasio 5,4 mEq/L",
+    "motivo": "Cambio de punto a coma decimal (formato chileno); adición de unidad 'mEq/L' (estándar)",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT-proBNP 4,850 pgml",
+    "propuesto": "NT-proBNP 4.850 pg/mL",
+    "motivo": "Corrección: punto de miles (4.850) en lugar de coma; espacio entre 'pg' y 'mL'",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "hemoglobina glicoxilada",
+    "propuesto": "Hemoglobina glucosilada",
+    "motivo": "Término correcto es 'glucosilada' o 'glicosilada' (HbA1c); 'glicoxilada' es error",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "y en suficiente cardíaca descompensada",
+    "propuesto": "Insuficiencia cardíaca descompensada",
+    "motivo": "Corrección: 'en suficiente' es error por 'insuficiencia'",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

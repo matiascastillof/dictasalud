@@ -1,0 +1,214 @@
+{
+ "id": "insuficiencia-ventilacion-15dB",
+ "s_transcribe": 99.496,
+ "texto": "Paciente masculino de 67 años con antecedentes de hipertensión arterial, diabetes mellitus tipo 2, insulina requiriente y enfermedad renal crónica, etapa 3B. Consulta patricinia, esfuerzo de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla. El examen físico, presión arterial 158 sobre 94, presión de frecuencia cardíaca 104 por minuto, irregular, saturación 91% ambiental, temperatura 36.8°, irregulares, ingurgitadas, escrépitos bibasales y soplo. Oloo sistólico veo 3. Va a ella un cuadro. -6. Enfoque mineral. Electrocardiograma con fibrilación auricular de respuesta ventricular rápida. Laboratorio de ketorolaco 2.1 mg de L, potasio 5.4. Eso. Hemoglobina glicoxilada 8.7%, NT-proBNP 4,850 pgml, y troponina ultrasensible negativa. Diagnóstico insuficiencia cardíaca descompensada, probablemente secundaria fibrilación auricular. Reciente diagnóstico se indica purosimida 40 mg endovenosa cada dos horas, bisoprolol 2.5 g al día. Apixaban 2.5 cada 12 horas, ajustado a función renal. Se supone que la metformina necesita ecocardiograma transtorácico y control de electrolitos en 24 horas.",
+ "ms_informe": 9643,
+ "uso": {
+  "prompt_tokens": 2418,
+  "completion_tokens": 2048
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular de respuesta ventricular rápida"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg endovenosa cada 2 horas",
+    "farmaco": "Furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 2 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Bisoprolol 2,5 mg al día",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas, ajustado a función renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender metformina",
+    "farmaco": "Metformina",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Fibrilación auricular con respuesta ventricular rápida (FC 104 lpm) en contexto de insuficiencia cardíaca descompensada"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Creatinina 2,1 mg/dL con enfermedad renal crónica etapa 3B; apixabán indicado con ajuste a función renal pero dosis usual (2,5 mg c/12 h) requiere confirmación de aclaramiento de creatinina"
+   },
+   {
+    "nivel": "media",
+    "texto": "Potasio 5,4 mEq/L en límite superior con inhibidor de agregación plaquetaria iniciado"
+   },
+   {
+    "nivel": "media",
+    "texto": "NT-proBNP 4.850 pg/mL muy elevado, consistente con insuficiencia cardíaca descompensada"
+   },
+   {
+    "nivel": "media",
+    "texto": "Saturación de oxígeno 91% ambiental con ortopnea y escrépitos bibasales"
+   }
+  ],
+  "motivo_consulta": "Disnea de esfuerzo de 2 semanas de evolución, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 lpm, irregular"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "91% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8°C"
+   }
+  ],
+  "examen_fisico": [
+   "Presión arterial 158/94 mmHg",
+   "Frecuencia cardíaca 104 lpm, irregular",
+   "Saturación de oxígeno 91% ambiental",
+   "Venas ingurgitadas",
+   "Escrépitos bibasales",
+   "Soplo sistólico III/VI"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicoxilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular de respuesta ventricular rápida",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2 insulinorequiriente",
+   "Enfermedad renal crónica etapa 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "patricinia",
+    "propuesto": "disnea",
+    "motivo": "Contexto clínico sugiere disnea como síntoma principal de consulta; 'patricinia' no es término médico reconocido",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "ketorolaco 2.1 mg de L",
+    "propuesto": "Creatinina 2,1 mg/dL",
+    "motivo": "Ketorolaco es AINE y no tiene sentido en laboratorio. Por contexto (ERC, potasio, NT-proBNP) se refiere a creatinina. Número con punto decimal debe corregirse a coma decimal (2,1); unidad probablemente mg/dL",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Eso",
+    "propuesto": "mEq/L",
+    "motivo": "Después de potasio; 'Eso' parece error de transcripción. Se asume mEq/L como unidad estándar de potasio",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "glicoxilada",
+    "propuesto": "glucosilada",
+    "motivo": "Hemoglobina glucosilada (HbA1c); 'glicoxilada' es error de pronunciación/transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "NT-proBNP 4,850 pgml",
+    "propuesto": "NT-proBNP 4.850 pg/mL",
+    "motivo": "Formato: punto de miles (4.850) y espacio entre unidades (pg/mL)",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Oloo sistólico veo 3. Va a ella un cuadro. -6. Enfoque mineral",
+    "propuesto": "Soplo sistólico III/VI. Foco mitral",
+    "motivo": "'Oloo' por soplo, 'veo 3' por III (romano), '- 6' por /VI; 'Enfoque mineral' probablemente 'foco mitral'. Escala de soplos sobre VI",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "purosimida",
+    "propuesto": "Furosemida",
+    "motivo": "Por sonido y contexto clínico (diurético para IC descompensada); 'purosimida' es deformación de furosemida",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g",
+    "propuesto": "Bisoprolol 2,5 mg",
+    "motivo": "Dosis 2,5 g es implausiblemente alta para bisoprolol (rango usual 1,25-10 mg/día). Punto decimal debe ser coma; unidad debe ser mg, no g",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Apixaban 2.5 cada 12 horas",
+    "propuesto": "Apixabán 2,5 mg cada 12 horas",
+    "motivo": "Formato: punto a coma decimal y se añade unidad mg (estándar de apixabán en esta dosificación)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "Se supone que la metformina",
+    "propuesto": "Se suspende la metformina",
+    "motivo": "'Supone' por 'suspende'. Coherente con ERC etapa 3B (riesgo de acidosis láctica); verbos de suspensión son críticos",
+    "riesgo": "alto"
+   }
+  ]
+ }
+}

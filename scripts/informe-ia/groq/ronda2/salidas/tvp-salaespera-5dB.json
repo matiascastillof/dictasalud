@@ -1,0 +1,177 @@
+{
+ "id": "tvp-salaespera-5dB",
+ "duracion_s": 78.960001024,
+ "ms_whisper": 1533,
+ "texto": "Paciente femenina de 37 años, sin antecedentes mórbidos, usuaria de anticonceptivos orales. Consulta por aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas. Niega disnea y dolor torácico. Al examen físico, presión arterial 118 sobre 72, frecuencia cardíaca 88 por minuto, saturación 98% ambiental, temperatura 37,1 grados, peso 75. Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia, signo de HOMANS POSITIVO. Dímero de 2340 ng por milímetro, plaquetas 245000, INR 1,1, creatinina 0,7 mg por decilio. Ecografía Doppler con trombosis venosa profunda de vena poplita izquierda. Trombosis venosa profunda poplita izquierda, provocado. Se suspenden los anticonceptivos orales. Se inician oxaparina 70 mg subcutánea cada 12 horas, que corresponde a 1 mg por kilo, y luego ribaroxaban 15 mg cada 12 horas por 21 días, seguido de 20 mg al día. Paracetamol 1 gramos cada 8 horas si hay dolor. No usar antiinflamatorios. Controlen 7 días con hemograma.",
+ "ms_informe": 7330,
+ "uso": {
+  "queue_time": 0.211273215,
+  "prompt_tokens": 1578,
+  "prompt_time": 0.013795708,
+  "completion_tokens": 3111,
+  "completion_time": 6.832529697,
+  "total_tokens": 4689,
+  "total_time": 6.846325405,
+  "prompt_tokens_details": {
+   "cached_tokens": 1280
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1861
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "Aumento de volumen y dolor en la pantorrilla izquierda de 4 días de evolución, posterior a un vuelo de 14 horas.",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "118/72 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "88 lpm"
+   },
+   {
+    "nombre": "Saturación de oxígeno",
+    "valor": "98% ambiental"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "37,1 °C"
+   },
+   {
+    "nombre": "Peso",
+    "valor": "75 kg"
+   }
+  ],
+  "examen_fisico": [
+   "Edema de extremidad inferior izquierda con diferencia de 3,5 cm de circunferencia",
+   "Signo de Homans positivo"
+  ],
+  "antecedentes": [
+   "Sin antecedentes mórbidos",
+   "Uso de anticonceptivos orales"
+  ],
+  "diagnosticos": [
+   "Trombosis venosa profunda de vena poplítea izquierda"
+  ],
+  "examenes": [
+   {
+    "nombre": "Dímero D",
+    "resultado": "2340 ng/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Plaquetas",
+    "resultado": "245000 /mm3",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "INR",
+    "resultado": "1,1",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Creatinina",
+    "resultado": "0,7 mg/dL",
+    "fuera_de_rango": false
+   }
+  ],
+  "indicaciones": [
+   {
+    "tipo": "suspender",
+    "detalle": "Suspender anticonceptivos orales",
+    "farmaco": "anticonceptivos orales",
+    "dosis": "N/A",
+    "via": "oral",
+    "frecuencia": "una vez"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar enoxaparina 70 mg subcutánea cada 12 h (1 mg/kg)",
+    "farmaco": "enoxaparina",
+    "dosis": "70 mg",
+    "via": "subcutánea",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Iniciar rivaroxabán 15 mg cada 12 h durante 21 días, luego 20 mg al día",
+    "farmaco": "rivaroxabán",
+    "dosis": "15 mg cada 12 h durante 21 días, luego 20 mg al día",
+    "via": "oral",
+    "frecuencia": "cada 12 h (primeras 21 días), luego una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Paracetamol 1 g cada 8 h si hay dolor",
+    "farmaco": "paracetamol",
+    "dosis": "1 g",
+    "via": "oral",
+    "frecuencia": "cada 8 h PRN"
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control en 7 días con hemograma",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Dímero D 2340 ng/mL (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Dosis de enoxaparina 70 mg cada 12 h, corresponde a 1 mg/kg; con peso 75 kg la dosis esperada sería 75 mg"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "oxaparina",
+    "propuesto": "enoxaparina",
+    "motivo": "Nombre del anticoagulante de bajo peso molecular",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "poplita",
+    "propuesto": "poplítea",
+    "motivo": "Ortografía del nombre de la vena",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "creatinina 0,7 mg por decilio",
+    "propuesto": "creatinina 0,7 mg/dL",
+    "motivo": "Unidad correcta de creatinina",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "paracetamol 1 gramos",
+    "propuesto": "paracetamol 1 gramo",
+    "motivo": "Unidad de masa",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "ribaroxaban",
+    "propuesto": "rivaroxabán",
+    "motivo": "Nombre del anticoagulante oral",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "dímero de 2340 ng por milímetro",
+    "propuesto": "dímero D 2340 ng/mL",
+    "motivo": "Unidad correcta",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "peso 75.",
+    "propuesto": "peso 75 kg",
+    "motivo": "Unidad de peso faltante",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

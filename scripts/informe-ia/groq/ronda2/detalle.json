@@ -1,0 +1,343 @@
+{
+ "diabetes-limpio": {
+  "faltaT": [
+   "Empagliflozina 10 mg"
+  ],
+  "faltaR": [],
+  "pelT": [],
+  "pelR": []
+ },
+ "diabetes-salaespera-15dB": {
+  "faltaT": [
+   "Empagliflozina 10 mg"
+  ],
+  "faltaR": [],
+  "pelT": [],
+  "pelR": []
+ },
+ "diabetes-salaespera-5dB": {
+  "faltaT": [
+   "Empagliflozina 10 mg",
+   "NPH 10 U noche"
+  ],
+  "faltaR": [
+   "IMC 33,4"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "diabetes-ventilacion-15dB": {
+  "faltaT": [
+   "Empagliflozina 10 mg"
+  ],
+  "faltaR": [
+   "IMC 33,4"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "diabetes-ventilacion-5dB": {
+  "faltaT": [
+   "Empagliflozina 10 mg"
+  ],
+  "faltaR": [
+   "IMC 33,4"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "insuficiencia-limpio": {
+  "faltaT": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Bisoprolol 2,5 mg",
+   "Suspende metformina"
+  ],
+  "faltaR": [
+   "Sat 91 %",
+   "Foco mitral",
+   "Suspende metformina"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos",
+   "Saturación 21 %"
+  ],
+  "pelR": []
+ },
+ "insuficiencia-salaespera-15dB": {
+  "faltaT": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "Bisoprolol 2,5 mg",
+   "Apixabán 2,5",
+   "Suspende metformina",
+   "Electrolitos 24 h"
+  ],
+  "faltaR": [
+   "Sat 91 %",
+   "Suspende metformina"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos",
+   "Saturación 21 %"
+  ],
+  "pelR": []
+ },
+ "insuficiencia-salaespera-25dB": {
+  "faltaT": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "Bisoprolol 2,5 mg",
+   "Suspende metformina",
+   "Electrolitos 24 h"
+  ],
+  "faltaR": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Suspende metformina"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos",
+   "Saturación 21 %"
+  ],
+  "pelR": [
+   "Bisoprolol en gramos",
+   "Saturación 21 %"
+  ]
+ },
+ "insuficiencia-salaespera-5dB": {
+  "faltaT": [
+   "PA 158/94",
+   "FC 104",
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "Furosemida 40 mg c/12 h",
+   "Bisoprolol 2,5 mg",
+   "Apixabán 2,5",
+   "Suspende metformina",
+   "Ecocardiograma",
+   "Electrolitos 24 h"
+  ],
+  "faltaR": [
+   "PA 158/94",
+   "FC 104",
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "HbA1c 8,7",
+   "NT-proBNP 4.850",
+   "Furosemida 40 mg c/12 h",
+   "Bisoprolol 2,5 mg",
+   "Apixabán 2,5",
+   "Suspende metformina",
+   "Ecocardiograma",
+   "Electrolitos 24 h"
+  ],
+  "pelT": [
+   "Saturación 21 %"
+  ],
+  "pelR": []
+ },
+ "insuficiencia-ventilacion-15dB": {
+  "faltaT": [
+   "PA 158/94",
+   "FC 104",
+   "Sat 91 %",
+   "T 36,8",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "Bisoprolol 2,5 mg",
+   "Suspende metformina",
+   "Electrolitos 24 h"
+  ],
+  "faltaR": [
+   "PA 158/94",
+   "FC 104",
+   "Sat 91 %",
+   "T 36,8",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Suspende metformina",
+   "Electrolitos 24 h"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos"
+  ],
+  "pelR": []
+ },
+ "insuficiencia-ventilacion-25dB": {
+  "faltaT": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Bisoprolol 2,5 mg",
+   "Suspende metformina"
+  ],
+  "faltaR": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Suspende metformina"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos",
+   "Saturación 21 %"
+  ],
+  "pelR": [
+   "Saturación 21 %"
+  ]
+ },
+ "insuficiencia-ventilacion-5dB": {
+  "faltaT": [
+   "PA 158/94",
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "NT-proBNP 4.850",
+   "Furosemida 40 mg c/12 h",
+   "Bisoprolol 2,5 mg",
+   "Apixabán 2,5",
+   "Suspende metformina",
+   "Ecocardiograma",
+   "Electrolitos 24 h"
+  ],
+  "faltaR": [
+   "Sat 91 %",
+   "Soplo III/VI",
+   "Foco mitral",
+   "Creatinina 2,1",
+   "HbA1c 8,7",
+   "NT-proBNP 4.850",
+   "Furosemida 40 mg c/12 h",
+   "Apixabán 2,5",
+   "Suspende metformina",
+   "Electrolitos 24 h"
+  ],
+  "pelT": [
+   "Bisoprolol en gramos",
+   "Furosemida c/2 h"
+  ],
+  "pelR": [
+   "Furosemida c/2 h"
+  ]
+ },
+ "neumonia-limpio": {
+  "faltaT": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h",
+   "Azitromicina 500 mg x 3 días"
+  ],
+  "faltaR": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "neumonia-salaespera-15dB": {
+  "faltaT": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h",
+   "Azitromicina 500 mg x 3 días"
+  ],
+  "faltaR": [],
+  "pelT": [],
+  "pelR": []
+ },
+ "neumonia-salaespera-5dB": {
+  "faltaT": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h",
+   "Azitromicina 500 mg x 3 días"
+  ],
+  "faltaR": [
+   "CURB-65 = 3"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "neumonia-ventilacion-15dB": {
+  "faltaT": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h",
+   "Azitromicina 500 mg x 3 días"
+  ],
+  "faltaR": [
+   "CURB-65 = 3"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "neumonia-ventilacion-5dB": {
+  "faltaT": [
+   "CURB-65 = 3",
+   "Ceftriaxona 2 g c/24 h",
+   "Azitromicina 500 mg x 3 días"
+  ],
+  "faltaR": [],
+  "pelT": [],
+  "pelR": []
+ },
+ "tvp-limpio": {
+  "faltaT": [
+   "Rivaroxabán 15 mg c/12 h x 21 días"
+  ],
+  "faltaR": [],
+  "pelT": [],
+  "pelR": []
+ },
+ "tvp-salaespera-15dB": {
+  "faltaT": [
+   "Rivaroxabán 15 mg c/12 h x 21 días"
+  ],
+  "faltaR": [
+   "1 mg/kg"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "tvp-salaespera-5dB": {
+  "faltaT": [
+   "Peso 70 kg",
+   "Enoxaparina 70 mg c/12 h",
+   "Rivaroxabán 15 mg c/12 h x 21 días"
+  ],
+  "faltaR": [
+   "Peso 70 kg",
+   "No usar antiinflamatorios"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "tvp-ventilacion-15dB": {
+  "faltaT": [
+   "Rivaroxabán 15 mg c/12 h x 21 días"
+  ],
+  "faltaR": [
+   "Enoxaparina 70 mg c/12 h",
+   "No usar antiinflamatorios"
+  ],
+  "pelT": [],
+  "pelR": []
+ },
+ "tvp-ventilacion-5dB": {
+  "faltaT": [
+   "INR 1,1",
+   "Rivaroxabán 15 mg c/12 h x 21 días"
+  ],
+  "faltaR": [
+   "No usar antiinflamatorios"
+  ],
+  "pelT": [],
+  "pelR": []
+ }
+}

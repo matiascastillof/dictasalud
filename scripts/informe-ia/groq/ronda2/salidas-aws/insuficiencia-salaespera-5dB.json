@@ -1,0 +1,276 @@
+{
+ "id": "insuficiencia-salaespera-5dB",
+ "s_transcribe": 88.988,
+ "texto": "Asiento más femenino de 37 años con intensidad de hipertensión arterial, diabetes megallicos, insulina requiriente y enfermedad radioactiva etapa 3B. Consulta patrocinada, esposa progresía de 2 semanas de evolución, por torneo de 3 almohadas, edemia colateral de extremidades interiores. de la rodilla. Examen físico, presión arterial 158.094, presión cardíaca 104 por minuto, irregulares de 391%, ambiental temperatura 36.8°, regulares, irrigadas, crépitos, mi basales y soplo polisistólico, vea 3, varios, -6. en focos migrantes, nuestro cardiograma de fibrilación auricular de respuesta versus inflamatoria, resultados de trinina 2.1 mg, potasio 5.4, hemoglobina lexicilada 8.7%, nitroponina ultrasensible, diagnóstico cardíaca descompensada, probablemente secundaria de fibrilaciones o de cuyas transiciones diagnósticos indican unos 20 mg endovenoso cada 12 horas, bisoprolol 2.5 g en el balón, apizabán 2.5 cada 12 horas ajustado en su entrenador, se supone que metformina 17 ecocardiogramas transtorácicos disponibles de fluoritos 24 horas.",
+ "ms_informe": 10424,
+ "uso": {
+  "prompt_tokens": 2371,
+  "completion_tokens": 2467
+ },
+ "informe": {
+  "diagnosticos": [
+   "Insuficiencia cardíaca descompensada",
+   "Fibrilación auricular"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 20 mg endovenoso cada 12 horas",
+    "farmaco": "Furosemida",
+    "dosis": "20 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Bisoprolol 2,5 mg",
+    "farmaco": "Bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "[no especificada]",
+    "frecuencia": "[no especificada]"
+   },
+   {
+    "tipo": "ajustar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas, ajuste renal",
+    "farmaco": "Apixabán",
+    "dosis": "2,5 mg",
+    "via": "[no especificada]",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Metformina [dosis no especificada]",
+    "farmaco": "Metformina",
+    "dosis": "[no especificada]",
+    "via": "[no especificada]",
+    "frecuencia": "[no especificada]"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Electrolitos de seguimiento a las 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "Presión arterial elevada: 158/94 mmHg"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Frecuencia cardíaca acelerada: 104 latidos por minuto con ritmo irregular"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Potasio elevado: 5,4 mEq/L"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Creatinina elevada: 2,1 mg/dL, sugerente de enfermedad renal estadio 3B"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Hemoglobina glicosilada 8,7%"
+   },
+   {
+    "nivel": "alta",
+    "texto": "Troponina ultrasensible detectada en contexto de insuficiencia cardíaca descompensada"
+   },
+   {
+    "nivel": "media",
+    "texto": "Dosis de bisoprolol no especificada en indicación (se menciona 2,5 g que podría corresponder a mg)"
+   }
+  ],
+  "motivo_consulta": "Progresión de insuficiencia cardíaca de 2 semanas de evolución, presentando disnea, edema de extremidades inferiores",
+  "signos_vitales": [
+   {
+    "nombre": "Presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "Frecuencia cardíaca",
+    "valor": "104 latidos por minuto"
+   },
+   {
+    "nombre": "Temperatura",
+    "valor": "36,8 °C"
+   },
+   {
+    "nombre": "Frecuencia respiratoria",
+    "valor": "[no especificada]"
+   }
+  ],
+  "examen_fisico": [
+   "Presión arterial 158/94 mmHg",
+   "Frecuencia cardíaca 104 latidos por minuto, irregular",
+   "Temperatura 36,8 °C",
+   "Pulmones: crépitos en bases bilaterales",
+   "Corazón: soplo pansistólico III/VI en focos migrantes"
+  ],
+  "examenes": [
+   {
+    "nombre": "Creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Hemoglobina glicosilada",
+    "resultado": "8,7%",
+    "fuera_de_rango": false
+   },
+   {
+    "nombre": "Troponina ultrasensible",
+    "resultado": "[detectada, valor no especificado]",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "Electrocardiograma",
+    "resultado": "Fibrilación auricular",
+    "fuera_de_rango": true
+   }
+  ],
+  "antecedentes": [
+   "Hipertensión arterial",
+   "Diabetes mellitus tipo 2, insulinodependiente",
+   "Enfermedad renal crónica estadio 3B"
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "megallicos",
+    "propuesto": "mellitus",
+    "motivo": "Contexto de diabetes; 'megallicos' no es término médico válido",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "enfermedad radioactiva",
+    "propuesto": "enfermedad renal crónica",
+    "motivo": "Por contexto de creatinina 2,1 mg/dL se deduce enfermedad renal, no radioactiva",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "patrocinada",
+    "propuesto": "presentada",
+    "motivo": "Error de reconocimiento; 'patrocinada' no tiene sentido en contexto clínico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "esposa progresía",
+    "propuesto": "cuyo cuadro progresía",
+    "motivo": "Construcción gramatical errónea; se refiere a progresión del cuadro clínico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "torneo de 3 almohadas",
+    "propuesto": "disnea de 3 almohadas",
+    "motivo": "Término clásico para insuficiencia cardíaca; 'torneo' es error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "edemia colateral",
+    "propuesto": "edema bilateral",
+    "motivo": "Se entiende edema de extremidades; 'colateral' parece error",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "391%",
+    "propuesto": "[no interpretable]",
+    "motivo": "Porcentaje sin sentido; contexto sugiere puede referirse a frecuencia respiratoria o saturación, pero no está claro",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "soplo polisistólico, vea 3, varios, -6",
+    "propuesto": "soplo pansistólico III/VI",
+    "motivo": "Gradación de soplo se expresa sobre VI; 'vea 3' interpretado como III, 'varios' sin sentido, '-6' interpretado como VI",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "focos migrantes",
+    "propuesto": "focos migrantes",
+    "motivo": "Se mantiene; en cardiopatía dilatada los soplos pueden percibirse en focos variables",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "nuestro cardiograma",
+    "propuesto": "electrocardiograma",
+    "motivo": "Error de reconocimiento; 'nuestro' no tiene sentido",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "trinina",
+    "propuesto": "creatinina",
+    "motivo": "Por contexto de función renal; valor 2,1 es típico de creatinina, no troponina",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "hemoglobina lexicilada",
+    "propuesto": "hemoglobina glicosilada",
+    "motivo": "Error de reconocimiento; término correcto es hemoglobina glicosilada o HbA1c",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "nitroponina ultrasensible",
+    "propuesto": "troponina ultrasensible",
+    "motivo": "Error de reconocimiento; 'nitro-' no existe; es troponina ultrasensible",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "diagnóstico cardíaca",
+    "propuesto": "diagnóstico de insuficiencia cardíaca",
+    "motivo": "Texto incompleto; se deduce del contexto",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "indican unos 20 mg",
+    "propuesto": "indicar 20 mg",
+    "motivo": "Error gramatical; se refiere a inicio de fármaco",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g en el balón",
+    "propuesto": "bisoprolol 2,5 mg [vía no especificada]",
+    "motivo": "2,5 g es dosis excesiva; debe ser mg; 'en el balón' no tiene sentido médico",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "apizabán",
+    "propuesto": "apixabán",
+    "motivo": "Error de pronunciación; nombre correcto es apixabán",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "ajustado en su entrenador",
+    "propuesto": "ajustado en su función renal",
+    "motivo": "Error de reconocimiento; ajuste de apixabán depende de función renal",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "se supone que metformina 17",
+    "propuesto": "mantener metformina [dosis no clara]",
+    "motivo": "Texto incompleto y sin sentido; '17' sin unidad",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "ecocardiogramas transtorácicos disponibles de fluoritos 24 horas",
+    "propuesto": "ecocardiograma transtorácico de seguimiento a las 24 horas",
+    "motivo": "Construcción errónea; 'disponibles' y 'fluoritos' son errores; se interpreta como indicación de ecocardiograma",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

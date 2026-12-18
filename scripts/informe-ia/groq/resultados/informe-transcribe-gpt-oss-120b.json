@@ -1,0 +1,194 @@
+{
+ "consumo": {
+  "modelo": "openai/gpt-oss-120b",
+  "modo": "json_schema",
+  "segundos": 6.16,
+  "tokens_entrada": 1602,
+  "tokens_salida": 4011,
+  "tokens_razonamiento": 2503,
+  "costo_usd": 0.003376
+ },
+ "informe": {
+  "motivo_consulta": "Disnea de esfuerzo progresiva de 2 semanas, ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla",
+  "signos_vitales": [
+   {
+    "nombre": "presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "frecuencia cardíaca",
+    "valor": "104 lpm, irregular"
+   },
+   {
+    "nombre": "saturación de oxígeno",
+    "valor": "91% ambiente"
+   },
+   {
+    "nombre": "temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "examen_fisico": [
+   "yugulares ingurgitadas",
+   "crepitantes bibasales",
+   "soplo sistólico grado III/VI",
+   "edema bilateral de extremidades inferiores hasta la rodilla"
+  ],
+  "examenes": [
+   {
+    "nombre": "creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "hemoglobina glucosilada (HbA1c)",
+    "resultado": "8,7 %",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "troponina ultrasensible",
+    "resultado": "negativa",
+    "fuera_de_rango": false
+   }
+  ],
+  "antecedentes": [
+   "hipertensión arterial",
+   "diabetes mellitus tipo 2, insulinodependiente",
+   "enfermedad renal crónica etapa 3B"
+  ],
+  "diagnosticos": [
+   "insuficiencia cardíaca descompensada",
+   "fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "furosemida 40 mg endovenosa cada 12 h",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "bisoprolol 2,5 mg oral al día",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "apixabán 2,5 mg oral cada 12 h, ajustado por función renal",
+    "farmaco": "apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "control de electrolitos en 24 h",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "creatinina elevada 2,1 mg/dL"
+   },
+   {
+    "nivel": "alta",
+    "texto": "hiperkalemia 5,4 mEq/L"
+   },
+   {
+    "nivel": "alta",
+    "texto": "dosis de bisoprolol parece errónea (2,5 g al día)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "dosis de apixabán ajustada por función renal, verificar"
+   },
+   {
+    "nivel": "media",
+    "texto": "saturación de oxígeno 91% (hipoxemia)"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "insulinorrequiriente",
+    "propuesto": "insulinodependiente",
+    "motivo": "término clínico correcto",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "presión de frecuencia cardíaca.",
+    "propuesto": "frecuencia cardíaca",
+    "motivo": "error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "soplo oleosistólico grado 3-4. -6.",
+    "propuesto": "soplo sistólico grado III/VI",
+    "motivo": "gradación de soplo corregida",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Cretirizina 2.1 mg de L",
+    "propuesto": "creatinina 2,1 mg/dL",
+    "motivo": "nombre y unidad de laboratorio correctos",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "potasio 5.4 Eso, eso.",
+    "propuesto": "potasio 5,4 mEq/L",
+    "motivo": "unidad de potasio correcta",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "hemoglobina glicoxilada",
+    "propuesto": "hemoglobina glucosilada",
+    "motivo": "término correcto para HbA1c",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol 2.5 g al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "dosis típica de bisoprolol",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "a Pixabahn 2.5 cada 12 horas",
+    "propuesto": "apixabán 2,5 mg cada 12 horas",
+    "motivo": "nombre del fármaco y unidad corregidos",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "se supone que la metformina necesita ecocardiograma transtorácico",
+    "propuesto": "[se solicita ecocardiograma transtorácico y control de electrolitos en 24 horas]",
+    "motivo": "frase incomprensible en la transcripción",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}

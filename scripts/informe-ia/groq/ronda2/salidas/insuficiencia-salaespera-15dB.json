@@ -1,0 +1,242 @@
+{
+ "id": "insuficiencia-salaespera-15dB",
+ "duracion_s": 103.93350144,
+ "ms_whisper": 3373,
+ "texto": "Paciente masculino de 67 años con antecedentes de hipertensión arterial, diabetes, miocarditis, tipo II, insulina requiriente y enfermedad renal crónica, etapa 3B. Consulta a particina, esposo policial de 2 semanas de evolución, ortopnea de 3 almohadas y adenoma bilateral de extremidades arteriales hasta la rodilla. En el examen físico, presión arterial 158 sobre 94, presión de frecuencia cardíaca 104 por minuto, irregular aceleración a 21%, ambiental temperatura 36.8 grados, Lugulares, ingurgitadas, escrépitos, vivazales, isóplos, olosestólicos, VAD3, VAE-4, ION6, enfoco migral. Nuestro cartagama con fibrilación auricular de respuesta ventricular rápida, La proteína 2.1 mgdL, potasio 5,4, hemoglobina, glicosilada, 8,7%, NT, PRO, BNP, 4.850, PGML, hidroponina, ultrasensible, negativa. Diagnóstico, suficiencia cardíaca descompensada, probablemente secundaria fibrilación auriculares de reciente diagnóstico. FIERNICA, FUROSEMIDA, 40 mg endovenosa cada 12 horas, bisoprolol, 2,5 g al día. PIXABAN, 2,5 g cada 12 horas ajustado con su renal. Se supone que la metformina necesita ecocardiograma transtorácico y control de estrolitos en 24 horas.",
+ "ms_informe": 7585,
+ "uso": {
+  "queue_time": 0.314918363,
+  "prompt_tokens": 1617,
+  "prompt_time": 0.05346588,
+  "completion_tokens": 4670,
+  "completion_time": 6.917246052,
+  "total_tokens": 6287,
+  "total_time": 6.970711932,
+  "completion_tokens_details": {
+   "reasoning_tokens": 3077
+  }
+ },
+ "fallosJson": 0,
+ "informe": {
+  "motivo_consulta": "ortopnea de 3 almohadas y edema bilateral de extremidades inferiores hasta la rodilla, de 2 semanas de evolución",
+  "antecedentes": [
+   "hipertensión arterial",
+   "diabetes mellitus tipo II insulinodependiente",
+   "enfermedad renal crónica etapa 3B"
+  ],
+  "signos_vitales": [
+   {
+    "nombre": "presión arterial",
+    "valor": "158/94 mmHg"
+   },
+   {
+    "nombre": "frecuencia cardíaca",
+    "valor": "104 lpm"
+   },
+   {
+    "nombre": "temperatura",
+    "valor": "36,8 °C"
+   }
+  ],
+  "examen_fisico": [
+   "edema bilateral de extremidades inferiores hasta la rodilla",
+   "ritmo irregular (fibrilación auricular) con respuesta ventricular rápida",
+   "jugulares ingurgitadas",
+   "crepitantes pulmonares",
+   "soplo diastólico III/VI",
+   "soplo sistólico IV/VI",
+   "soplo ION VI",
+   "foco mitral"
+  ],
+  "examenes": [
+   {
+    "nombre": "creatinina",
+    "resultado": "2,1 mg/dL",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "potasio",
+    "resultado": "5,4 mEq/L",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "HbA1c",
+    "resultado": "8,7 %",
+    "fuera_de_rango": true
+   },
+   {
+    "nombre": "NT-proBNP",
+    "resultado": "4.850 pg/mL",
+    "fuera_de_rango": true
+   }
+  ],
+  "diagnosticos": [
+   "insuficiencia cardíaca descompensada",
+   "fibrilación auricular de reciente diagnóstico"
+  ],
+  "indicaciones": [
+   {
+    "tipo": "iniciar",
+    "detalle": "Furosemida 40 mg vía endovenosa cada 12 horas",
+    "farmaco": "furosemida",
+    "dosis": "40 mg",
+    "via": "endovenosa",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "mantener",
+    "detalle": "Bisoprolol 2,5 mg al día vía oral",
+    "farmaco": "bisoprolol",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "una vez al día"
+   },
+   {
+    "tipo": "iniciar",
+    "detalle": "Apixabán 2,5 mg cada 12 horas, ajustado por función renal",
+    "farmaco": "apixabán",
+    "dosis": "2,5 mg",
+    "via": "oral",
+    "frecuencia": "cada 12 horas"
+   },
+   {
+    "tipo": "examen",
+    "detalle": "Ecocardiograma transtorácico",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   },
+   {
+    "tipo": "control",
+    "detalle": "Control de electrolitos en 24 horas",
+    "farmaco": "",
+    "dosis": "",
+    "via": "",
+    "frecuencia": ""
+   }
+  ],
+  "alertas": [
+   {
+    "nivel": "alta",
+    "texto": "creatinina 2,1 mg/dL (valor elevado)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "potasio 5,4 mEq/L (hiperkalemia)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "HbA1c 8,7 % (mal control glucémico)"
+   },
+   {
+    "nivel": "alta",
+    "texto": "NT-proBNP 4.850 pg/mL (elevado, insuficiencia cardíaca)"
+   },
+   {
+    "nivel": "media",
+    "texto": "dosis de bisoprolol 2,5 mg/día (dosis baja, verificar indicación)"
+   },
+   {
+    "nivel": "media",
+    "texto": "apixabán 2,5 mg cada 12 h ajustado por función renal (verificar ajuste)"
+   },
+   {
+    "nivel": "media",
+    "texto": "furosemida 40 mg IV cada 12 h (monitorizar respuesta diurética)"
+   }
+  ],
+  "palabras_dudosas": [
+   {
+    "transcrito": "miocardismo",
+    "propuesto": "miocarditis",
+    "motivo": "error de reconocimiento de palabra",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "particina",
+    "propuesto": "consulta",
+    "motivo": "palabra mal oída",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "adenoma bilateral de extremidades arteriales hasta la rodilla",
+    "propuesto": "edema bilateral de extremidades inferiores hasta la rodilla",
+    "motivo": "error de reconocimiento, contexto clínico",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "presión de frecuencia cardíaca",
+    "propuesto": "frecuencia cardíaca",
+    "motivo": "redundancia y error de transcripción",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "irregular aceleración a 21%",
+    "propuesto": "ritmo irregular",
+    "motivo": "frase incompleta, contexto de fibrilación auricular",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "Lugulares, ingurgitadas, escrépitos, vivazales, isóplos, olosestólicos",
+    "propuesto": "jugulares ingurgitadas, crepitantes, sibilantes, isóplos, ...",
+    "motivo": "palabras mal oídas, términos pulmonares",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "VAD3, VAE-4, ION6",
+    "propuesto": "soplo diastólico III/VI, soplo sistólico IV/VI, ION VI",
+    "motivo": "gradación de soplos mal transcrita",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "enfoco migral",
+    "propuesto": "foco mitral",
+    "motivo": "error de reconocimiento",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "cartagama",
+    "propuesto": "ritmo",
+    "motivo": "palabra sin sentido, contexto de arritmia",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "La proteína 2.1 mgdL",
+    "propuesto": "creatinina 2,1 mg/dL",
+    "motivo": "error de reconocimiento, contexto renal",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "NT, PRO, BNP, 4.850, PGML, hidroponina, ultrasensible, negativa",
+    "propuesto": "NT-proBNP 4.850 pg/mL, ultrasensible, negativo",
+    "motivo": "palabras mal oídas, unidades correctas",
+    "riesgo": "bajo"
+   },
+   {
+    "transcrito": "bisoprolol, 2,5 g al día",
+    "propuesto": "bisoprolol 2,5 mg al día",
+    "motivo": "unidad incorrecta (g en lugar de mg)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "PIXABAN",
+    "propuesto": "apixabán",
+    "motivo": "nombre de fármaco deformado",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "2,5 g cada 12 horas",
+    "propuesto": "2,5 mg cada 12 horas",
+    "motivo": "unidad incorrecta (g en lugar de mg)",
+    "riesgo": "alto"
+   },
+   {
+    "transcrito": "se supone que la metformina necesita ecocardiograma transtorácico y control de estrolitos en 24 horas",
+    "propuesto": "se solicita ecocardiograma transtorácico y control de electrolitos en 24 horas",
+    "motivo": "frase confusa, error de reconocimiento",
+    "riesgo": "bajo"
+   }
+  ]
+ }
+}
