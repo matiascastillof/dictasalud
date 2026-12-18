@@ -23,6 +23,7 @@ API en Node.js que corre en el EC2, detrás de Nginx en `https://dictasalud.com/
 | `GET /api/transcripciones` | Sí | Lista propia, paginada (`?limite=&cursor=`) |
 | `GET /api/transcripciones/:id` | Sí | Detalle; trae el texto cuando está lista |
 | `DELETE /api/transcripciones/:id` | Sí | Borra la transcripción y sus archivos |
+| `POST /api/informes/estructurar` | Sí | «Ordenar con IA»: corrige y ordena el dictado con el modelo de `INFORME_PROVEEDOR` (máx. 30.000 caracteres, `IA_CUOTA_DIARIA` por día). No guarda el texto |
 
 ## Transcripción (Amazon Transcribe)
 

@@ -10,6 +10,7 @@ import { rutasLugares } from './rutas/lugares.js';
 import { rutasUso } from './rutas/uso.js';
 import { registrarActividad, rutasAdmin } from './rutas/admin.js';
 import { rutasTranscripciones } from './rutas/transcripciones.js';
+import { rutasInformes } from './rutas/informes.js';
 
 const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.', codigo: 'demasiados' };
 
@@ -19,8 +20,9 @@ const demasiados = { mensaje: 'Demasiadas solicitudes. Espera unos minutos e int
  * - s3 y bucketDocumentos: dónde se guardan las firmas.
  * - proxies: cuántos proxies hay delante (Cloudflare + Nginx), para conocer la IP real.
  * - transcripcion: { s3, transcribe, bucket, firmar?, opciones? } para las transcripciones (opcional).
+ * - informeIa: { proveedor, cuotaDiaria?, consumo? } para «Ordenar con IA» (opcional).
  */
-export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion, enviarCorreo, admin }) {
+export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, transcripcion, enviarCorreo, admin, informeIa }) {
   const app = express();
   app.set('trust proxy', proxies);
   app.use(helmet());
@@ -61,6 +63,7 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, tr
   api.use(rutasLugares());
   api.use(rutasUso({ enviarCorreo }));
   if (transcripcion) api.use(rutasTranscripciones(transcripcion));
+  if (informeIa) api.use(rutasInformes(informeIa));
 
   api.use((_req, _res, next) => next(new ErrorHttp(404, 'Ruta no encontrada.', 'no_encontrada')));
 

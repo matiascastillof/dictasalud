@@ -6,7 +6,7 @@ import { ErrorHttp } from '../errores.js';
 import { correoBienvenida, correoCuentaEliminada } from '../avisos.js';
 import { limpiarRut, rutValido } from '../rut.js';
 
-// Mismos id que src/data/especialidades.ts de la web (y la regla de sql/008_profesiones.sql).
+// Mismos id que src/data/especialidades.ts de la web (y la regla de sql/009_profesiones.sql).
 export const PROFESIONES = [
   'medico',
   'odontologo',

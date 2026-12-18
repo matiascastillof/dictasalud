@@ -1,5 +1,5 @@
 // El id 'medico' se mantiene porque así está guardado en las fichas existentes.
-// Los id se guardan en la ficha: si se agrega uno, actualizar también la API (rutas/perfil.js) y la base (sql/008_profesiones.sql).
+// Los id se guardan en la ficha: si se agrega uno, actualizar también la API (rutas/perfil.js) y la base (sql/009_profesiones.sql).
 export type Profesion =
   | 'medico'
   | 'odontologo'
