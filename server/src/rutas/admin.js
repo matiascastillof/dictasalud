@@ -118,11 +118,16 @@ export function rutasAdmin({ correoAdmin, finanzas }) {
  */
 export function registrarActividad() {
   return (req, _res, next) => {
-    query(
-      `update public.profesionales set ultima_actividad = now()
-       where id = $1 and (ultima_actividad is null or ultima_actividad < now() - interval '1 minute')`,
-      [req.usuario.id],
-    ).catch((err) => console.error('No se pudo registrar la actividad:', err.message));
+    // No crítico: ni un error síncrono (base sin iniciar) ni uno asíncrono corta la petición.
+    Promise.resolve()
+      .then(() =>
+        query(
+          `update public.profesionales set ultima_actividad = now()
+           where id = $1 and (ultima_actividad is null or ultima_actividad < now() - interval '1 minute')`,
+          [req.usuario.id],
+        ),
+      )
+      .catch((err) => console.error('No se pudo registrar la actividad:', err.message));
     next();
   };
 }
