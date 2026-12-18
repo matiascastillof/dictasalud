@@ -6,6 +6,9 @@ import { nombreLugar } from '../utils/lugar'
 import SelectorEscala from '../components/SelectorEscala'
 import TablaEscalaInforme from '../components/TablaEscala'
 import FinalizarInforme from '../components/FinalizarInforme'
+import InformeTexto from '../components/InformeTexto'
+import { ErrorApi } from '../services/api'
+import { MIN_CARACTERES_IA, ordenarConIa, type InformeIa } from '../services/informeIa'
 import { useRecursosInforme } from '../hooks/useRecursosInforme'
 import { nuevoFolio } from '../utils/documento'
 import { MOTIVOS_CONSULTA } from '../data/motivos'
@@ -72,6 +75,16 @@ export default function Consulta() {
   const [motivoOtro, setMotivoOtro] = useState('')
   // Transcripción del audio (editable).
   const [texto, setTexto] = useState('')
+  const textoRef = useRef('')
+  // Informe ordenado con IA: se arma apenas se muestra la transcripción, no al descargar.
+  const [informeIa, setInformeIa] = useState<InformeIa | null>(null)
+  // Texto con el que se ordenó (para ofrecer volver a ordenar si se edita).
+  const [textoOrdenado, setTextoOrdenado] = useState('')
+  const [ordenandoIa, setOrdenandoIa] = useState(false)
+  const [errorIa, setErrorIa] = useState<string | null>(null)
+  // Cambia con cada informe nuevo, para que Finalizar informe parta desde él.
+  const [versionIa, setVersionIa] = useState(0)
+  const ordenandoRef = useRef<Promise<void> | null>(null)
   // Secciones del formato del informe descargable. No se muestran en pantalla:
   // las llenará el modelo a partir de la transcripción.
   const [secciones, setSecciones] = useState<SeccionesInforme>(seccionesVacias)
@@ -110,6 +123,10 @@ export default function Consulta() {
   useEffect(() => {
     segundosRef.current = segundos
   }, [segundos])
+
+  useEffect(() => {
+    textoRef.current = texto
+  }, [texto])
 
   useEffect(() => {
     let activo = true
@@ -321,7 +338,11 @@ export default function Consulta() {
         return false
       }
       setUso(await registrarUso(segundosRef.current))
-      setTexto((t) => (t.trim() ? `${t.trimEnd()}\n\n${nuevo}` : nuevo))
+      const previo = textoRef.current
+      const completo = previo.trim() ? `${previo.trimEnd()}\n\n${nuevo}` : nuevo
+      textoRef.current = completo
+      setTexto(completo)
+      void ordenar(completo)
       pendienteRef.current = ''
       audioPendienteRef.current = null
       setHayPendiente(false)
@@ -336,7 +357,38 @@ export default function Consulta() {
     }
   }
 
+  /** Ordena con IA el texto de la consulta y lo muestra en la página (no bloquea la transcripción). */
+  function ordenar(completo: string): Promise<void> {
+    if (completo.trim().length < MIN_CARACTERES_IA) return Promise.resolve()
+    setErrorIa(null)
+    setOrdenandoIa(true)
+    const tarea = ordenarConIa(completo, motivoRef.current)
+      .then((inf) => {
+        if (textoRef.current !== completo) return // llegó tarde: ya hay otro texto
+        setInformeIa(inf)
+        setTextoOrdenado(completo)
+        setVersionIa((v) => v + 1)
+      })
+      .catch((err) => {
+        if (textoRef.current !== completo) return
+        setErrorIa(err instanceof ErrorApi ? err.message : 'No pudimos ordenar el informe con IA. La transcripción está disponible igual.')
+      })
+      .finally(() => {
+        if (ordenandoRef.current === tarea) {
+          ordenandoRef.current = null
+          setOrdenandoIa(false)
+        }
+      })
+    ordenandoRef.current = tarea
+    return tarea
+  }
+
   function nuevaConsulta() {
+    textoRef.current = ''
+    setInformeIa(null)
+    setTextoOrdenado('')
+    setErrorIa(null)
+    setVersionIa(0)
     setMotivoLista('')
     setMotivoOtro('')
     setTexto('')
@@ -363,8 +415,10 @@ export default function Consulta() {
       audioPendienteRef.current
     ) {
       const ok = await realizarTranscripcion()
-      if (!ok && !texto.trim()) return
+      if (!ok && !textoRef.current.trim()) return
     }
+    // Si el informe se está ordenando, se espera para descargarlo ya ordenado.
+    if (ordenandoRef.current) await ordenandoRef.current
     setFinalizando(true)
   }
 
@@ -397,6 +451,11 @@ export default function Consulta() {
   }
 
   const motivo = motivoLista === 'Otro' ? motivoOtro.trim() || 'Otro' : motivoLista
+  const motivoRef = useRef(motivo)
+  useEffect(() => {
+    motivoRef.current = motivo
+  }, [motivo])
+  const textoCambio = Boolean(informeIa) && texto.trim() !== textoOrdenado.trim()
   const palabras = texto.trim() ? texto.trim().split(/\s+/).length : 0
   const hayInforme = Object.values(secciones).some((t) => t.trim())
   const activo = estado === 'grabando' || estado === 'pausado'
@@ -610,6 +669,31 @@ export default function Consulta() {
               />
             </div>
 
+            {(ordenandoIa || errorIa || informeIa) && (
+              <div className="informe-seccion">
+                <p className="informe-seccion-titulo">Informe ordenado</p>
+                {ordenandoIa && (
+                  <p className="transcribir-nota" aria-live="polite">
+                    Ordenando el informe con IA… suele tardar unos segundos.
+                  </p>
+                )}
+                {errorIa && !ordenandoIa && <p className="transcribir-nota">{errorIa}</p>}
+                {informeIa && !ordenandoIa && (
+                  <>
+                    {textoCambio && (
+                      <p className="transcribir-nota">
+                        Editaste la transcripción.{' '}
+                        <button type="button" className="boton-volver" onClick={() => void ordenar(texto)}>
+                          Volver a ordenar
+                        </button>
+                      </p>
+                    )}
+                    <InformeTexto informe={informeIa} />
+                  </>
+                )}
+              </div>
+            )}
+
             {tablas.length > 0 ? (
               <div className="informe-tablas">
                 <h3 className="informe-tablas-titulo">
@@ -643,7 +727,7 @@ export default function Consulta() {
       </div>
 
       <FinalizarInforme
-        key={idConsulta}
+        key={`${idConsulta}-${versionIa}`}
         abierto={finalizando}
         alCerrar={() => setFinalizando(false)}
         perfil={perfil}
@@ -654,6 +738,7 @@ export default function Consulta() {
         transcripcion={texto}
         tablas={tablas}
         folio={folio}
+        informeInicial={informeIa}
       />
     </div>
   )
