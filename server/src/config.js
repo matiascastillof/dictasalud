@@ -69,6 +69,8 @@ export const config = {
   // Panel de administración. Solo entra esta cuenta (con el correo verificado en Cognito).
   admin: {
     correo: (process.env.ADMIN_CORREO ?? 'admin@dictasalud.com').trim().toLowerCase(),
+    // Recibe el aviso cuando un profesional elimina su cuenta.
+    correoContacto: process.env.CORREO_CONTACTO ?? 'contacto@dictasalud.com',
     // Supuestos para estimar ganancias y pérdidas (los mismos de la planilla de costos).
     finanzas: {
       dolar: Number(process.env.FINANZAS_DOLAR_CLP ?? 1026),

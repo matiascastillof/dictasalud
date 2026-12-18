@@ -18,6 +18,8 @@ const Historial = lazy(() => import('./page/Historial.tsx'))
 const Consulta = lazy(() => import('./page/Consulta.tsx'))
 const Lugar = lazy(() => import('./page/Lugar.tsx'))
 const Admin = lazy(() => import('./page/Admin.tsx'))
+const Terminos = lazy(() => import('./page/Legal.tsx').then((m) => ({ default: m.Terminos })))
+const Privacidad = lazy(() => import('./page/Legal.tsx').then((m) => ({ default: m.Privacidad })))
 
 /** Lleva la antigua /perfil (enlaces de correos ya enviados) a /app/perfil. */
 function RedirigirPerfil() {
@@ -52,6 +54,8 @@ function App() {
           <Route path="/perfil" element={<RedirigirPerfil />} />
           {/* Solo la cuenta de administración (la API lo verifica) */}
           <Route path="/admin" element={<Admin />} />
+          <Route path="/terminos" element={<Terminos />} />
+          <Route path="/privacidad" element={<Privacidad />} />
 
           <Route path="*" element={<Inicio />} />
         </Routes>

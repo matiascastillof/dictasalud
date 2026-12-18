@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import '../css/Perfil.css'
 import { useAreaPrivada } from '../hooks/useAreaPrivada'
 import FirmaDigital from '../components/FirmaDigital'
-import { CONFIRMAR_CORREO } from '../config'
+import EliminarCuenta from '../components/EliminarCuenta'
+import { CONFIRMAR_CORREO, FIRMAS_HABILITADAS } from '../config'
 import { PROFESIONES } from '../data/especialidades'
 import { formatearRut } from '../utils/rut'
 
@@ -70,8 +71,10 @@ export default function Perfil() {
         </dl>
       </section>
 
-      {/* Solo cirujanos (médicos cirujanos) guardan firma. */}
-      {perfil.profesion === 'medico' && <FirmaDigital idUsuario={perfil.id} />}
+      {/* Solo médicos cirujanos guardan firma (desactivada por ahora: ver FIRMAS_HABILITADAS). */}
+      {FIRMAS_HABILITADAS && perfil.profesion === 'medico' && <FirmaDigital idUsuario={perfil.id} />}
+
+      <EliminarCuenta correo={perfil.correo} />
     </div>
   )
 }

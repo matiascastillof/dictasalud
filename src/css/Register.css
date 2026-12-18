@@ -274,6 +274,42 @@
   stroke: #fff;
 }
 
+/* Profesiones: dos columnas en pantallas anchas */
+.opciones-profesion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.opciones-profesion .opcion {
+  padding: 12px 14px;
+  gap: 12px;
+}
+
+.opciones-profesion .opcion svg {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+}
+
+.opciones-profesion .opcion strong {
+  font-size: 15px;
+}
+
+.opciones-profesion .opcion small {
+  font-size: 13px;
+}
+
+.opciones-profesion .campo-error {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .opciones-profesion {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Paso "Elige tu plan" */
 .opcion-plan > span:first-of-type {
   flex: 1;

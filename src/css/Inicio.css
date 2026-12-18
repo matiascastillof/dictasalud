@@ -475,6 +475,51 @@
   max-width: 22ch;
 }
 
+.aviso-cuenta-eliminada {
+  max-width: 1160px;
+  margin: 16px auto 0;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--primario-tenue);
+  color: var(--titulo);
+  text-align: center;
+}
+
+/* Aviso: la IA puede cometer errores */
+.aviso-ia {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--marca-texto);
+  border-radius: 14px;
+  background: var(--marca-fondo);
+  color: var(--marca-texto);
+}
+
+.aviso-ia svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.aviso-ia strong {
+  display: block;
+  font-size: 16px;
+}
+
+.aviso-ia p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .pasos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -713,6 +758,10 @@
   margin-top: 20px !important;
   color: #fff;
   font-weight: 600;
+}
+
+.pie a {
+  color: inherit;
 }
 
 .pie {

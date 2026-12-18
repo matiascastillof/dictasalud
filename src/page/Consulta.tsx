@@ -475,6 +475,15 @@ export default function Consulta() {
           </button>
         </div>
 
+        {estado === 'inactivo' && !porTranscribir && (
+          <p className="consulta-consejo control-extra">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5Zm5.5 3.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+            </svg>
+            Para una mejor transcripción, graba en un lugar silencioso, cierra puertas y ventanas, y habla claro y
+            cerca del micrófono.
+          </p>
+        )}
         {uso && (
           <div className="consulta-minutos control-extra" aria-live="polite">
             <p>

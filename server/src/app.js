@@ -56,7 +56,7 @@ export function crearApp({ verificarToken, s3, bucketDocumentos, proxies = 2, tr
   api.use(registrarActividad());
   api.post('/actividad', (_req, res) => res.status(204).end());
   if (admin) api.use(rutasAdmin(admin));
-  api.use(rutasPerfil());
+  api.use(rutasPerfil({ enviarCorreo, correoContacto: admin?.correoContacto, s3, bucketDocumentos }));
   api.use(rutasFirma({ s3, bucket: bucketDocumentos }));
   api.use(rutasLugares());
   api.use(rutasUso({ enviarCorreo }));

@@ -260,3 +260,129 @@
     flex: 1;
   }
 }
+
+/* Eliminar cuenta */
+.eliminar-cuenta p {
+  margin: 0 0 14px;
+  color: var(--suave);
+}
+
+.boton-peligro {
+  padding: 12px 22px;
+  border: 1.5px solid var(--error);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--error);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.boton-peligro:hover:not(:disabled),
+.eliminar-botones .boton-peligro {
+  background: var(--error);
+  color: #fff;
+}
+
+.boton-peligro:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.eliminar-dialogo {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 28px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+
+.eliminar-dialogo::backdrop {
+  background: rgba(5, 12, 22, 0.6);
+}
+
+.eliminar-dialogo h2 {
+  margin: 0 0 16px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 24px;
+  color: var(--titulo);
+}
+
+.eliminar-dialogo form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.eliminar-advertencia {
+  padding: 14px 16px;
+  border: 1px solid var(--error);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--error) 8%, transparent);
+  font-size: 14px;
+}
+
+.eliminar-advertencia strong:first-child {
+  color: var(--error);
+}
+
+.eliminar-advertencia p {
+  margin: 6px 0 0;
+}
+
+.eliminar-motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.eliminar-motivos legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--titulo);
+}
+
+.eliminar-motivos label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--borde-fuerte);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.eliminar-motivos label.elegido {
+  border-color: var(--error);
+}
+
+.eliminar-dialogo textarea {
+  width: 100%;
+  font: inherit;
+}
+
+.eliminar-confirmo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.eliminar-botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.eliminar-listo p {
+  margin: 0 0 8px;
+}

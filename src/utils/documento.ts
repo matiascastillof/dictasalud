@@ -26,7 +26,16 @@ const TITULO_PROFESIONAL: Record<Profesion, string> = {
   medico: 'Médico Cirujano',
   odontologo: 'Cirujano Dentista',
   enfermero: 'Enfermero/a',
+  matrona: 'Matrón/a',
+  kinesiologo: 'Kinesiólogo/a',
+  nutricionista: 'Nutricionista',
+  psicologo: 'Psicólogo/a',
+  fonoaudiologo: 'Fonoaudiólogo/a',
+  tecnologo: 'Tecnólogo/a Médico/a',
+  terapeuta: 'Terapeuta Ocupacional',
+  quimico: 'Químico/a Farmacéutico/a',
   tens: 'Técnico en Enfermería de Nivel Superior',
+  podologo: 'Podólogo/a',
 }
 
 /** AAAA-MM-DD en la hora local (no UTC). */

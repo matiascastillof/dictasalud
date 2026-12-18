@@ -1,10 +1,27 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query } from '../db.js';
+import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { ErrorHttp } from '../errores.js';
+import { correoBienvenida, correoCuentaEliminada } from '../avisos.js';
 import { limpiarRut, rutValido } from '../rut.js';
 
-export const PROFESIONES = ['medico', 'odontologo', 'enfermero', 'tens'];
+// Mismos id que src/data/especialidades.ts de la web (y la regla de sql/008_profesiones.sql).
+export const PROFESIONES = [
+  'medico',
+  'odontologo',
+  'enfermero',
+  'matrona',
+  'kinesiologo',
+  'nutricionista',
+  'psicologo',
+  'fonoaudiologo',
+  'tecnologo',
+  'terapeuta',
+  'quimico',
+  'tens',
+  'podologo',
+];
 // Mismos id que src/data/planes.ts de la web.
 export const PLANES = ['horas-5', 'horas-15', 'mensual'];
 
@@ -52,8 +69,38 @@ export function rutasPublicasPerfil() {
   return r;
 }
 
-/** Rutas de la ficha del profesional con sesión. */
-export function rutasPerfil() {
+/** Motivos que ofrece la web al eliminar la cuenta (src/components/EliminarCuenta.tsx). */
+export const MOTIVOS_ELIMINAR = [
+  'Ya no lo necesito',
+  'Es muy caro',
+  'La transcripción no es precisa',
+  'Prefiero otra herramienta',
+  'Tuve problemas técnicos',
+  'Me preocupa la privacidad de mis datos',
+  'Otro motivo',
+];
+
+const esquemaEliminar = z.object({
+  motivo: z.enum(MOTIVOS_ELIMINAR, { errorMap: () => ({ message: 'Selecciona un motivo.' }) }),
+  detalle: z.string().trim().max(500, 'El comentario es demasiado largo.').optional().default(''),
+});
+
+/** Envía un correo sin hacer fallar la respuesta: si falla, solo se registra. */
+async function enviarSinFallar(enviarCorreo, correo, que) {
+  if (!enviarCorreo) return;
+  try {
+    await enviarCorreo(correo);
+  } catch (err) {
+    console.error(`No se pudo enviar el correo (${que}):`, err);
+  }
+}
+
+/**
+ * Rutas de la ficha del profesional con sesión.
+ * - enviarCorreo: bienvenida al crear la ficha y aviso a contacto@ al eliminar la cuenta.
+ * - s3 / bucketDocumentos: para borrar la firma guardada al eliminar la cuenta.
+ */
+export function rutasPerfil({ enviarCorreo, correoContacto, s3, bucketDocumentos } = {}) {
   const r = Router();
 
   r.get('/perfil', async (req, res) => {
@@ -72,6 +119,7 @@ export function rutasPerfil() {
         [req.usuario.id, f.nombre, f.apellidos, f.rut, req.usuario.email, f.profesion, f.especialidad, f.region, f.comuna, f.plan ?? null],
       );
       res.status(201).json(rows[0]);
+      void enviarSinFallar(enviarCorreo, { para: req.usuario.email, ...correoBienvenida({ nombre: rows[0].nombre }) }, 'bienvenida');
     } catch (err) {
       // 23505 = valor repetido en una columna única
       if (err.code === '23505') {
@@ -80,6 +128,31 @@ export function rutasPerfil() {
         if (err.constraint === 'profesionales_correo_idx') throw new ErrorHttp(409, 'Ya existe una ficha con este correo.', 'correo_duplicado');
       }
       throw err;
+    }
+  });
+
+  // Elimina la cuenta: borra la ficha y todo lo asociado (lugares, minutos, transcripciones)
+  // y avisa a contacto@. La web borra después el usuario en Cognito.
+  r.delete('/perfil', async (req, res) => {
+    const { motivo, detalle } = esquemaEliminar.parse(req.body ?? {});
+    const { rows } = await query(
+      `delete from public.profesionales where id = $1
+       returning nombre, apellidos, rut, correo, profesion, plan, creado_en`,
+      [req.usuario.id],
+    );
+    if (s3 && bucketDocumentos) {
+      await s3
+        .send(new DeleteObjectCommand({ Bucket: bucketDocumentos, Key: `firmas/${req.usuario.id}/firma` }))
+        .catch((err) => console.error('No se pudo borrar la firma al eliminar la cuenta:', err.message));
+    }
+    res.status(204).end();
+    if (correoContacto) {
+      const ficha = rows[0] ?? { correo: req.usuario.email, nombre: '(sin ficha)', apellidos: '', rut: '—', profesion: '—', plan: null, creado_en: new Date() };
+      void enviarSinFallar(
+        enviarCorreo,
+        { para: correoContacto, ...correoCuentaEliminada({ ficha, motivo, detalle, fecha: new Date() }) },
+        'cuenta eliminada',
+      );
     }
   });
 

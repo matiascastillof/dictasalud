@@ -179,6 +179,15 @@ const ICONOS: Record<Profesion, string> = {
   enfermero:
     'M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11Zm0-11.5v5m-2.5-2.5h5',
   tens: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 11h6M9 15h6M9 19h3',
+  matrona: 'M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-6 18c0-4 2.5-8 6-8s6 4 6 8M9.5 17.5h5',
+  kinesiologo: 'M13 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM8 21l3-7 3 3v4M7 12l3-3h4l3 3',
+  nutricionista: 'M12 8c-4-3-8 0-7 5 1 4 4 8 7 6 3 2 6-2 7-6 1-5-3-8-7-5Zm0 0c0-2 1-4 3-5',
+  psicologo: 'M12 3a7 7 0 0 0-7 7c0 2.2 1 3.7 2 5v6h7v-3h2a2 2 0 0 0 2-2v-3l2-1-2-3a7 7 0 0 0-6-6Z',
+  fonoaudiologo: 'M8 9a4 4 0 1 1 8 0c0 2-1.5 2.5-2.5 4S13 16 11 17a2 2 0 0 1-3-2M19 5a8 8 0 0 1 0 8',
+  tecnologo: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9',
+  terapeuta: 'M7 21v-6l-2-3 3-5 3 2h3l2-3M16 21v-5l2-2M13 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
+  quimico: 'M9 3h6v4a6 6 0 1 1-6 0V3Zm-1 11h8',
+  podologo: 'M8 21c-2 0-3-2-2-5l2-6c1-3 4-4 6-2s2 5 1 8-3 5-7 5ZM15 4h.01M18 6h.01M19 9h.01',
 }
 
 export default function Register({
@@ -478,7 +487,7 @@ export default function Register({
                     )}
 
                     {p.id === 'profesion' && (
-                      <fieldset className="opciones">
+                      <fieldset className="opciones opciones-profesion">
                         <legend className="sr-only">Profesión</legend>
                         {PROFESIONES.map((pr) => (
                           <label
@@ -675,7 +684,8 @@ export default function Register({
           ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
         </p>
         <p className="registro-legal">
-          Al registrarte aceptas los términos de uso y la política de privacidad de Dictasalud.
+          Al registrarte aceptas los <Link to="/terminos" target="_blank">términos de uso</Link> y la{' '}
+          <Link to="/privacidad" target="_blank">política de privacidad</Link> de Dictasalud.
         </p>
       </main>
     </div>

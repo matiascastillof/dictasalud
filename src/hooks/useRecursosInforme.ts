@@ -5,6 +5,7 @@ import { descargarFirma } from '../services/firma'
 import { aPng, type ImagenPng } from '../utils/imagen'
 import type { LogoLugar } from '../utils/logo'
 import { useLogoLugar } from './useLogoLugar'
+import { FIRMAS_HABILITADAS } from '../config'
 
 export type RecursosInforme = {
   /** undefined mientras se carga. */
@@ -20,7 +21,7 @@ export type RecursosInforme = {
  * en otra pestaña, se vuelven a leer al volver a esta.
  */
 export function useRecursosInforme(perfil: Perfil, lugar: Lugar | null): RecursosInforme {
-  const esCirujano = perfil.profesion === 'medico'
+  const esCirujano = FIRMAS_HABILITADAS && perfil.profesion === 'medico'
   const [firma, setFirma] = useState<ImagenPng | null | undefined>(undefined)
   const [revision, setRevision] = useState(0)
 

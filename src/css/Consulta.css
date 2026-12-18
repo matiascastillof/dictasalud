@@ -142,6 +142,30 @@
   grid-column: 1 / -1;
 }
 
+/* Consejo antes de grabar */
+.consulta-consejo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--primario-tenue);
+  font-size: 14px;
+  color: var(--titulo);
+}
+
+.consulta-consejo svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--primario);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Contador de minutos del plan */
 .consulta-minutos {
   display: flex;

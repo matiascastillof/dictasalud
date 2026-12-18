@@ -1,11 +1,11 @@
-import { autoSignIn, confirmSignUp, resendSignUpCode, signUp } from 'aws-amplify/auth'
+import { autoSignIn, confirmSignUp, deleteUser, resendSignUpCode, signUp } from 'aws-amplify/auth'
 import { authConfigurado } from '../lib/amplify'
 import { leerUsuario } from '../hooks/useSesion'
 import { OTRA } from '../data/especialidades'
 import { capitalizar } from '../utils/texto'
 import type { DatosRegistro } from '../page/Register'
 import { api, ErrorApi } from './api'
-import { nombreError } from './auth'
+import { cerrarSesionLocal, nombreError } from './auth'
 
 type CampoError = 'rut' | 'correo' | 'contrasena' | 'codigo'
 
@@ -276,5 +276,41 @@ export async function obtenerPerfil(): Promise<Perfil | null> {
     // Se propaga para distinguir "no pudimos consultar" de "no existe la ficha".
     console.error('API (perfil):', err)
     throw err
+  }
+}
+
+/** Motivos para eliminar la cuenta. Deben coincidir con MOTIVOS_ELIMINAR de la API (rutas/perfil.js). */
+export const MOTIVOS_ELIMINAR = [
+  'Ya no lo necesito',
+  'Es muy caro',
+  'La transcripción no es precisa',
+  'Prefiero otra herramienta',
+  'Tuve problemas técnicos',
+  'Me preocupa la privacidad de mis datos',
+  'Otro motivo',
+] as const
+
+/**
+ * Elimina la cuenta: la API borra la ficha y todos sus datos y avisa a contacto@,
+ * y después se borra el usuario en Cognito (el correo queda libre para registrarse otra vez).
+ */
+export async function eliminarCuenta(motivo: string, detalle: string): Promise<void> {
+  try {
+    await api<void>('/perfil', { method: 'DELETE', json: { motivo, detalle } })
+  } catch (err) {
+    console.error('API (eliminar cuenta):', err)
+    throw new ErrorRegistro(
+      err instanceof ErrorApi && err.status === 401
+        ? err.message
+        : 'No pudimos eliminar tu cuenta. Inténtalo de nuevo en unos minutos.',
+    )
+  }
+  borrarFichaPendiente()
+  try {
+    await deleteUser()
+  } catch (err) {
+    // Los datos ya se borraron: si falla, al menos se cierra la sesión en este navegador.
+    console.error('Cognito (eliminar usuario):', err)
+    await cerrarSesionLocal()
   }
 }

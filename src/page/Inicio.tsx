@@ -185,8 +185,8 @@ function DemoTranscripcion() {
 const PASOS = [
   {
     n: '01',
-    titulo: 'Graba la consulta y ahorra horas en el texto',
-    texto: 'Presiona el micrófono desde el computador o el celular y la transcripción aparece mientras hablas. Puedes pausar, retomar y corregir el texto en cualquier momento.',
+    titulo: 'Dicta tu nota con tus palabras',
+    texto: 'Presiona el micrófono desde el computador o el celular y dicta. Al terminar, presiona «Realizar transcripción»: el texto aparece listo para revisar y corregir.',
   },
   {
     n: '02',
@@ -209,7 +209,7 @@ const FUNCIONES = [
   {
     icono: 'M8 4h8l3 3v13H5V4h3Zm0 6h8m-8 4h8m-8 4h5',
     titulo: 'Informe en PDF o Word',
-    texto: 'Un informe ordenado con motivo de consulta, transcripción y escalas, con el logo de tu lugar de trabajo y tu firma digital.',
+    texto: 'Un informe ordenado con motivo de consulta, transcripción y escalas, con el logo de tu lugar de trabajo.',
   },
   {
     icono: 'M4 7h16M4 12h10M4 17h6m9-4 2 2-4 4-2-2 4-4Z',
@@ -318,8 +318,19 @@ function FormularioDemo() {
 }
 
 export default function Inicio() {
+  // Llega aquí después de eliminar la cuenta desde el perfil.
+  const [cuentaEliminada] = useState(() => new URLSearchParams(window.location.search).get('cuenta') === 'eliminada')
+  useEffect(() => {
+    if (cuentaEliminada) window.history.replaceState(null, '', '/')
+  }, [cuentaEliminada])
+
   return (
     <div className="inicio">
+      {cuentaEliminada && (
+        <p className="aviso-cuenta-eliminada" role="status">
+          Tu cuenta fue eliminada y tus datos se borraron de Dictasalud. Gracias por habernos acompañado.
+        </p>
+      )}
 
       <section className="hero">
         <div className="hero-texto">
@@ -334,9 +345,9 @@ export default function Inicio() {
             o Word listo para entregar.
           </p>
           <div className="acciones">
-            <a className="boton" href="#contacto">
+            <Link className="boton" to="/registro">
               Probar gratis
-            </a>
+            </Link>
             <a className="boton boton-secundario" href="#como-funciona">
               Ver cómo funciona
             </a>
@@ -350,14 +361,14 @@ export default function Inicio() {
         <DemoTranscripcion />
       </section>
 
-      <section className="cifras" aria-label="Resultados">
+      <section className="cifras" aria-label="Dictasalud en cifras">
         <div>
-          <strong>-2 h</strong>
-          <span>de documentación al día por profesional*</span>
+          <strong>13</strong>
+          <span>profesiones de la salud</span>
         </div>
         <div>
-          <strong>30 s</strong>
-          <span>para tener la nota lista tras la consulta*</span>
+          <strong>PDF y Word</strong>
+          <span>con el logo de tu lugar de trabajo</span>
         </div>
         <div>
           <strong>13</strong>
@@ -377,28 +388,18 @@ export default function Inicio() {
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="comparacion seccion">
-        <p className="sobretitulo">Por qué no un transcriptor genérico</p>
-        <h2>Entiende cómo se habla en una consulta</h2>
-        <div className="comparar">
-          <div className="caja generico">
-            <p className="caja-titulo">Transcriptor genérico</p>
+        <aside className="aviso-ia" role="note">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 2 21h20L12 3Zm0 7v5m0 3v.01" />
+          </svg>
+          <div>
+            <strong>La inteligencia artificial puede cometer errores.</strong>
             <p>
-              “Paciente con <s>los artan</s> cincuenta, presión <s>ciento cuarenta y cinco noventa y dos</s>,
-              pedimos <s>tropo ninas</s>.”
+              Revisa siempre la transcripción y el informe antes de entregarlo o incorporarlo a la ficha clínica,
+              sobre todo nombres de fármacos, dosis, cifras y diagnósticos. Tú eres responsable de su contenido.
             </p>
           </div>
-          <div className="caja dictasalud">
-            <p className="caja-titulo">Dictasalud</p>
-            <p>
-              “Paciente con <mark className="termino">losartán 50 mg</mark>, PA{' '}
-              <mark className="termino">145/92 mmHg</mark>, se solicitan{' '}
-              <mark className="termino">troponinas</mark>.”
-            </p>
-          </div>
-        </div>
+        </aside>
       </section>
 
       <section id="funciones" className="seccion">
@@ -478,7 +479,9 @@ export default function Inicio() {
 
       <footer className="pie">
         <span>© {ANIO} Dictasalud</span>
-        <span>* Cifras referenciales.</span>
+        <span>
+          <Link to="/terminos">Términos de uso</Link> · <Link to="/privacidad">Política de privacidad</Link>
+        </span>
       </footer>
     </div>
   )
