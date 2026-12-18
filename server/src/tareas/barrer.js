@@ -6,7 +6,8 @@ import { claveResultado } from '../transcripcion/audio.js';
 /**
  * Mantenimiento periódico (timer de systemd cada 15 min):
  * - pendiente_subida con más de 1 h → expirada, y borra el audio si alcanzó a subirse.
- * - procesando con más de 2 h → consulta Transcribe y marca fallida si corresponde.
+ * - procesando con Amazon Transcribe por más de 2 h → consulta Transcribe y marca fallida si corresponde.
+ * - procesando con un proveedor de worker (Groq) por más de 1 h → fallida (tiempo_agotado).
  * La Lambda no puede consultar Transcribe porque no tiene salida a internet.
  */
 export async function barrer({ s3, transcribe, bucket }) {
@@ -23,9 +24,17 @@ export async function barrer({ s3, transcribe, bucket }) {
     if (r?.Errors?.length) console.error(JSON.stringify({ evento: 'borrado_incompleto', errores: r.Errors.length }));
   }
 
+  // Proveedores con worker (Groq): el worker reintenta; si en 1 h no terminó, se cierra.
+  const vencidas = await query(
+    `update public.transcripciones set estado = 'fallida', motivo_fallo = 'tiempo_agotado', finalizado_en = now(),
+            reintentar_en = null
+      where estado = 'procesando' and proveedor <> 'aws' and iniciado_en < now() - interval '1 hour'`,
+  );
+
   const atrasadas = await query(
     `select nombre_job from public.transcripciones
-      where estado = 'procesando' and iniciado_en < now() - interval '2 hours'
+      where estado = 'procesando' and proveedor = 'aws' and nombre_job is not null
+        and iniciado_en < now() - interval '2 hours'
       order by iniciado_en limit 100`,
   );
   let fallidas = 0;
@@ -48,7 +57,7 @@ export async function barrer({ s3, transcribe, bucket }) {
     fallidas += r.rowCount;
     if (estado === 'COMPLETED') console.error(JSON.stringify({ evento: 'resultado_sin_procesar', job: nombre }));
   }
-  return { expiradas: expiradas.rowCount, fallidas };
+  return { expiradas: expiradas.rowCount, fallidas: fallidas + vencidas.rowCount };
 }
 
 // Ejecución directa: node src/tareas/barrer.js

@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
 import { DeleteObjectsCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
-import { DeleteTranscriptionJobCommand, StartTranscriptionJobCommand } from '@aws-sdk/client-transcribe';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { query, transaccion } from '../db.js';
 import { ErrorHttp } from '../errores.js';
-import { TIPOS_AUDIO, claveAudio, claveResultado, esAudio, nombreJob } from '../transcripcion/audio.js';
+import { TIPOS_AUDIO, claveAudio, claveResultado, esAudio } from '../transcripcion/audio.js';
+import { crearProveedorAws } from '../proveedores/transcripcion/aws.js';
 
 export const OPCIONES_POR_DEFECTO = {
   cuotaDiaria: 60, // transcripciones creadas por día (hora de Chile) y profesional
@@ -38,14 +38,17 @@ const esquemaListado = z
 
 const agotado = (mensaje, codigo) => new ErrorHttp(429, mensaje, codigo);
 
-/** Borra los metadatos del trabajo en Transcribe (guardan la ruta del audio). No es crítico. */
-export async function borrarTrabajo(transcribe, nombre) {
+/** Registro mínimo con solo Amazon Transcribe (pruebas y despliegues sin src/proveedores). */
+function soloAws(aws) {
+  return { transcripcion: () => aws, activo: 'aws', respaldo: null };
+}
+
+/** Borra lo que el proveedor guarde del trabajo. No es crítico: un fallo solo se registra. */
+async function limpiarTrabajo(provs, nombre, id) {
   try {
-    await transcribe.send(new DeleteTranscriptionJobCommand({ TranscriptionJobName: nombre }));
+    await provs.transcripcion(nombre).limpiar(id);
   } catch (err) {
-    if (err?.name !== 'NotFoundException' && err?.name !== 'BadRequestException') {
-      console.error('No se pudo borrar el trabajo de Transcribe:', err?.name);
-    }
+    console.error('No se pudo limpiar el trabajo en el proveedor:', nombre, err?.name);
   }
 }
 
@@ -103,12 +106,14 @@ async function transaccionCorta(fn) {
 }
 
 /**
- * Transcripción de audios con Amazon Transcribe (batch).
- * - s3, transcribe: clientes del SDK. bucket: bucket de audios (se borra a diario).
+ * Transcripción de audios. El motor (Amazon Transcribe, Groq, ...) lo pone src/proveedores/.
+ * - s3: cliente del SDK. bucket: bucket de audios (se borra a diario).
+ * - proveedores: registro de src/proveedores/index.js. Sin él, solo Amazon Transcribe con `transcribe`.
  * - firmar: crea la subida firmada (se reemplaza en las pruebas).
  */
-export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPresignedPost, opciones = {} }) {
+export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firmar = createPresignedPost, opciones = {} }) {
   const o = { ...OPCIONES_POR_DEFECTO, ...opciones };
+  const provs = proveedores ?? soloAws(crearProveedorAws({ transcribe, bucket, idioma: o.idioma, vocabulario: o.vocabulario }));
   const r = Router();
 
   // Respuestas con datos clínicos: que ningún navegador ni proxy las guarde.
@@ -174,11 +179,11 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
     res.status(201).json(respuesta);
   });
 
-  // 2. Verifica el audio subido e inicia Transcribe.
-  //    Las llamadas a S3 y Transcribe se hacen SIN transacción abierta: si AWS tarda o frena
+  // 2. Verifica el audio subido e inicia la transcripción con el proveedor activo.
+  //    Las llamadas a S3 y el proveedor se hacen SIN transacción abierta: si AWS tarda o frena
   //    (ThrottlingException), la base no corta la conexión ni se agota el pool.
   //    a) transacción corta: valida estado y cuota, y reserva la fila (iniciado_en = now()).
-  //    b) S3 + Transcribe, sin base.
+  //    b) S3 + proveedor (Transcribe arranca; Groq solo deja la fila en cola), sin base.
   //    c) consulta corta: pasa a 'procesando'. Si AWS falla, se libera la reserva.
   r.post('/transcripciones/:id/iniciar', async (req, res) => {
     const id = idDesde(req);
@@ -218,9 +223,9 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
         [id, profesional],
       ).catch((err) => console.error('No se pudo liberar la reserva de inicio:', err?.code ?? err?.message));
 
-    const nombre = nombreJob(id);
-    const resultado = claveResultado(profesional, id);
+    const proveedor = provs.transcripcion();
     let tamano;
+    let trabajo;
     try {
       let cabecera;
       try {
@@ -242,27 +247,13 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
       if (cabecera.ContentType !== t.content_type || !esAudio(bytes, t.content_type)) {
         throw new ErrorHttp(422, 'El archivo no es un audio válido.', 'audio_invalido');
       }
-      try {
-        await transcribe.send(
-          new StartTranscriptionJobCommand({
-            TranscriptionJobName: nombre,
-            LanguageCode: o.idioma,
-            MediaFormat: TIPOS_AUDIO[t.content_type].formato,
-            Media: { MediaFileUri: `s3://${bucket}/${t.clave_audio}` },
-            OutputBucketName: bucket,
-            OutputKey: resultado,
-            ...(o.vocabulario ? { Settings: { VocabularyName: o.vocabulario } } : {}),
-          }),
-        );
-      } catch (err) {
-        // Reintento de un trabajo que ya se había iniciado: se considera iniciado.
-        if (err?.name !== 'ConflictException') throw err;
-      }
+      // Amazon Transcribe arranca aquí; Groq solo deja la fila en cola para el worker.
+      trabajo = await proveedor.iniciar({ id, profesional, claveAudio: t.clave_audio, contentType: t.content_type });
     } catch (err) {
       await liberar();
       if (err instanceof ErrorHttp) throw err;
       if (esErrorAws(err)) {
-        console.error('Transcribe/S3 no disponible al iniciar:', err.name);
+        console.error(`${proveedor.nombre}/S3 no disponible al iniciar:`, err.name);
         throw new ErrorHttp(503, 'No pudimos iniciar la transcripción. Inténtalo nuevamente.', 'no_disponible');
       }
       throw err;
@@ -270,10 +261,11 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
 
     const act = await query(
       `update public.transcripciones
-          set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now()
+          set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now(),
+              proveedor = $6, intentos = 0, reintentar_en = null
         where id = $4 and profesional_id = $5 and estado = 'pendiente_subida'
       returning id, estado`,
-      [nombre, resultado, tamano, id, profesional],
+      [trabajo.nombreJob, trabajo.claveResultado, tamano, id, profesional, proveedor.nombre],
     );
     if (!act.rows[0]) throw new ErrorHttp(409, 'Esta transcripción ya fue iniciada.', 'estado_invalido');
     res.status(202).json(act.rows[0]);
@@ -323,7 +315,7 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
     const id = idDesde(req);
     const profesional = req.usuario.id;
     const { rows } = await query(
-      `select estado, clave_audio, ${RESERVADA} as reservada from public.transcripciones
+      `select estado, clave_audio, proveedor, ${RESERVADA} as reservada from public.transcripciones
         where id = $1 and profesional_id = $2`,
       [id, profesional],
     );
@@ -349,11 +341,11 @@ export function rutasTranscripciones({ s3, transcribe, bucket, firmar = createPr
       [id, profesional],
     );
     if (!borrada.rowCount) {
-      // Alguien la inició entre medio (el audio ya no está: Transcribe fallará y el barrido la cierra).
+      // Alguien la inició entre medio (el audio ya no está: el proveedor fallará y el barrido la cierra).
       throw new ErrorHttp(409, 'Espera a que termine la transcripción para borrarla.', 'estado_invalido');
     }
     // No crítico y fuera de la base: si AWS lo frena, no retiene ninguna conexión.
-    await borrarTrabajo(transcribe, nombreJob(id));
+    await limpiarTrabajo(provs, t.proveedor, id);
     res.status(204).end();
   });
 

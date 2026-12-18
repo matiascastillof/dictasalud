@@ -1,0 +1,25 @@
+# Worker de transcripción para Groq: toma de la base las transcripciones en cola y llama a Groq.
+# Copiar a /etc/systemd/system/dictasalud-transcriptor.service
+# Puede quedar encendido aunque TRANSCRIPCION_PROVEEDOR=aws: si no hay filas de Groq, solo espera.
+[Unit]
+Description=Worker de transcripción de Dictasalud (Groq)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ec2-user
+WorkingDirectory=/home/ec2-user/Dictamed/server
+EnvironmentFile=/etc/dictasalud-api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/tareas/transcriptor.js
+Restart=always
+RestartSec=5
+# Deja terminar el trabajo en curso al detenerlo
+TimeoutStopSec=150
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

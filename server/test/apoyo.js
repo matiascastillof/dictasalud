@@ -1,6 +1,6 @@
 // Apoyo para las pruebas que usan PostgreSQL. Se activan con TEST_DATABASE_URL apuntando a una
 // base vacía de pruebas, por ejemplo: postgres://postgres@localhost:5432/dictasalud_test
-// Deben existir los roles dictasalud_app y dictasalud_lambda.
+// Deben existir los roles dictasalud_app, dictasalud_lambda y dictasalud_worker.
 import './entorno.js';
 import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -18,7 +18,7 @@ export async function prepararBd() {
   await admin.connect();
   await admin.query('drop schema public cascade; create schema public; grant usage on schema public to public');
   await admin.query('drop type if exists estado_transcripcion cascade').catch(() => {});
-  for (const archivo of ['001_esquema.sql', '002_transcripciones.sql']) {
+  for (const archivo of ['001_esquema.sql', '002_transcripciones.sql', '007_proveedores.sql']) {
     await admin.query(fs.readFileSync(new URL(`../sql/${archivo}`, import.meta.url), 'utf8'));
   }
   return admin;
@@ -30,6 +30,14 @@ export function poolApp() {
   url.username = 'dictasalud_app';
   url.password = '';
   return new pg.Pool({ connectionString: url.toString(), max: 10 });
+}
+
+/** Pool que se conecta como dictasalud_worker (el worker de Groq). */
+export function poolWorker() {
+  const url = new URL(URL_BD);
+  url.username = 'dictasalud_worker';
+  url.password = '';
+  return new pg.Pool({ connectionString: url.toString(), max: 4 });
 }
 
 export function clienteLambda() {
@@ -103,10 +111,11 @@ export async function verificarFalso(token) {
 // Firma real (local, sin red) con credenciales de prueba.
 const s3Firmas = new S3Client({ region: 'us-east-2', credentials: { accessKeyId: 'AKIDPRUEBA', secretAccessKey: 'secreto' } });
 
-export async function levantar(pool, opciones = {}) {
+export async function levantar(pool, opciones = {}, crearProvs) {
   usarPool(pool);
   const s3 = new S3Falso();
   const transcribe = new TranscribeFalso();
+  const proveedores = crearProvs?.({ s3, transcribe });
   const app = crearApp({
     verificarToken: verificarFalso,
     s3: new S3Falso(),
@@ -116,6 +125,7 @@ export async function levantar(pool, opciones = {}) {
       s3,
       transcribe,
       bucket: BUCKET,
+      proveedores,
       firmar: (cliente, params) => createPresignedPost(s3Firmas, params),
       opciones,
     },

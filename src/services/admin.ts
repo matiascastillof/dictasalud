@@ -20,7 +20,7 @@ export type ResumenAdmin = {
   regiones: Conteo[]
   registrosPorDia: { dia: string; cantidad: number }[]
   minutosPorDia: { dia: string; dictado_seg: number; archivos_seg: number }[]
-  minutosMes: { dictado_seg: number; archivos_seg: number }
+  minutosMes: { dictado_seg: number; archivos_seg: number; groq_seg?: number }
   archivos: { total: number; mes: number; completadas: number; fallidas: number; en_proceso: number }
   finanzas: {
     lineas: { concepto: string; cantidad: number; precio: number; total: number }[]

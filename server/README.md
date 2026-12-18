@@ -19,7 +19,7 @@ API en Node.js que corre en el EC2, detrás de Nginx en `https://dictasalud.com/
 | `PUT /api/lugares/:id/actual` | Sí | Elige en qué lugar está atendiendo |
 | `DELETE /api/lugares/:id` | Sí | Quita un lugar guardado |
 | `POST /api/transcripciones` | Sí | Crea una transcripción y entrega la subida firmada a S3 (audio ≤ 100 MB) |
-| `POST /api/transcripciones/:id/iniciar` | Sí | Verifica el audio subido e inicia Amazon Transcribe (es-US + vocabulario) |
+| `POST /api/transcripciones/:id/iniciar` | Sí | Verifica el audio subido e inicia la transcripción con el proveedor activo (Amazon Transcribe o Groq) |
 | `GET /api/transcripciones` | Sí | Lista propia, paginada (`?limite=&cursor=`) |
 | `GET /api/transcripciones/:id` | Sí | Detalle; trae el texto cuando está lista |
 | `DELETE /api/transcripciones/:id` | Sí | Borra la transcripción y sus archivos |
@@ -43,13 +43,58 @@ aws s3api put-bucket-cors --bucket dictasalud-audios-977456087739 --cors-configu
 ```
 El rol del EC2 necesita además los permisos de `deploy/iam-politica.json` (audios y Transcribe). La Lambda se despliega según `lambda/transcripciones/README.md`.
 
+## Proveedores intercambiables (Amazon Transcribe / Groq)
+
+El motor de transcripción y el del informe se eligen por configuración (`src/proveedores/`):
+
+| Variable | Valores | Qué cambia |
+|---|---|---|
+| `TRANSCRIPCION_PROVEEDOR` | `aws` (por defecto) · `groq` | Motor de las transcripciones **nuevas** |
+| `TRANSCRIPCION_RESPALDO` | `aws` · vacío | Si Groq falla 3 veces, el audio pasa a Amazon Transcribe |
+| `INFORME_PROVEEDOR` | `bedrock` (por defecto) · `groq` | Modelo del informe estructurado |
+| `GROQ_MODELO_STT` / `GROQ_MODELO_INFORME` | `whisper-large-v3` / `qwen/qwen3.8-27b` | Modelos de Groq |
+
+Cada transcripción guarda su `proveedor`: las que estaban en curso terminan con su motor aunque se cambie la variable.
+
+**Cómo funciona con Groq.** `/iniciar` deja la fila en `procesando` con `proveedor = 'groq'`. El worker
+`src/tareas/transcriptor.js` (servicio `dictasalud-transcriptor`) la toma, le pasa a Groq una URL de lectura
+firmada de 5 minutos con el prompt de vocabulario (sacado de `infra/transcribe/vocabulario-medico.tsv`) y guarda
+el texto. La Lambda no puede hacerlo porque corre en una VPC sin salida a internet. Reintenta 429/5xx con espera;
+el barrido cierra lo que lleve más de 1 h.
+
+**Activar Groq (una vez):**
+```bash
+# 1. Base: columnas nuevas y usuario del worker (como dictasalud_admin)
+psql "host=... dbname=dictasalud user=dictasalud_admin sslmode=require" -c "create user dictasalud_worker with password '...'"
+psql "host=... dbname=dictasalud user=dictasalud_admin sslmode=require" -f server/sql/007_proveedores.sql
+# 2. Secretos (desde la notebook, con perfil de administrador)
+aws secretsmanager create-secret --name dictasalud/db-worker --secret-string '{"password":"..."}'
+aws secretsmanager create-secret --name dictasalud/groq --secret-string '{"api_key":"gsk_..."}'
+aws iam put-role-policy --role-name dictasalud-app --policy-name dictasalud-api --policy-document file://server/deploy/iam-politica.json
+# 3. Servidor: dependencias, variables y worker
+cd ~/Dictamed && git pull && cd server && npm ci --omit=dev
+sudo nano /etc/dictasalud-api.env      # TRANSCRIPCION_PROVEEDOR=groq, INFORME_PROVEEDOR=groq, resto en deploy/dictasalud-api.env.example
+sudo cp deploy/dictasalud-transcriptor.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now dictasalud-transcriptor
+sudo systemctl restart dictasalud-api
+journalctl -u dictasalud-transcriptor -f   # debe decir "worker_iniciado"
+```
+En Groq: activar **Zero Data Retention** en Settings → Data Controls antes de mandar audios.
+
+**Volver a AWS:** `TRANSCRIPCION_PROVEEDOR=aws` e `INFORME_PROVEEDOR=bedrock` en `/etc/dictasalud-api.env` y
+`sudo systemctl restart dictasalud-api`. Deja el worker encendido hasta que no queden filas `procesando` de Groq.
+La Lambda y EventBridge no cambian.
+
+**Otro motor:** un archivo en `src/proveedores/transcripcion/` (o `informe/`) con el mismo contrato y una línea
+en `src/proveedores/index.js`.
+
 ## Pruebas
 
 ```bash
 npm test                                   # pruebas sin base de datos
 TEST_DATABASE_URL=postgres://postgres@localhost:5432/dictasalud_test npm test   # todas
 ```
-La base de pruebas debe existir y tener los roles `dictasalud_app` y `dictasalud_lambda` (con login). Se borra en cada corrida.
+La base de pruebas debe existir y tener los roles `dictasalud_app`, `dictasalud_lambda` y `dictasalud_worker` (con login). Se borra en cada corrida.
 
 ## Instalación en el servidor (una sola vez)
 

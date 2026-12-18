@@ -5,7 +5,16 @@
       "Sid": "LeerContrasenaDeLaApi",
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:us-east-2:977456087739:secret:dictasalud/db-app-*"
+      "Resource": [
+        "arn:aws:secretsmanager:us-east-2:977456087739:secret:dictasalud/db-app-*",
+        "arn:aws:secretsmanager:us-east-2:977456087739:secret:dictasalud/db-worker-*"
+      ]
+    },
+    {
+      "Sid": "LeerClaveGroq",
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:us-east-2:977456087739:secret:dictasalud/groq-*"
     },
     {
       "Sid": "FirmasEnS3",
@@ -45,6 +54,17 @@
         "transcribe:DeleteTranscriptionJob"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "InformeBedrock",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel"
+      ],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/anthropic.*",
+        "arn:aws:bedrock:us-east-2:977456087739:inference-profile/*"
+      ]
     }
   ]
 }

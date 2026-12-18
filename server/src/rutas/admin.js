@@ -59,7 +59,9 @@ export function rutasAdmin({ correoAdmin, finanzas }) {
         query(`select
                  coalesce((select sum(segundos) from public.uso_transcripcion where creado_en >= ${INICIO_MES}), 0)::int as dictado_seg,
                  coalesce((select sum(duracion_seg) from public.transcripciones
-                           where estado = 'completada' and creado_en >= ${INICIO_MES}), 0)::int as archivos_seg`),
+                           where estado = 'completada' and creado_en >= ${INICIO_MES}), 0)::int as archivos_seg,
+                 coalesce((select sum(duracion_seg) from public.transcripciones
+                           where estado = 'completada' and proveedor = 'groq' and creado_en >= ${INICIO_MES}), 0)::int as groq_seg`),
         query(`select
                  count(*)::int as total,
                  count(*) filter (where creado_en >= ${INICIO_MES})::int as mes,
@@ -98,8 +100,9 @@ export function rutasAdmin({ correoAdmin, finanzas }) {
       finanzas: estimarFinanzas({
         ventas: { mensual: ventas[0].mensual, paquetes: { 'horas-5': ventas[0].horas5, 'horas-15': ventas[0].horas15 } },
         precios: PRECIO_PLAN,
-        // Hoy solo los audios subidos pasan por Amazon Transcribe; el dictado lo reconoce el navegador.
-        minutosTranscribe: mes.archivos_seg / 60,
+        // Solo los audios subidos pasan por un proveedor (Transcribe o Groq); el dictado lo reconoce el navegador.
+        minutosTranscribe: (mes.archivos_seg - mes.groq_seg) / 60,
+        minutosGroq: mes.groq_seg / 60,
         supuestos: finanzas,
       }),
       profesionales: lista.rows,

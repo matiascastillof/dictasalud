@@ -44,6 +44,26 @@ export const config = {
       idioma: process.env.TRANSCRIBE_IDIOMA ?? 'es-US',
       vocabulario: process.env.TRANSCRIBE_VOCABULARIO ?? 'dictasalud-medico',
     },
+    // Motor de las transcripciones nuevas: aws (Amazon Transcribe) o groq (Whisper en Groq).
+    // Volver atrás = cambiar esta variable y reiniciar la API y el worker. Ver src/proveedores/.
+    proveedor: (process.env.TRANSCRIPCION_PROVEEDOR ?? 'aws').trim().toLowerCase(),
+    // Si el motor activo falla definitivamente, reintentar con este (vacío = sin respaldo).
+    respaldo: (process.env.TRANSCRIPCION_RESPALDO ?? '').trim().toLowerCase() || null,
+  },
+
+  // Informe estructurado con IA: bedrock (Haiku) o groq.
+  informe: {
+    proveedor: (process.env.INFORME_PROVEEDOR ?? 'bedrock').trim().toLowerCase(),
+    bedrockModelo: process.env.BEDROCK_MODELO_INFORME?.trim() || null,
+  },
+
+  // Groq (EE. UU.). La API key va en Secrets Manager como {"api_key": "..."}, nunca en este archivo.
+  groq: {
+    secretId: process.env.GROQ_SECRET_ID ?? 'dictasalud/groq',
+    modeloStt: process.env.GROQ_MODELO_STT ?? 'whisper-large-v3',
+    modeloInforme: process.env.GROQ_MODELO_INFORME ?? 'qwen/qwen3.8-27b',
+    // Trabajos en paralelo del worker (el plan gratis de Groq limita las peticiones por minuto).
+    concurrencia: Number(process.env.GROQ_CONCURRENCIA ?? 2),
   },
 
   // Panel de administración. Solo entra esta cuenta (con el correo verificado en Cognito).
@@ -54,6 +74,8 @@ export const config = {
       dolar: Number(process.env.FINANZAS_DOLAR_CLP ?? 1026),
       costoFijoUsd: Number(process.env.FINANZAS_COSTO_FIJO_USD ?? 80),
       tarifaTranscribeUsdMin: Number(process.env.FINANZAS_TARIFA_TRANSCRIBE_USD_MIN ?? 0.006),
+      // Whisper large v3 en Groq: 0,111 USD por hora (console.groq.com/docs/models, 2026-12).
+      tarifaGroqUsdMin: Number(process.env.FINANZAS_TARIFA_GROQ_USD_MIN ?? 0.00185),
       iva: Number(process.env.FINANZAS_IVA ?? 0.19),
       comision: Number(process.env.FINANZAS_COMISION ?? 0.038),
     },

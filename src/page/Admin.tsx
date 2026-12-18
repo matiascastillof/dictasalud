@@ -282,7 +282,11 @@ export default function Admin() {
                     </tr>
                     <tr>
                       <td>
-                        Amazon Transcribe <small>({minutos(resumen.minutosMes.archivos_seg)} min)</small>
+                        Transcripción de audios{' '}
+                        <small>
+                          ({minutos(resumen.minutosMes.archivos_seg - (resumen.minutosMes.groq_seg ?? 0))} min AWS ·{' '}
+                          {minutos(resumen.minutosMes.groq_seg ?? 0)} min Groq)
+                        </small>
                       </td>
                       <td>−{pesos.format(f.costoTranscripcion)}</td>
                     </tr>
