@@ -81,7 +81,10 @@ function decodificarCursor(cursor) {
 
 // Una fila 'pendiente_subida' con iniciado_en reciente está siendo iniciada por otra petición
 // (reserva mientras se llama a S3 y Transcribe sin transacción abierta). Vence sola a los 2 min.
-const RESERVADA = "(estado = 'pendiente_subida' and iniciado_en > now() - interval '2 minutes')";
+// coalesce: con iniciado_en en null la comparación da NULL, y "not NULL" dejaba la fila fuera del
+// borrado (respondía 409 «Espera a que termine» para audios que nunca se subieron).
+const RESERVADA =
+  "(estado = 'pendiente_subida' and coalesce(iniciado_en > now() - interval '2 minutes', false))";
 
 const OCUPADO = () => new ErrorHttp(429, 'Ya hay otra operación en curso. Inténtalo en unos segundos.', 'ocupado');
 
