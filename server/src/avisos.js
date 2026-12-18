@@ -56,7 +56,12 @@ export function correoMinutosBajos({ nombre, resumen }) {
 
 /** Marco HTML común de los correos (mismo diseño que el código de verificación). */
 function plantilla(cuerpo) {
-  return `<div style="margin:0;padding:32px 16px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;">
+  // lang="es" para que Gmail y Outlook no lo tomen por inglés ni ofrezcan traducirlo.
+  return `<!DOCTYPE html>
+<html lang="es" xml:lang="es">
+<head><meta charset="UTF-8"><meta http-equiv="Content-Language" content="es"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body lang="es" style="margin:0;padding:0;">
+<div lang="es" style="margin:0;padding:32px 16px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
     <tr><td style="background:#0f1b2d;padding:22px 32px;">
       <span style="font-size:22px;font-weight:bold;color:#ffffff;">Dicta<span style="color:#4a9be8;">salud</span></span>
@@ -66,7 +71,9 @@ function plantilla(cuerpo) {
       Correo autom&aacute;tico, por favor no respondas.<br>&copy; Dictasalud &middot; <a href="https://dictasalud.com" style="color:#4a9be8;text-decoration:none;">dictasalud.com</a>
     </td></tr>
   </table>
-</div>`;
+</div>
+</body>
+</html>`;
 }
 
 /** Bienvenida al completar el registro. */

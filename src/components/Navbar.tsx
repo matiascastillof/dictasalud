@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import '../css/Navbar.css'
 import { useSesion } from '../hooks/useSesion'
-import { cerrarSesion } from '../services/auth'
+import { cerrarSesion, tienePerfil } from '../services/auth'
 
 type Enlace = { texto: string; href: string }
+
+/** Usuarios que ya tienen ficha: no se vuelve a preguntar en esta pestaña. */
+const conFicha = new Set<string>()
 
 const ENLACES: Enlace[] = [
   { texto: 'Inicio', href: '/' },
@@ -20,6 +23,25 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
   const usuarioRef = useRef<HTMLDivElement>(null)
   const { usuario } = useSesion()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  // Con sesión en Cognito pero sin ficha de profesional, el registro aún no termina:
+  // el menú no muestra "Sesión iniciada" ni lleva a su espacio.
+  const [sinFicha, setSinFicha] = useState<string | null>(null)
+  const registroPendiente = !!usuario && sinFicha === usuario.id
+  const conSesion = !!usuario && !registroPendiente
+
+  useEffect(() => {
+    if (!usuario || conFicha.has(usuario.id)) return
+    let activo = true
+    tienePerfil().then((existe) => {
+      if (!activo) return
+      if (existe) conFicha.add(usuario.id)
+      setSinFicha(existe === false ? usuario.id : null)
+    })
+    return () => {
+      activo = false
+    }
+  }, [usuario, pathname])
 
   // Cierra el menú de usuario al hacer clic afuera o presionar Escape.
   useEffect(() => {
@@ -65,7 +87,7 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
         <div className="navbar-usuario" ref={usuarioRef}>
           <button
             type="button"
-            className={`navbar-icono ${usuario ? 'con-sesion' : ''}`}
+            className={`navbar-icono ${conSesion ? 'con-sesion' : ''}`}
             aria-label={usuario ? `Cuenta de ${usuario.email}` : 'Cuenta de usuario'}
             aria-haspopup="menu"
             aria-expanded={menuUsuario}
@@ -81,8 +103,47 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
           </button>
 
           {menuUsuario && (
-            <div className={`navbar-menu ${usuario ? 'navbar-menu-con-sesion' : ''}`} role="menu">
-              {usuario ? (
+            <div className={`navbar-menu ${conSesion ? 'navbar-menu-con-sesion' : 'navbar-menu-sin-sesion'}`} role="menu">
+              {registroPendiente ? (
+                <>
+                  <div className="navbar-menu-bienvenida">
+                    <span className="navbar-menu-sello" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M3 12h4l2-5 4 10 2-5h6" />
+                      </svg>
+                    </span>
+                    <div className="navbar-menu-datos">
+                      <p className="navbar-menu-titulo">Termina tu registro</p>
+                      <p className="navbar-menu-texto">
+                        Aún no tienes una cuenta en Dictasalud con <strong>{usuario?.email}</strong>.
+                      </p>
+                    </div>
+                  </div>
+                  <Link role="menuitem" className="navbar-menu-principal" to="/registro" onClick={() => setMenuUsuario(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="10" cy="8" r="3.5" />
+                      <path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6" />
+                    </svg>
+                    Completar registro
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="navbar-menu-secundario"
+                    onClick={async () => {
+                      setMenuUsuario(false)
+                      await cerrarSesion()
+                      navigate('/login')
+                    }}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                      <path d="M9 17l5-5-5-5M14 12H3" />
+                    </svg>
+                    Entrar con otra cuenta
+                  </button>
+                </>
+              ) : usuario ? (
                 <>
                   <div className="navbar-menu-identidad">
                     <span className="navbar-menu-avatar" aria-hidden="true">
@@ -128,12 +189,33 @@ export default function Navbar({ enlaces = ENLACES }: { enlaces?: Enlace[] }) {
                 </>
               ) : (
                 <>
-                  <p className="navbar-menu-titulo">Bienvenido a Dictasalud</p>
+                  <div className="navbar-menu-bienvenida">
+                    <span className="navbar-menu-sello" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M3 12h4l2-5 4 10 2-5h6" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="navbar-menu-titulo">Te damos la bienvenida</p>
+                      <p className="navbar-menu-texto">Entra a tu espacio para dictar y revisar tus fichas.</p>
+                    </div>
+                  </div>
                   <Link role="menuitem" className="navbar-menu-principal" to="/login" onClick={() => setMenuUsuario(false)}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                      <path d="M9 17l5-5-5-5M14 12H3" />
+                    </svg>
                     Iniciar sesión
                   </Link>
+                  <p className="navbar-menu-separador">
+                    <span>¿Primera vez en Dictasalud?</span>
+                  </p>
                   <Link role="menuitem" className="navbar-menu-secundario" to="/registro" onClick={() => setMenuUsuario(false)}>
-                    Registrarse
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="10" cy="8" r="3.5" />
+                      <path d="M3 21a7 7 0 0 1 12.5-4.3M19 14v6M16 17h6" />
+                    </svg>
+                    Crear mi cuenta
                   </Link>
                 </>
               )}
