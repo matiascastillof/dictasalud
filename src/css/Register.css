@@ -214,6 +214,8 @@
 
 /* Profesión */
 .opciones {
+  min-width: 0;
+  min-inline-size: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -276,6 +278,9 @@
 
 /* Profesiones: dos columnas en pantallas anchas */
 .opciones-profesion {
+  /* Un fieldset no se achica por defecto: sin esto se sale de su paso y descuadra el registro. */
+  min-width: 0;
+  min-inline-size: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
@@ -337,6 +342,29 @@
 .opcion-plan .plan-valor strong {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Nombre del plan y su insignia: la insignia baja a otra línea si no cabe. */
+.opcion-plan > span:first-of-type strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.opcion-plan .plan-insignia {
+  margin-left: 0;
+}
+
+@media (max-width: 420px) {
+  .opcion-plan {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .opcion-plan .plan-valor strong {
+    font-size: 16px;
+  }
 }
 
 

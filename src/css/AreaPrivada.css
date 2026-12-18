@@ -380,13 +380,15 @@
 /* Móvil: el menú lateral pasa a pestañas arriba */
 @media (max-width: 860px) {
   .privada-layout {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr): sin esto la columna crece con su contenido y la página se sale de la pantalla. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding-top: 20px;
   }
 
   .privada-menu {
     position: static;
+    min-width: 0;
     padding: 12px;
     gap: 12px;
   }
@@ -421,9 +423,32 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
+  /* Celular: las secciones en una grilla de 2 x 2 en vez de una fila que no cabe. */
+  .privada-menu nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .privada-enlace {
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px;
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
   .privada-enlace svg {
-    display: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .privada-layout {
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
 

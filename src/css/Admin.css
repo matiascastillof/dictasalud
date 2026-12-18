@@ -79,7 +79,7 @@
 /* Indicadores */
 .admin-indicadores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -125,6 +125,7 @@
 }
 
 .admin-bloque {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -366,9 +367,52 @@
 
 @media (max-width: 860px) {
   .admin-grilla {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-distribucion li {
     grid-template-columns: 100px 1fr auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-contenedor {
+    padding: 20px 12px 48px;
+  }
+
+  .admin-cabecera h1 {
+    font-size: 26px;
+  }
+
+  /* Dos indicadores por fila en el celular. */
+  .admin-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-indicador {
+    padding: 14px;
+  }
+
+  .admin-indicador strong {
+    font-size: 24px;
+  }
+
+  .admin-bloque {
+    padding: 18px 14px;
+  }
+
+  .admin-distribucion li {
+    grid-template-columns: 90px 1fr auto;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .admin-maximo {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .admin-tabla-cabecera input {
+    flex: 1 1 100%;
   }
 }
