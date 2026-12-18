@@ -100,7 +100,11 @@ function subirAS3(url: string, campos: Record<string, string>, archivo: Blob, ti
 }
 
 /** Crea la transcripción, sube el audio e inicia Transcribe. Devuelve el id. */
-export async function transcribirArchivo(archivo: Blob & { name?: string }, avance?: (p: number) => void): Promise<string> {
+export async function transcribirArchivo(
+  archivo: Blob & { name?: string },
+  avance?: (p: number) => void,
+  opciones: { informe?: boolean } = {},
+): Promise<string> {
   const tipo = tipoAudio(archivo)
   if (!tipo) throw new ErrorTranscripcion('Formato no admitido. Usa MP3, M4A, WAV, WEBM, OGG o FLAC.')
   if (archivo.size > MAX_AUDIO_MB * 1024 * 1024) throw new ErrorTranscripcion(`El audio supera los ${MAX_AUDIO_MB} MB.`)
@@ -108,7 +112,8 @@ export async function transcribirArchivo(archivo: Blob & { name?: string }, avan
   try {
     const creada = await api<Creada>('/transcripciones', {
       method: 'POST',
-      json: { content_type: tipo, tamano_bytes: archivo.size },
+      // informe: false = sin informe ordenado automático (la consulta tiene su propio «Ordenar con IA»).
+      json: { content_type: tipo, tamano_bytes: archivo.size, ...(opciones.informe === false ? { informe: false } : {}) },
     })
     await subirAS3(creada.subida.url, creada.subida.campos, archivo, tipo, avance)
     await api(`/transcripciones/${creada.id}/iniciar`, { method: 'POST' })

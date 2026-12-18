@@ -26,6 +26,8 @@ const esquemaCrear = z
   .object({
     content_type: z.string({ required_error: 'Falta el tipo de audio.' }).max(100),
     tamano_bytes: z.number({ required_error: 'Falta el tamaño del audio.' }).int().min(1, 'El audio está vacío.'),
+    // false = sin informe ordenado automático (audios de «Grabar consulta», que tiene su propio botón).
+    informe: z.boolean().optional(),
   })
   .strict();
 
@@ -135,6 +137,7 @@ export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firm
     const profesional = req.usuario.id;
     const id = randomUUID();
     const clave = claveAudio(profesional, id, datos.content_type);
+    const sinInforme = o.informeAutomatico && datos.informe === false;
 
     // La firma se hace antes de abrir la transacción: puede necesitar renovar credenciales (red).
     let subida;
@@ -171,8 +174,8 @@ export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firm
         throw agotado('Alcanzaste el máximo de transcripciones de hoy.', 'cuota_diaria');
       }
       const fila = await c.query(
-        `insert into public.transcripciones (id, profesional_id, clave_audio, content_type, tamano_bytes)
-         values ($1, $2, $3, $4, $5) returning id, estado`,
+        `insert into public.transcripciones (id, profesional_id, clave_audio, content_type, tamano_bytes${sinInforme ? ', informe_estado' : ''})
+         values ($1, $2, $3, $4, $5${sinInforme ? ", 'omitido'" : ''}) returning id, estado`,
         [id, profesional, clave, datos.content_type, datos.tamano_bytes],
       );
       return { ...fila.rows[0], subida: { url: subida.url, campos: subida.fields }, expira_en: o.expiraSeg };
@@ -263,7 +266,7 @@ export function rutasTranscripciones({ s3, transcribe, bucket, proveedores, firm
     const act = await query(
       `update public.transcripciones
           set estado = 'procesando', nombre_job = $1, clave_resultado = $2, tamano_bytes = $3, iniciado_en = now(),
-              proveedor = $6, intentos = 0, reintentar_en = null${o.informeAutomatico ? ", informe_estado = 'pendiente'" : ''}
+              proveedor = $6, intentos = 0, reintentar_en = null${o.informeAutomatico ? ", informe_estado = coalesce(informe_estado, 'pendiente')" : ''}
         where id = $4 and profesional_id = $5 and estado = 'pendiente_subida'
       returning id, estado`,
       [trabajo.nombreJob, trabajo.claveResultado, tamano, id, profesional, proveedor.nombre],

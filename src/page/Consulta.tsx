@@ -18,9 +18,12 @@ import {
   type TablaEscala,
   type TablaInforme,
 } from '../utils/informe'
+import { ErrorTranscripcion, esperarTranscripcion, transcribirArchivo } from '../services/transcripciones'
 import { ErrorUso, minutosRestantes, minutosUsados, obtenerUso, registrarUso, type ResumenUso } from '../services/uso'
 
 type Estado = 'inactivo' | 'grabando' | 'pausado' | 'terminado'
+
+const ES_MOVIL = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
 
 // Reconocimiento de voz del navegador (Chrome, Edge y Safari).
 type ResultadoVoz = { isFinal: boolean; 0: { transcript: string } }
@@ -85,6 +88,11 @@ export default function Consulta() {
   const [copiado, setCopiado] = useState(false)
 
   const grabadora = useRef<MediaRecorder | null>(null)
+  // Audio de la grabación que aún no se transcribe: se manda al servidor (Groq o Transcribe) al
+  // presionar «Realizar transcripción». El reconocimiento del navegador queda solo como respaldo.
+  const audioPendienteRef = useRef<Blob | null>(null)
+  const audioListoRef = useRef<Promise<Blob | null> | null>(null)
+  const cancelarRef = useRef<AbortController | null>(null)
   const reconocimiento = useRef<ReconocimientoVoz | null>(null)
   const estadoRef = useRef<Estado>('inactivo')
   // Frase que el navegador aún no confirma. Al detenerse se agrega al texto para no perderla.
@@ -136,6 +144,7 @@ export default function Consulta() {
   useEffect(() => {
     return () => {
       estadoRef.current = 'terminado'
+      cancelarRef.current?.abort()
       reconocimiento.current?.stop()
       grabadora.current?.stream.getTracks().forEach((t) => t.stop())
     }
@@ -206,7 +215,7 @@ export default function Consulta() {
       setError('Se acabaron los minutos de tu plan. Elige un plan con más horas para seguir transcribiendo.')
       return
     }
-    if (pendienteRef.current.trim()) {
+    if (pendienteRef.current.trim() || audioPendienteRef.current) {
       setError('Primero presiona «Realizar transcripción» para no perder la grabación anterior.')
       return
     }
@@ -218,17 +227,26 @@ export default function Consulta() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const partes: Blob[] = []
       const rec = new MediaRecorder(stream)
-      rec.ondataavailable = (e) => partes.push(e.data)
-      rec.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop())
-        setAudioUrl(URL.createObjectURL(new Blob(partes, { type: rec.mimeType })))
+      rec.ondataavailable = (e) => {
+        if (e.data.size) partes.push(e.data)
       }
+      audioListoRef.current = new Promise((listo) => {
+        rec.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop())
+          const audio = partes.length ? new Blob(partes, { type: rec.mimeType || partes[0].type }) : null
+          audioPendienteRef.current = audio
+          if (audio) setAudioUrl(URL.createObjectURL(audio))
+          listo(audio)
+        }
+      })
       grabadora.current = rec
       rec.start()
       setSegundos(0)
       setAudioUrl(null)
       cambiarEstado('grabando')
-      escuchar()
+      // En teléfonos el reconocimiento del navegador compite con la grabación por el micrófono y
+      // puede dejar el audio en silencio: ahí solo se graba y transcribe el servidor.
+      if (!ES_MOVIL) escuchar()
     } catch {
       setError('No pudimos acceder al micrófono. Revisa los permisos del navegador.')
     }
@@ -257,8 +275,8 @@ export default function Consulta() {
     reconocimiento.current = null
     grabadora.current?.stop()
     grabadora.current = null
-    if (!rec) return Promise.resolve()
-    return new Promise((listo) => {
+    if (!rec) return audioListoRef.current?.then(() => undefined) ?? Promise.resolve()
+    const reconocido = new Promise<void>((listo) => {
       const tope = window.setTimeout(listo, 2000)
       alTerminarReconocimiento.current = () => {
         window.clearTimeout(tope)
@@ -266,6 +284,25 @@ export default function Consulta() {
       }
       rec.stop()
     })
+    return Promise.all([reconocido, audioListoRef.current]).then(() => undefined)
+  }
+
+  /** Transcribe en el servidor el audio grabado. null si no hay audio o si el servidor falló. */
+  async function transcribirEnServidor(): Promise<string | null> {
+    const audio = audioPendienteRef.current
+    if (!audio?.size) return null
+    cancelarRef.current?.abort()
+    const control = new AbortController()
+    cancelarRef.current = control
+    try {
+      const id = await transcribirArchivo(audio, undefined, { informe: false })
+      const t = await esperarTranscripcion(id, control.signal)
+      if (t.estado !== 'completada') return null
+      return t.texto ?? ''
+    } catch (err) {
+      console.error('Transcripción en el servidor:', err instanceof ErrorTranscripcion ? err.message : err)
+      return null
+    }
   }
 
   /** Muestra el texto reconocido y descuenta la duración de la grabación de los minutos del plan. */
@@ -274,8 +311,11 @@ export default function Consulta() {
     setTranscribiendo(true)
     try {
       if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado') await finalizar()
-      const nuevo = pendienteRef.current
+      // Primero el servidor (Whisper en Groq o Transcribe); si falla, lo que reconoció el navegador.
+      const delServidor = await transcribirEnServidor()
+      const nuevo = delServidor?.trim() ? delServidor.trim() : pendienteRef.current
       if (!nuevo.trim()) {
+        audioPendienteRef.current = null
         setError('No se detectó voz en la grabación, así que no se descontaron minutos. Revisa el micrófono e inténtalo de nuevo.')
         setHayPendiente(false)
         return false
@@ -283,6 +323,7 @@ export default function Consulta() {
       setUso(await registrarUso(segundosRef.current))
       setTexto((t) => (t.trim() ? `${t.trimEnd()}\n\n${nuevo}` : nuevo))
       pendienteRef.current = ''
+      audioPendienteRef.current = null
       setHayPendiente(false)
       return true
     } catch (err) {
@@ -303,6 +344,7 @@ export default function Consulta() {
     setTablas([])
     parcialRef.current = ''
     pendienteRef.current = ''
+    audioPendienteRef.current = null
     setHayPendiente(false)
     setAudioUrl(null)
     setSegundos(0)
@@ -314,7 +356,12 @@ export default function Consulta() {
 
   async function abrirFinalizar() {
     // Si queda audio sin transcribir, primero se transcribe para incluirlo en el informe.
-    if (estadoRef.current === 'grabando' || estadoRef.current === 'pausado' || pendienteRef.current.trim()) {
+    if (
+      estadoRef.current === 'grabando' ||
+      estadoRef.current === 'pausado' ||
+      pendienteRef.current.trim() ||
+      audioPendienteRef.current
+    ) {
       const ok = await realizarTranscripcion()
       if (!ok && !texto.trim()) return
     }

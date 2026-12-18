@@ -85,12 +85,12 @@ describe('Informe automático de audios subidos', { skip: !URL_BD && 'falta TEST
     return ctx;
   }
 
-  async function subirEIniciar() {
+  async function subirEIniciar(extra = {}) {
     const { id: profesionalId, cab } = await profesional(admin);
     const r = await fetch(`${ctx.base}/transcripciones`, {
       method: 'POST',
       headers: cab,
-      body: JSON.stringify({ content_type: 'audio/ogg', tamano_bytes: 1000 }),
+      body: JSON.stringify({ content_type: 'audio/ogg', tamano_bytes: 1000, ...extra }),
     });
     const datos = await r.json();
     ctx.s3.poner(datos.subida.campos.key, AUDIOS['audio/ogg'], 'audio/ogg');
@@ -219,6 +219,19 @@ describe('Informe automático de audios subidos', { skip: !URL_BD && 'falta TEST
     const d = await detalle(id, cab);
     assert.equal(d.informe_estado, null);
     assert.equal(d.informe, null);
+  });
+
+  test('los audios de «Grabar consulta» (informe: false) no reciben informe automático', async () => {
+    await levantarCon('groq');
+    const { id, cab } = await subirEIniciar({ informe: false });
+    assert.equal((await estadoInforme(id)).informe_estado, 'omitido');
+    usarPool(worker);
+    assert.equal(await procesarUno({ provs: registro(ctx.transcribe, 'groq') }), 'completada');
+    assert.equal(await procesarInformeUno(opcionesInforme()), 'vacio');
+    assert.equal(llamadasIa, 0);
+    const d = await detalle(id, cab);
+    assert.equal(d.texto, DICTADO);
+    assert.equal(d.informe_estado, 'omitido');
   });
 
   test('el usuario de la API no puede escribir el informe', async () => {
