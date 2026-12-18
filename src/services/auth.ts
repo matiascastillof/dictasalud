@@ -31,8 +31,19 @@ const DEMASIADOS = new Set([
 export async function iniciarSesion(correo: string, contrasena: string): Promise<void> {
   if (!authConfigurado) throw new ErrorAuth(SIN_CONEXION)
 
+  const entrar = () => signIn({ username: correo.trim().toLowerCase(), password: contrasena })
   try {
-    const { nextStep } = await signIn({ username: correo.trim().toLowerCase(), password: contrasena })
+    let resultado
+    try {
+      resultado = await entrar()
+    } catch (err) {
+      // Amplify cree que ya hay una sesión (por ejemplo, con tokens vencidos o de otra cuenta), pero la
+      // página no la ve: sin esto, el botón no hace nada. Se cierra esa sesión local y se entra de nuevo.
+      if (nombreError(err) !== 'UserAlreadyAuthenticatedException') throw err
+      await signOut().catch(() => undefined)
+      resultado = await entrar()
+    }
+    const { nextStep } = resultado
     if (nextStep.signInStep === 'DONE') return
     if (nextStep.signInStep === 'CONFIRM_SIGN_UP') {
       throw new ErrorAuth(
@@ -45,8 +56,6 @@ export async function iniciarSesion(correo: string, contrasena: string): Promise
   } catch (err) {
     if (err instanceof ErrorAuth) throw err
     const nombre = nombreError(err)
-    // Ya había una sesión iniciada en este navegador: no es un error.
-    if (nombre === 'UserAlreadyAuthenticatedException') return
     console.error('Cognito:', err)
     if (nombre === 'NotAuthorizedException' || nombre === 'UserNotFoundException') {
       throw new ErrorAuth('Correo o contraseña incorrectos.')
